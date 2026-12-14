@@ -1,6 +1,4 @@
 import { Metadata } from "next";
-import { Header } from "@/components/layout/header";
-import { Footer } from "@/components/layout/footer";
 import { OrderDetailContainer } from "@/components/orders/order-detail-container";
 
 export async function generateMetadata({
@@ -23,12 +21,8 @@ export default async function OrderDetailPage({
   const { orderCode } = await params;
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
-      <Header />
-      <main className="flex-1">
-        <OrderDetailContainer orderCode={orderCode} />
-      </main>
-      <Footer />
-    </div>
+    <main className="flex-1">
+      <OrderDetailContainer orderCode={orderCode} />
+    </main>
   );
 }

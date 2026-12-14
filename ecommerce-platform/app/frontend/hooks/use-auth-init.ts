@@ -1,51 +1,42 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useAuthStore } from '../store/use-auth-store';
 import { useCartStore } from '../store/use-cart-store';
 import { getMeApi } from '../lib/auth';
 
+let inFlightAuthInit: Promise<void> | null = null;
+
 /**
- * Custom hook tự động kiểm tra và duy trì phiên đăng nhập (Auth Hydration) khi F5 / mở ứng dụng.
- * Đồng thời tự động khởi tạo / gộp giỏ hàng cho cả User đã đăng nhập lẫn Guest vãng lai.
+ * Custom hook tự động kiểm tra phiên đăng nhập & giỏ hàng duy nhất 1 lần cho mỗi phiên trình duyệt,
+ * tránh gọi lại /auth/me và /cart khi người dùng chuyển giữa các trang.
  */
 export function useAuthInit() {
-  const [isLoading, setIsLoading] = useState(true);
-  const setUser = useAuthStore((state) => state.setUser);
-  const logout = useAuthStore((state) => state.logout);
-  const mergeGuestCart = useCartStore((state) => state.mergeGuestCart);
-  const fetchCart = useCartStore((state) => state.fetchCart);
+  const isInitialized = useAuthStore((state) => state.isInitialized);
 
   useEffect(() => {
-    let isMounted = true;
-
-    async function checkAuth() {
-      try {
-        const user = await getMeApi();
-        if (isMounted) {
-          setUser(user);
-          // Đã đăng nhập ➔ Đồng bộ giỏ hàng vãng lai (nếu có) vào giỏ hàng DB
-          await mergeGuestCart();
-        }
-      } catch {
-        if (isMounted) {
-          logout();
-          // Chưa đăng nhập ➔ Tải giỏ hàng vãng lai (Guest Cart) qua Session ID
-          await fetchCart();
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      }
+    if (useAuthStore.getState().isInitialized) {
+      return;
     }
 
-    checkAuth();
+    if (!inFlightAuthInit) {
+      inFlightAuthInit = (async () => {
+        const { setUser, logout, setInitialized } = useAuthStore.getState();
+        const { mergeGuestCart, fetchCart } = useCartStore.getState();
+        try {
+          const user = await getMeApi();
+          setUser(user);
+          await mergeGuestCart();
+        } catch {
+          logout();
+          await fetchCart();
+        } finally {
+          setInitialized(true);
+          inFlightAuthInit = null;
+        }
+      })();
+    }
+  }, []);
 
-    return () => {
-      isMounted = false;
-    };
-  }, [setUser, logout, mergeGuestCart, fetchCart]);
-
-  return { isLoading };
+  return { isLoading: !isInitialized };
 }

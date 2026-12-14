@@ -5,7 +5,6 @@ import { useState, useEffect, Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useCartStore } from "../../store/use-cart-store";
 import { useAuthStore } from "../../store/use-auth-store";
-import { useAuthInit } from "../../hooks/use-auth-init";
 import { SearchBar } from "../search/search-bar";
 import { MobileSearchModal } from "../search/mobile-search-modal";
 
@@ -20,12 +19,10 @@ const HeaderInner = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  // Tự động khôi phục phiên đăng nhập và kích hoạt refresh token khi F5
-  useAuthInit();
-
   const openCart = useCartStore((state) => state.openCart);
   const items = useCartStore((state) => state.items);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const isInitialized = useAuthStore((state) => state.isInitialized);
   const user = useAuthStore((state) => state.user);
 
   useEffect(() => {
@@ -207,7 +204,7 @@ const HeaderInner = () => {
                 />
               </svg>
               {totalCount > 0 && (
-                <span className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 min-w-[18px] h-[18px] px-1 bg-orange-600 text-white text-[10px] font-extrabold rounded-full flex items-center justify-center animate-pulse">
+                <span className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 min-w-[18px] h-[18px] px-1 bg-orange-600 text-white text-[10px] font-extrabold rounded-full flex items-center justify-center">
                   {totalCount}
                 </span>
               )}
@@ -226,7 +223,12 @@ const HeaderInner = () => {
             )}
 
             {/* User Button */}
-            {mounted && isAuthenticated ? (
+            {!isInitialized ? (
+              <div
+                aria-hidden="true"
+                className="w-[88px] h-8 sm:h-9 rounded-xl bg-slate-200/70 animate-pulse shrink-0"
+              />
+            ) : mounted && isAuthenticated ? (
               <Link
                 href="/profile"
                 className="bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold px-3 py-2 sm:px-4 sm:py-2 rounded-xl transition-colors shrink-0 flex items-center gap-1.5 shadow-sm shadow-orange-600/20"
