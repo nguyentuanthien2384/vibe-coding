@@ -46,10 +46,52 @@ interface JSONRichEditorProps {
   placeholder?: string;
 }
 
+interface EditorMark {
+  type: string;
+  attrs?: Record<string, unknown>;
+}
+
+interface EditorNode {
+  type: string;
+  text?: string;
+  marks?: EditorMark[];
+  attrs?: Record<string, unknown>;
+  content?: EditorNode[];
+}
+
+const SAFE_TEXT_ALIGNS = new Set(['left', 'center', 'right', 'justify']);
+const SAFE_WIDTH_PATTERN = /^\d+(\.\d+)?(%|px)$/;
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sanitizeUrl(url: string, fallback = '#'): string {
+  const trimmed = url.trim();
+  if (!trimmed) return fallback;
+  if (trimmed.startsWith('/') || trimmed.startsWith('#')) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:' || parsed.protocol === 'mailto:') {
+      return trimmed;
+    }
+  } catch {
+    return fallback;
+  }
+  return fallback;
+}
+
 // -------------------------------------------------------------
 // HELPER: Convert inline nodes to HTML string
 // -------------------------------------------------------------
-function renderInlineHTML(content: Array<{ type: string; text?: string; marks?: Array<{ type: string; attrs?: Record<string, unknown> }> }> | undefined): string {
+function renderInlineHTML(content: EditorNode[] | undefined): string {
   if (!content || !Array.isArray(content)) return '';
 
   return content
@@ -57,12 +99,7 @@ function renderInlineHTML(content: Array<{ type: string; text?: string; marks?: 
       let str = item.text || '';
       if (!str) return '';
 
-      // Escape HTML
-      str = str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      str = escapeHtml(str);
 
       if (item.marks && Array.isArray(item.marks)) {
         for (const mark of item.marks) {
@@ -70,7 +107,7 @@ function renderInlineHTML(content: Array<{ type: string; text?: string; marks?: 
           if (mark.type === 'italic') str = `<em>${str}</em>`;
           if (mark.type === 'underline') str = `<u>${str}</u>`;
           if (mark.type === 'link') {
-            const href = (mark.attrs?.href as string) || '#';
+            const href = escapeHtml(sanitizeUrl(String(mark.attrs?.href || ''), '#'));
             str = `<a href="${href}" target="_blank" rel="noopener noreferrer" class="text-[#4880FF] hover:underline font-semibold">${str}</a>`;
           }
         }
@@ -87,10 +124,10 @@ function tiptapToEditorHTML(json: unknown): string {
   if (!json) return '<p><br></p>';
 
   // Handle case where value was raw string or legacy markdown
-  let doc = json as { type?: string; content?: Array<{ type: string; attrs?: Record<string, unknown>; content?: unknown[] }> } | null;
+  let doc = json as { type?: string; content?: EditorNode[] } | null;
 
   if (typeof json === 'string') {
-    doc = convertMarkdownStringToTipTap(json);
+    doc = convertMarkdownStringToTipTap(json) as unknown as { type?: string; content?: EditorNode[] };
   } else if (doc && (!doc.type || !Array.isArray(doc.content))) {
     return '<p><br></p>';
   }
@@ -102,41 +139,47 @@ function tiptapToEditorHTML(json: unknown): string {
   return doc.content
     .map((node) => {
       if (node.type === 'image') {
-        const rawSrc = (node.attrs?.src as string) || '';
-        const src = getImageUrl(rawSrc);
-        const alt = (node.attrs?.alt as string) || '';
-        const title = (node.attrs?.title as string) || '';
-        const width = (node.attrs?.width as string) || '100%';
-        const align = (node.attrs?.align as string) || 'center';
-        const href = (node.attrs?.href as string) || '';
+        const rawSrc = String(node.attrs?.src || '');
+        const safeRawSrc = escapeHtml(rawSrc);
+        const src = escapeHtml(sanitizeUrl(getImageUrl(rawSrc), ''));
+        const alt = escapeHtml(String(node.attrs?.alt || ''));
+        const title = escapeHtml(String(node.attrs?.title || ''));
+        const rawWidth = String(node.attrs?.width || '100%').trim();
+        const width = SAFE_WIDTH_PATTERN.test(rawWidth) ? rawWidth : '100%';
+        const rawAlign = String(node.attrs?.align || 'center');
+        const align = SAFE_TEXT_ALIGNS.has(rawAlign) ? rawAlign : 'center';
+        const rawHref = String(node.attrs?.href || '');
+        const safeHref = rawHref ? escapeHtml(sanitizeUrl(rawHref, '')) : '';
 
         let textAlignStyle = 'text-align: center;';
         if (align === 'left') textAlignStyle = 'text-align: left;';
         if (align === 'right') textAlignStyle = 'text-align: right;';
 
-        const imgTag = `<img src="${src}" alt="${alt}" title="${title}" data-rawsrc="${rawSrc}" data-width="${width}" style="max-width: ${width}; display: inline-block;" class="editor-img-item rounded-xl shadow-sm border border-gray-200" />`;
+        const imgTag = `<img src="${src}" alt="${alt}" title="${title}" data-rawsrc="${safeRawSrc}" data-width="${width}" style="max-width: ${width}; display: inline-block;" class="editor-img-item rounded-xl shadow-sm border border-gray-200" />`;
 
-        const wrapped = href
-          ? `<a href="${href}" data-href="${href}" target="_blank" rel="noopener noreferrer" style="display: inline-block;">${imgTag}</a>`
+        const wrapped = safeHref
+          ? `<a href="${safeHref}" data-href="${safeHref}" target="_blank" rel="noopener noreferrer" style="display: inline-block;">${imgTag}</a>`
           : imgTag;
 
-        return `<figure class="editor-image-wrapper my-4 relative group" data-align="${align}" data-rawsrc="${rawSrc}" data-alt="${alt}" data-title="${title}" data-width="${width}" data-href="${href}" style="${textAlignStyle} user-select: none;" contenteditable="false">${wrapped}${(title || alt) ? `<figcaption class="text-xs text-gray-500 mt-1.5 font-medium italic select-none">${title || alt}</figcaption>` : ''}</figure>`;
+        const captionText = title || alt;
+        return `<figure class="editor-image-wrapper my-4 relative group" data-align="${align}" data-rawsrc="${safeRawSrc}" data-alt="${alt}" data-title="${title}" data-width="${width}" data-href="${safeHref}" style="${textAlignStyle} user-select: none;" contenteditable="false">${wrapped}${captionText ? `<figcaption class="text-xs text-gray-500 mt-1.5 font-medium italic select-none">${captionText}</figcaption>` : ''}</figure>`;
       }
 
       if (node.type === 'heading') {
-        const level = (node.attrs?.level as number) || 2;
-        const align = (node.attrs?.textAlign as string) || '';
-        const style = align ? ` style="text-align: ${align};"` : '';
-        const inner = renderInlineHTML(node.content as any[]);
+        const rawLevel = Number(node.attrs?.level);
+        const level = Number.isInteger(rawLevel) && rawLevel >= 1 && rawLevel <= 6 ? rawLevel : 2;
+        const rawAlign = String(node.attrs?.textAlign || '');
+        const style = SAFE_TEXT_ALIGNS.has(rawAlign) ? ` style="text-align: ${rawAlign};"` : '';
+        const inner = renderInlineHTML(node.content);
         return `<h${level}${style} class="font-extrabold my-2.5 ${level === 1 ? 'text-xl text-slate-900' : 'text-base text-slate-900'}">${inner || '<br>'}</h${level}>`;
       }
 
       if (node.type === 'bulletList') {
         const items = Array.isArray(node.content)
           ? node.content
-              .map((li: any) => {
+              .map((li) => {
                 const inner = Array.isArray(li.content)
-                  ? li.content.map((p: any) => renderInlineHTML(p.content)).join('')
+                  ? li.content.map((p) => renderInlineHTML(p.content)).join('')
                   : '';
                 return `<li class="ml-5 list-disc my-1 text-slate-800">${inner || '<br>'}</li>`;
               })
@@ -148,9 +191,9 @@ function tiptapToEditorHTML(json: unknown): string {
       if (node.type === 'orderedList') {
         const items = Array.isArray(node.content)
           ? node.content
-              .map((li: any) => {
+              .map((li) => {
                 const inner = Array.isArray(li.content)
-                  ? li.content.map((p: any) => renderInlineHTML(p.content)).join('')
+                  ? li.content.map((p) => renderInlineHTML(p.content)).join('')
                   : '';
                 return `<li class="ml-5 list-decimal my-1 text-slate-800">${inner || '<br>'}</li>`;
               })
@@ -161,15 +204,15 @@ function tiptapToEditorHTML(json: unknown): string {
 
       if (node.type === 'blockquote') {
         const inner = Array.isArray(node.content)
-          ? node.content.map((p: any) => renderInlineHTML(p.content)).join('')
+          ? node.content.map((p) => renderInlineHTML(p.content)).join('')
           : '';
         return `<blockquote class="border-l-4 border-[#4880FF] pl-4 py-2 my-3 bg-blue-50/50 rounded-r-xl text-slate-700 italic">${inner || '<br>'}</blockquote>`;
       }
 
       if (node.type === 'paragraph') {
-        const align = (node.attrs?.textAlign as string) || '';
-        const style = align ? ` style="text-align: ${align};"` : '';
-        const inner = renderInlineHTML(node.content as any[]);
+        const rawAlign = String(node.attrs?.textAlign || '');
+        const style = SAFE_TEXT_ALIGNS.has(rawAlign) ? ` style="text-align: ${rawAlign};"` : '';
+        const inner = renderInlineHTML(node.content);
         return `<p${style} class="my-1.5 leading-relaxed text-slate-800">${inner || '<br>'}</p>`;
       }
 

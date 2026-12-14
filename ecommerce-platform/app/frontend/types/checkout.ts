@@ -105,6 +105,7 @@ export interface ShippingMethodSelectorProps {
 export interface PaymentMethodSelectorProps {
   selectedMethod: PaymentMethodType;
   onChange: (method: PaymentMethodType) => void;
+  enableCod?: boolean;
 }
 
 export interface MiniCartItemListProps {

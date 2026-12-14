@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { serverApiFetch } from '../../../lib/server-api';
+import { ApiRequestError, serverApiFetch } from '../../../lib/server-api';
 
 export async function GET(req: NextRequest) {
   try {
@@ -9,13 +9,12 @@ export async function GET(req: NextRequest) {
       headers['x-session-id'] = sessionId;
     }
 
-    const data = await serverApiFetch('/api/v1/cart', { headers });
+    const data = await serverApiFetch<unknown>('/api/v1/cart', { headers });
     return NextResponse.json(data);
-  } catch (error: any) {
-    return NextResponse.json(
-      { statusCode: 500, message: error.message || 'Lỗi hệ thống khi lấy giỏ hàng' },
-      { status: 500 },
-    );
+  } catch (error: unknown) {
+    const status = error instanceof ApiRequestError ? error.status : 500;
+    const message = error instanceof Error ? error.message : 'Lỗi hệ thống khi lấy giỏ hàng';
+    return NextResponse.json({ statusCode: status, message }, { status });
   }
 }
 
@@ -27,15 +26,14 @@ export async function DELETE(req: NextRequest) {
       headers['x-session-id'] = sessionId;
     }
 
-    const data = await serverApiFetch('/api/v1/cart', {
+    const data = await serverApiFetch<unknown>('/api/v1/cart', {
       method: 'DELETE',
       headers,
     });
     return NextResponse.json(data);
-  } catch (error: any) {
-    return NextResponse.json(
-      { statusCode: 500, message: error.message || 'Lỗi dọn dẹp giỏ hàng' },
-      { status: 500 },
-    );
+  } catch (error: unknown) {
+    const status = error instanceof ApiRequestError ? error.status : 500;
+    const message = error instanceof Error ? error.message : 'Lỗi dọn dẹp giỏ hàng';
+    return NextResponse.json({ statusCode: status, message }, { status });
   }
 }

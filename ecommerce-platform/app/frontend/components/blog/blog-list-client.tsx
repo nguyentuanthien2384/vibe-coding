@@ -10,7 +10,7 @@ import { BlogPagination } from './blog-pagination';
 
 export interface BlogListClientProps {
   initialCategories: PostCategorySummary[];
-  heroPost: BlogPostListItem;
+  heroPost: BlogPostListItem | null;
   secondaryPosts: BlogPostListItem[];
   allPosts: BlogPostListItem[];
 }
@@ -113,7 +113,7 @@ export const BlogListClient = ({
       </div>
 
       {/* Hero Section (only when on default view) */}
-      {showHero && (
+      {showHero && heroPost && (
         <BlogHeroSection
           heroPost={heroPost}
           secondaryPosts={secondaryPosts}

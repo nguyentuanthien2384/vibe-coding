@@ -29,6 +29,23 @@ interface PostPreviewModalProps {
   metaDescription?: string;
 }
 
+function sanitizeUrl(url: string | undefined, fallback = '#'): string {
+  const trimmed = (url || '').trim();
+  if (!trimmed) return fallback;
+  if (trimmed.startsWith('/') || trimmed.startsWith('#')) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:' || parsed.protocol === 'mailto:') {
+      return trimmed;
+    }
+  } catch {
+    return fallback;
+  }
+  return fallback;
+}
+
 function renderMarks(text: string, marks?: TipTapMark[]): React.ReactNode {
   if (!marks || marks.length === 0) return text;
 
@@ -51,7 +68,7 @@ function renderMarks(text: string, marks?: TipTapMark[]): React.ReactNode {
       case 'link':
         return (
           <a
-            href={mark.attrs?.href || '#'}
+            href={sanitizeUrl(mark.attrs?.href, '#')}
             target="_blank"
             rel="noopener noreferrer"
             className="text-orange-600 hover:underline font-medium"

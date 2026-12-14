@@ -37,6 +37,7 @@ interface OrderSummarySectionProps {
   // Payment Props
   paymentMethod: PaymentMethodType;
   onPaymentMethodChange: (method: PaymentMethodType) => void;
+  enableCod?: boolean;
   onSubmitOrder: () => void;
   isSubmitting: boolean;
 }
@@ -63,6 +64,7 @@ export const OrderSummarySection: React.FC<OrderSummarySectionProps> = ({
   // Payment
   paymentMethod,
   onPaymentMethodChange,
+  enableCod = true,
   onSubmitOrder,
   isSubmitting,
 }) => {
@@ -126,6 +128,7 @@ export const OrderSummarySection: React.FC<OrderSummarySectionProps> = ({
         <PaymentMethodSelector
           selectedMethod={paymentMethod}
           onChange={onPaymentMethodChange}
+          enableCod={enableCod}
         />
       )}
 

@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import ProductPageClient from '../../../features/products/components/product-page-client';
-import { productsApi } from '../../../lib/products-api';
+import { serverProductsApi } from '../../../lib/server/products-api';
 import { AdminProductListResponse } from '../../../features/products/types/product.types';
 
 export const metadata = {
@@ -12,8 +12,8 @@ export default async function ProductsPage() {
   let initialData: AdminProductListResponse | null = null;
 
   try {
-    initialData = await productsApi.getList({ page: 1, limit: 10 });
-  } catch (error) {
+    initialData = await serverProductsApi.getList({ page: 1, limit: 10 });
+  } catch {
     // If server pre-fetch fails (e.g. invalid auth on server context), client will fetch on mount
     initialData = null;
   }

@@ -50,8 +50,8 @@ export async function patchPointsConfig(dto: Partial<PointsConfig>): Promise<Poi
  * Cập nhật toàn bộ các nhóm cấu hình hệ thống (PUT)
  */
 export async function updateAdminSettings(payload: Partial<SystemSettingsPayload>): Promise<boolean> {
-  // Loại bỏ field banners (quản lý riêng) và hasPasswordConfigured trước khi gửi lên
-  const { banners: _banners, email, ...rest } = payload;
+  // Loại bỏ banners, points (quản lý riêng) và hasPasswordConfigured trước khi gửi lên
+  const { banners: _banners, points: _points, email, ...rest } = payload;
 
   const body: Record<string, unknown> = { ...rest };
 

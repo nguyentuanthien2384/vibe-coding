@@ -5,25 +5,37 @@ import { useRouter } from 'next/navigation';
 import { LoginForm } from './login-form';
 import { AuthFooterLink } from './auth-footer-link';
 import { LoginDto } from '../../types/auth.types';
+import { FormFieldErrors, FormRegisterHandler } from '../../types/auth-ui.types';
 import { showToast } from '../ui/toast';
-import { loginApi } from '../../lib/auth';
+import { getMeApi, loginApi } from '../../lib/auth';
 import { useAuthStore } from '../../store/use-auth-store';
 import { useCartStore } from '../../store/use-cart-store';
+
+function getSafeRedirectUrl(): string {
+  if (typeof window === 'undefined') return '/';
+  const raw = new URLSearchParams(window.location.search).get('redirect');
+  if (!raw) return '/';
+  if (raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith('/\\')) {
+    return raw;
+  }
+  return '/';
+}
 
 export const LoginFormContainer: React.FC = () => {
   const router = useRouter();
   const setAuthenticated = useAuthStore((state) => state.setAuthenticated);
+  const setUser = useAuthStore((state) => state.setUser);
 
   const [formData, setFormData] = useState<LoginDto>({
     email: '',
     password: '',
   });
-  const [errors, setErrors] = useState<{ email?: { message: string }; password?: { message: string } }>({});
+  const [errors, setErrors] = useState<FormFieldErrors<LoginDto>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
   const validate = (): boolean => {
-    const newErrors: { email?: { message: string }; password?: { message: string } } = {};
+    const newErrors: FormFieldErrors<LoginDto> = {};
     if (!formData.email) {
       newErrors.email = { message: 'Vui lòng nhập địa chỉ Email' };
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
@@ -40,7 +52,7 @@ export const LoginFormContainer: React.FC = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleRegisterField = (name: keyof LoginDto) => {
+  const handleRegisterField: FormRegisterHandler<LoginDto> = (name) => {
     return {
       name,
       value: formData[name] || '',
@@ -51,7 +63,7 @@ export const LoginFormContainer: React.FC = () => {
         }
         if (serverError) setServerError(null);
       },
-    } as any;
+    };
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -68,11 +80,15 @@ export const LoginFormContainer: React.FC = () => {
         password: formData.password,
       });
 
-      // Cookie HttpOnly được Next.js API Route set tự động
       setAuthenticated(true);
-      // Tự động gộp giỏ hàng vãng lai vào giỏ hàng tài khoản khi Đăng Nhập thành công
-      await useCartStore.getState().mergeGuestCart();
+      try {
+        const profile = await getMeApi();
+        setUser(profile);
+      } catch {
+        // useAuthInit will retry hydration if needed
+      }
 
+      await useCartStore.getState().mergeGuestCart();
 
       showToast({
         message: 'Đăng nhập thành công! Chào mừng bạn quay trở lại TechBite ⚡',
@@ -81,8 +97,7 @@ export const LoginFormContainer: React.FC = () => {
 
       setIsSubmitting(false);
 
-      // Điều hướng về Trang chủ
-      router.push('/');
+      router.push(getSafeRedirectUrl());
     } catch (err: unknown) {
       const errorMsg = err instanceof Error ? err.message : 'Đăng nhập thất bại. Vui lòng thử lại!';
       setServerError(errorMsg);
@@ -98,7 +113,7 @@ export const LoginFormContainer: React.FC = () => {
     <>
       <LoginForm
         register={handleRegisterField}
-        errors={errors as any}
+        errors={errors}
         isSubmitting={isSubmitting}
         serverError={serverError}
         onSubmit={handleSubmit}

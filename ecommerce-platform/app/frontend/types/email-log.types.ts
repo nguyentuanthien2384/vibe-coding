@@ -1,8 +1,12 @@
 export type EmailType =
   | 'REGISTER_WELCOME'
   | 'ORDER_CONFIRMATION'
+  | 'ORDER_STATUS_CHANGED'
+  | 'PAYMENT_CONFIRMED'
   | 'PASSWORD_CHANGED'
-  | 'SECURITY_ALERT';
+  | 'SECURITY_ALERT'
+  | 'POINTS_EARNED'
+  | 'TIER_UPGRADED';
 
 export type EmailStatus = 'PENDING' | 'SENT' | 'FAILED';
 

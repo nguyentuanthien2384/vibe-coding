@@ -14,11 +14,7 @@ import { RelatedArticlesSection } from '@/components/blog/related-articles-secti
 import { SocialShareBar } from '@/components/blog/social-share-bar';
 import { PostViewTracker } from '@/components/blog/post-view-tracker';
 import { getBlogPostDetail, extractTocFromTipTap } from '@/lib/blog';
-import {
-  getPostBySlug,
-  MOCK_TOC_ITEMS,
-  MOCK_BLOG_POSTS,
-} from '@/components/blog/mock-data';
+import { getImageUrl } from '@/lib/image-url';
 
 interface PageProps {
   params: Promise<{
@@ -33,7 +29,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   const { slug } = await params;
   const isPreview = (await searchParams)?.preview === 'true';
   const res = await getBlogPostDetail(slug, isPreview);
-  const post = res.post || getPostBySlug(slug);
+  const post = res.post;
 
   if (!post) {
     return {
@@ -41,20 +37,23 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
     };
   }
 
+  const ogImg = getImageUrl(post.ogImage || post.thumbnail);
   return {
     title: post.metaTitle || `${post.title} | TechBite Blog`,
     description: post.metaDescription || post.summary,
     openGraph: {
       title: post.metaTitle || post.title,
       description: post.metaDescription || post.summary,
-      images: [
-        {
-          url: post.ogImage || post.thumbnail,
-          width: 1200,
-          height: 675,
-          alt: post.title,
-        },
-      ],
+      images: ogImg
+        ? [
+            {
+              url: ogImg,
+              width: 1200,
+              height: 675,
+              alt: post.title,
+            },
+          ]
+        : [],
       type: 'article',
       publishedTime: post.publishedAt || undefined,
       authors: [post.author.fullName],
@@ -66,22 +65,22 @@ export default async function BlogPostDetailPage({ params, searchParams }: PageP
   const { slug } = await params;
   const isPreview = (await searchParams)?.preview === 'true';
   const res = await getBlogPostDetail(slug, isPreview);
-  const post = res.post || getPostBySlug(slug);
+  const post = res.post;
 
   if (!post) {
     notFound();
   }
 
   // Trích xuất Table of Contents tự động từ TipTap doc
-  const dynamicToc = extractTocFromTipTap(post.content);
-  const tocItems = dynamicToc.length > 0 ? dynamicToc : MOCK_TOC_ITEMS;
+  const tocItems = extractTocFromTipTap(post.content);
+  const thumbnailSrc = getImageUrl(post.thumbnail);
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: post.title,
     description: post.summary,
-    image: post.thumbnail,
+    image: thumbnailSrc,
     datePublished: post.publishedAt,
     author: {
       '@type': 'Person',
@@ -109,7 +108,9 @@ export default async function BlogPostDetailPage({ params, searchParams }: PageP
       {/* Schema.org Article JSON-LD */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+        }}
       />
 
       {/* Track Post View count */}
@@ -149,16 +150,18 @@ export default async function BlogPostDetailPage({ params, searchParams }: PageP
             <ArticleHeader post={post} />
 
             {/* Featured Media Image */}
-            <div className="relative aspect-[16/9] w-full rounded-3xl overflow-hidden shadow-md mb-8 bg-slate-100">
-              <Image
-                src={post.thumbnail}
-                alt={post.title}
-                fill
-                priority
-                className="object-cover"
-                sizes="(max-width: 1024px) 100vw, 800px"
-              />
-            </div>
+            {thumbnailSrc && (
+              <div className="relative aspect-[16/9] w-full rounded-3xl overflow-hidden shadow-md mb-8 bg-slate-100">
+                <Image
+                  src={thumbnailSrc}
+                  alt={post.title}
+                  fill
+                  priority
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 800px"
+                />
+              </div>
+            )}
 
             {/* Mobile TOC Accordion (visible only on mobile) */}
             <div className="block lg:hidden">
@@ -191,13 +194,9 @@ export default async function BlogPostDetailPage({ params, searchParams }: PageP
               <TableOfContentsNav items={tocItems} />
 
               {/* Sidebar Trending Posts */}
-              <SidebarTrendingPosts
-                posts={
-                  post.relatedPosts && post.relatedPosts.length > 0
-                    ? post.relatedPosts
-                    : MOCK_BLOG_POSTS.slice(0, 4)
-                }
-              />
+              {post.relatedPosts && post.relatedPosts.length > 0 && (
+                <SidebarTrendingPosts posts={post.relatedPosts} />
+              )}
             </div>
           </aside>
         </div>

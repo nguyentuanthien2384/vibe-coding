@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { BlogPostListItem } from '@/types/blog';
+import { getImageUrl } from '@/lib/image-url';
 
 export interface BlogCardProps {
   post: BlogPostListItem;
@@ -26,7 +27,7 @@ export const BlogCard = ({ post, priority = false }: BlogCardProps) => {
       {/* Image Wrapper */}
       <div className="relative aspect-[16/9] bg-slate-100 overflow-hidden">
         <Image
-          src={post.thumbnail}
+          src={getImageUrl(post.thumbnail) || '/images/placeholder.png'}
           alt={post.title}
           fill
           priority={priority}
@@ -62,7 +63,7 @@ export const BlogCard = ({ post, priority = false }: BlogCardProps) => {
           <div className="flex items-center gap-2 text-slate-700 font-medium">
             {post.author.avatarUrl && (
               <Image
-                src={post.author.avatarUrl}
+                src={getImageUrl(post.author.avatarUrl)}
                 alt={post.author.fullName}
                 width={24}
                 height={24}

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Backdrop } from "../../ui/backdrop";
 import { QRPaymentModalProps } from "../../../types/checkout";
 import { getOrderStatusApi } from "../../../lib/checkout";
+import { showToast } from "../../ui/toast";
 
 export const QRPaymentModal: React.FC<QRPaymentModalProps> = ({
   isOpen,
@@ -75,12 +76,31 @@ export const QRPaymentModal: React.FC<QRPaymentModalProps> = ({
     document.body.removeChild(a);
   };
 
-  const handleSimulatePaymentSuccess = () => {
+  const handleVerifyPaymentStatus = async () => {
+    if (isVerifying) return;
     setIsVerifying(true);
-    setTimeout(() => {
+    try {
+      const res = await getOrderStatusApi(orderCode);
+      if (res.paymentStatus === "PAID") {
+        onPaymentSuccess();
+        return;
+      }
+      showToast({
+        message:
+          "Hệ thống chưa ghi nhận giao dịch tự động. Vui lòng đợi vài giây hoặc chờ Admin đối soát.",
+        type: "info",
+      });
+    } catch (err: unknown) {
+      showToast({
+        message:
+          err instanceof Error
+            ? err.message
+            : "Không thể kiểm tra trạng thái thanh toán. Vui lòng thử lại.",
+        type: "error",
+      });
+    } finally {
       setIsVerifying(false);
-      onPaymentSuccess();
-    }, 1200);
+    }
   };
 
   return (
@@ -206,7 +226,7 @@ export const QRPaymentModal: React.FC<QRPaymentModalProps> = ({
         <div className="space-y-2.5">
           <button
             type="button"
-            onClick={handleSimulatePaymentSuccess}
+            onClick={handleVerifyPaymentStatus}
             disabled={isVerifying}
             className="w-full bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-white font-extrabold py-3.5 px-4 rounded-xl shadow-md shadow-orange-600/20 transition-all text-base cursor-pointer flex items-center justify-center gap-2"
           >

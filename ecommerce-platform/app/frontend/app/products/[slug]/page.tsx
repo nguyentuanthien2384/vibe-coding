@@ -58,7 +58,11 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
   }
 
   // Fetch related products
-  const relatedProducts = await getRelatedProducts(product.category.id, product.id);
+  const relatedProducts = await getRelatedProducts(
+    product.category.id,
+    product.id,
+    product.slug,
+  );
 
   return (
     <StorefrontShell>

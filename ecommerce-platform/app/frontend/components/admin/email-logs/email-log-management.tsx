@@ -28,6 +28,20 @@ const TYPE_LABEL_MAP: Record<EmailType, { label: string; bgClass: string; textCl
     borderClass: 'border-emerald-200',
     icon: '📦',
   },
+  ORDER_STATUS_CHANGED: {
+    label: 'Cập nhật đơn hàng',
+    bgClass: 'bg-sky-50',
+    textClass: 'text-sky-700',
+    borderClass: 'border-sky-200',
+    icon: '🚚',
+  },
+  PAYMENT_CONFIRMED: {
+    label: 'Xác nhận thanh toán',
+    bgClass: 'bg-teal-50',
+    textClass: 'text-teal-700',
+    borderClass: 'border-teal-200',
+    icon: '💳',
+  },
   PASSWORD_CHANGED: {
     label: 'Đổi mật khẩu',
     bgClass: 'bg-purple-50',
@@ -41,6 +55,20 @@ const TYPE_LABEL_MAP: Record<EmailType, { label: string; bgClass: string; textCl
     textClass: 'text-rose-700',
     borderClass: 'border-rose-200',
     icon: '🛡️',
+  },
+  POINTS_EARNED: {
+    label: 'Tích điểm thưởng',
+    bgClass: 'bg-amber-50',
+    textClass: 'text-amber-700',
+    borderClass: 'border-amber-200',
+    icon: '⭐',
+  },
+  TIER_UPGRADED: {
+    label: 'Thăng hạng thành viên',
+    bgClass: 'bg-indigo-50',
+    textClass: 'text-indigo-700',
+    borderClass: 'border-indigo-200',
+    icon: '🏆',
   },
 };
 

@@ -21,9 +21,20 @@ import { QRPaymentModal } from "./modals/qr-payment-modal";
 import { UserAddress } from "../../types/address.types";
 import { getAddressesApi, createAddressApi } from "../../lib/addresses";
 import { createOrderApi } from "../../lib/checkout";
+import { API_BASE } from "../../lib/env";
 import { showToast } from "../ui/toast";
 
-export const CheckoutContainer: React.FC = () => {
+interface CheckoutContainerProps {
+  initialDefaultShippingFee?: number;
+  initialFreeShippingThreshold?: number;
+  initialEnableCod?: boolean;
+}
+
+export const CheckoutContainer: React.FC<CheckoutContainerProps> = ({
+  initialDefaultShippingFee = 30000,
+  initialFreeShippingThreshold = 500000,
+  initialEnableCod = true,
+}) => {
   const router = useRouter();
   const cartStore = useCartStore();
   const authStore = useAuthStore();
@@ -47,8 +58,14 @@ export const CheckoutContainer: React.FC = () => {
     districtName: "Quận 1",
     wardCode: "26734",
     wardName: "Phường Bến Nghé",
-    detailAddress: "123 Đường Lê Lợi, Tòa nhà Bitexco Tower",
+    detailAddress: "",
   });
+
+  const [shippingConfig, setShippingConfig] = useState({
+    defaultShippingFee: initialDefaultShippingFee,
+    freeShippingThreshold: initialFreeShippingThreshold,
+  });
+  const [enableCod, setEnableCod] = useState(initialEnableCod);
 
   const [shippingMethod, setShippingMethod] =
     useState<ShippingMethodType>("STANDARD");
@@ -85,6 +102,43 @@ export const CheckoutContainer: React.FC = () => {
       cartStore.fetchCart();
     }
   }, [cartStore]);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_BASE}/api/v1/settings/public`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          payload: {
+            data?: {
+              shipping?: { defaultShippingFee?: number; freeShippingThreshold?: number };
+              payment?: { enableCod?: boolean };
+            };
+          } | null
+        ) => {
+          if (!active || !payload?.data) return;
+          const ship = payload.data.shipping;
+          if (ship) {
+            setShippingConfig({
+              defaultShippingFee: Number(ship.defaultShippingFee ?? initialDefaultShippingFee),
+              freeShippingThreshold: Number(
+                ship.freeShippingThreshold ?? initialFreeShippingThreshold
+              ),
+            });
+          }
+          if (typeof payload.data.payment?.enableCod === "boolean") {
+            setEnableCod(payload.data.payment.enableCod);
+            if (!payload.data.payment.enableCod) {
+              setPaymentMethod("QR_CODE");
+            }
+          }
+        }
+      )
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [initialDefaultShippingFee, initialFreeShippingThreshold]);
 
   useEffect(() => {
     async function loadUserAddresses() {
@@ -193,17 +247,20 @@ export const CheckoutContainer: React.FC = () => {
     quantity: it.quantity,
   }));
 
-  // Shipping Fees
-  const standardFee = 30000;
-  const expressFee = 50000;
-  const currentShippingFee =
-    shippingMethod === "STANDARD" ? standardFee : expressFee;
-
   // Subtotal & Discount Calculation
   const subtotal = items.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
   );
+
+  // Shipping Fees (Synced with Admin Settings & Backend OrdersService)
+  const isFreeStandard =
+    shippingConfig.freeShippingThreshold > 0 &&
+    subtotal >= shippingConfig.freeShippingThreshold;
+  const standardFee = isFreeStandard ? 0 : shippingConfig.defaultShippingFee;
+  const expressFee = shippingConfig.defaultShippingFee + 20000;
+  const currentShippingFee =
+    shippingMethod === "STANDARD" ? standardFee : expressFee;
   const discountAmount = appliedVoucher ? appliedVoucher.calculatedDiscount : 0;
 
   // Points Calculations
@@ -322,9 +379,13 @@ export const CheckoutContainer: React.FC = () => {
         }
         setActiveModal("QR_PAYMENT");
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const errorMessage =
+        err instanceof Error
+          ? err.message
+          : "Không thể khởi tạo đơn hàng. Vui lòng thử lại.";
       showToast({
-        message: err.message || "Không thể khởi tạo đơn hàng. Vui lòng thử lại.",
+        message: errorMessage,
         type: "error",
       });
     } finally {
@@ -396,6 +457,7 @@ export const CheckoutContainer: React.FC = () => {
             conversionRate={conversionRate}
             paymentMethod={paymentMethod}
             onPaymentMethodChange={setPaymentMethod}
+            enableCod={enableCod}
             onSubmitOrder={handleSubmitOrder}
             isSubmitting={isSubmitting}
           />

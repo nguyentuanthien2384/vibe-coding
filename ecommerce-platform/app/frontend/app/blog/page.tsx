@@ -2,12 +2,6 @@ import type { Metadata } from 'next';
 import { StorefrontShell } from '@/components/layout/storefront-shell';
 import { BlogListClient } from '@/components/blog/blog-list-client';
 import { getBlogCategories, getBlogPosts } from '@/lib/blog';
-import {
-  MOCK_CATEGORIES,
-  MOCK_HERO_POST,
-  MOCK_SECONDARY_POSTS,
-  MOCK_BLOG_POSTS,
-} from '@/components/blog/mock-data';
 
 export const metadata: Metadata = {
   title: 'Blog & Tin Tức Mẹo Coder Chạy Deadline | TechBite',
@@ -34,18 +28,11 @@ export default async function BlogPage() {
     getBlogPosts({ limit: 30 }),
   ]);
 
-  const rawCategories = categoriesRes.categories;
-  const categories =
-    rawCategories && rawCategories.length > 0
-      ? rawCategories
-      : MOCK_CATEGORIES;
+  const categories = categoriesRes.categories ?? [];
+  const posts = postsRes.data?.items ?? [];
 
-  const rawPosts = postsRes.data?.items;
-  const posts = rawPosts && rawPosts.length > 0 ? rawPosts : MOCK_BLOG_POSTS;
-
-  const heroPost = posts[0] || MOCK_HERO_POST;
-  const secondaryPosts =
-    posts.length > 1 ? posts.slice(1, 3) : MOCK_SECONDARY_POSTS;
+  const heroPost = posts[0] ?? null;
+  const secondaryPosts = posts.length > 1 ? posts.slice(1, 3) : [];
   const allPosts = posts.length > 3 ? posts.slice(3) : posts;
 
   return (

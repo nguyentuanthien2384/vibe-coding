@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { BlogPostListItem } from '@/types/blog';
+import { getImageUrl } from '@/lib/image-url';
 
 export interface HeroFeaturedPostCardProps {
   post: BlogPostListItem;
@@ -14,7 +15,7 @@ export const HeroFeaturedPostCard = ({ post }: HeroFeaturedPostCardProps) => {
     >
       {/* Background Image */}
       <Image
-        src={post.thumbnail}
+        src={getImageUrl(post.thumbnail) || '/images/placeholder.png'}
         alt={post.title}
         fill
         priority
@@ -52,7 +53,7 @@ export const HeroFeaturedPostCard = ({ post }: HeroFeaturedPostCardProps) => {
         <div className="flex items-center gap-3 text-xs md:text-sm text-slate-300 mt-4">
           {post.author.avatarUrl && (
             <Image
-              src={post.author.avatarUrl}
+              src={getImageUrl(post.author.avatarUrl)}
               alt={post.author.fullName}
               width={32}
               height={32}

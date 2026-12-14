@@ -3,6 +3,8 @@
  * tokens remain in HttpOnly cookies and are never exposed to browser storage.
  */
 
+const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, '');
+
 let isRefreshing = false;
 let failedQueue: Array<{ resolve: () => void; reject: (reason: Error) => void }> = [];
 
@@ -22,11 +24,11 @@ function getMessage(errorBody: unknown, fallback: string): string {
 
 function toProxyUrl(path: string): string {
   if (path.startsWith('http://') || path.startsWith('https://')) return path;
-  return `/api/admin${path.startsWith('/') ? path : `/${path}`}`;
+  return `${BASE_PATH}/api/admin${path.startsWith('/') ? path : `/${path}`}`;
 }
 
 async function refreshSession(): Promise<void> {
-  const refreshResponse = await fetch('/api/auth/refresh', {
+  const refreshResponse = await fetch(`${BASE_PATH}/api/auth/refresh`, {
     method: 'POST',
     credentials: 'include',
   });
@@ -36,31 +38,34 @@ async function refreshSession(): Promise<void> {
   }
 }
 
-export async function adminFetchResponse(path: string, options: RequestInit = {}): Promise<Response> {
+export async function adminFetchResponse(
+  path: string,
+  options: RequestInit = {},
+  hasRetried = false,
+): Promise<Response> {
   const response = await fetch(toProxyUrl(path), {
     cache: 'no-store',
     ...options,
     credentials: 'include',
   });
-  if (response.status !== 401 || path.includes('/auth/refresh')) return response;
+  if (response.status !== 401 || hasRetried || path.includes('/auth/refresh')) return response;
 
   if (isRefreshing) {
     await new Promise<void>((resolve, reject) => failedQueue.push({ resolve, reject }));
-    return adminFetchResponse(path, options);
+    return adminFetchResponse(path, options, true);
   }
 
   isRefreshing = true;
   try {
     await refreshSession();
     processQueue(null);
-    return await adminFetchResponse(path, options);
+    return await adminFetchResponse(path, options, true);
   } catch (cause: unknown) {
     const error = cause instanceof Error ? cause : new Error('Không thể làm mới phiên đăng nhập.');
     processQueue(error);
     if (typeof window !== 'undefined') {
-      const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
       const currentPath = window.location.pathname + window.location.search;
-      window.location.assign(`${basePath}/login?expired=1&redirect=${encodeURIComponent(currentPath)}`);
+      window.location.assign(`${BASE_PATH}/login?expired=1&redirect=${encodeURIComponent(currentPath)}`);
     }
     throw error;
   } finally {

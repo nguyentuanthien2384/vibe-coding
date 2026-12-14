@@ -1,4 +1,5 @@
 import { clientApiFetch } from "./client-api";
+import { getOrCreateGuestSessionId } from "./cart-session";
 import { MyOrdersResponse, OrderDetailData } from "../types/auth.types";
 
 export async function getMyOrdersApi(
@@ -25,9 +26,15 @@ export async function getMyOrdersApi(
 export async function getOrderDetailApi(
   orderCode: string
 ): Promise<OrderDetailData> {
+  const sessionId = typeof window !== "undefined" ? getOrCreateGuestSessionId() : "";
+  const headers: Record<string, string> = {};
+  if (sessionId) {
+    headers["x-session-id"] = sessionId;
+  }
+
   const response = await clientApiFetch<OrderDetailData>(
-    `/api/orders/${orderCode}`,
-    { method: "GET" }
+    `/api/orders/${encodeURIComponent(orderCode)}`,
+    { method: "GET", headers }
   );
   return response;
 }

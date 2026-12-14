@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { serverApiFetch } from "@/lib/server-api";
+import { ApiRequestError, serverApiFetch } from "@/lib/server-api";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
   const status = searchParams.get("status") || "";
   const search = searchParams.get("search") || "";
 
-  const queryParts = [`page=${page}`, `limit=${limit}`];
+  const queryParts = [`page=${encodeURIComponent(page)}`, `limit=${encodeURIComponent(limit)}`];
   if (status) queryParts.push(`status=${encodeURIComponent(status)}`);
   if (search) queryParts.push(`search=${encodeURIComponent(search)}`);
   const queryString = queryParts.join("&");
@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
       statusCode: number;
       message: string;
       data: {
-        items: any[];
+        items: unknown[];
         meta: {
           total: number;
           page: number;
@@ -32,9 +32,9 @@ export async function GET(request: NextRequest) {
     });
 
     return NextResponse.json(data.data, { status: 200 });
-  } catch (error: any) {
-    const statusCode = error.status || 500;
-    const message = error.message || "Không thể lấy danh sách đơn hàng";
+  } catch (error: unknown) {
+    const statusCode = error instanceof ApiRequestError ? error.status : 500;
+    const message = error instanceof Error ? error.message : "Không thể lấy danh sách đơn hàng";
     return NextResponse.json({ error: message }, { status: statusCode });
   }
 }

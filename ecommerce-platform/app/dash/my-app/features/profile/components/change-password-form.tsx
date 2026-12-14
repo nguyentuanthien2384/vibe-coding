@@ -101,8 +101,11 @@ export default function ChangePasswordForm() {
         const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
         window.location.assign(`${basePath}/login`);
       }, 1500);
-    } catch (err: any) {
-      const msg = err?.message || 'Không thể đổi mật khẩu. Vui lòng kiểm tra lại thông tin.';
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Không thể đổi mật khẩu. Vui lòng kiểm tra lại thông tin.';
       setErrorMsg(msg);
       showToast('error', msg);
     } finally {

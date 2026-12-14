@@ -22,6 +22,22 @@ function escapeHtml(text: string): string {
     .replace(/'/g, '&#039;');
 }
 
+function sanitizeUrl(raw: string | undefined): string {
+  if (!raw) return '#';
+  const trimmed = raw.trim();
+  if (!trimmed) return '#';
+  if (trimmed.startsWith('/') || trimmed.startsWith('#')) {
+    return trimmed.startsWith('//') ? '#' : trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    const allowed = ['http:', 'https:', 'mailto:', 'tel:'];
+    return allowed.includes(parsed.protocol.toLowerCase()) ? trimmed : '#';
+  } catch {
+    return '#';
+  }
+}
+
 function renderText(node: TipTapNode): string {
   if (node.type !== 'text' || !node.text) return '';
 
@@ -46,7 +62,7 @@ function renderText(node: TipTapNode): string {
           html = `<code>${html}</code>`;
           break;
         case 'link': {
-          const href = (mark.attrs?.href as string) || '#';
+          const href = sanitizeUrl(mark.attrs?.href as string | undefined);
           html = `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${html}</a>`;
           break;
         }
@@ -78,7 +94,8 @@ function renderNode(node: TipTapNode): string {
     }
 
     case 'heading': {
-      const level = (node.attrs?.level as number) || 2;
+      const rawLevel = Number(node.attrs?.level) || 2;
+      const level = Math.min(6, Math.max(1, Math.floor(rawLevel)));
       const inner = renderInlineContent(node.content);
       const align = (node.attrs?.textAlign as string) || (node.attrs?.align as string) || '';
       let alignClass = '';
@@ -125,12 +142,16 @@ function renderNode(node: TipTapNode): string {
     case 'image': {
       const rawSrc = (node.attrs?.src as string) || '';
       if (!rawSrc) return '';
-      const src = getImageUrl(rawSrc);
+      const resolvedSrc = sanitizeUrl(getImageUrl(rawSrc));
+      if (resolvedSrc === '#') return '';
+      const src = escapeHtml(resolvedSrc);
       const alt = escapeHtml((node.attrs?.alt as string) || '');
       const title = escapeHtml((node.attrs?.title as string) || '');
-      const width = (node.attrs?.width as string) || '100%';
+      const rawWidth = String(node.attrs?.width || '100%').trim();
+      const width = /^\d{1,3}(%|px)$/.test(rawWidth) ? rawWidth : '100%';
       const align = (node.attrs?.align as string) || 'center';
-      const href = (node.attrs?.href as string) || '';
+      const rawHref = (node.attrs?.href as string) || '';
+      const safeHref = rawHref ? sanitizeUrl(rawHref) : '';
 
       let alignContainerClass = 'text-center';
       let imgAlignClass = 'mx-auto';
@@ -144,8 +165,8 @@ function renderNode(node: TipTapNode): string {
 
       let imgTag = `<img src="${src}" alt="${alt}" title="${title}" style="max-width: ${width};" class="rounded-2xl shadow-md border border-slate-100 object-cover inline-block ${imgAlignClass}" loading="lazy" />`;
 
-      if (href) {
-        imgTag = `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="inline-block transition-transform hover:scale-[1.01]" title="${title || alt || 'Xem liên kết'}">${imgTag}</a>`;
+      if (safeHref && safeHref !== '#') {
+        imgTag = `<a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer" class="inline-block transition-transform hover:scale-[1.01]" title="${title || alt || 'Xem liên kết'}">${imgTag}</a>`;
       }
 
       return `<figure class="my-6 ${alignContainerClass}">${imgTag}${title || alt ? `<figcaption class="text-xs text-slate-500 mt-2 font-medium">${title || alt}</figcaption>` : ''}</figure>`;

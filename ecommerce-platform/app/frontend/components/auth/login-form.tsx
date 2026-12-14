@@ -72,8 +72,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           <label className="block text-xs font-bold text-slate-500 tracking-wider uppercase" htmlFor="password">
             MẬT KHẨU
           </label>
-          <Link href="/forgot-password" className="text-xs font-medium text-orange-600 hover:text-orange-700 transition-colors">
-            Quên mật khẩu?
+          <Link href="/contact" className="text-xs font-medium text-orange-600 hover:text-orange-700 transition-colors">
+            Hỗ trợ quên mật khẩu?
           </Link>
         </div>
         <div className="relative">

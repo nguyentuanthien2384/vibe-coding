@@ -1,10 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { serverApiFetch } from '../../../../lib/server-api';
+import { ApiRequestError, serverApiFetch } from '../../../../lib/server-api';
 
-/**
- * GET /api/points/history
- * Proxy lấy danh sách lịch sử biến động điểm phân trang
- */
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
@@ -21,19 +17,15 @@ export async function GET(req: NextRequest) {
     const data = await serverApiFetch<{
       statusCode: number;
       message: string;
-      data: any;
+      data: unknown;
     }>(`/api/v1/points/history?${queryString}`, {
       method: 'GET',
     });
 
     return NextResponse.json(data);
-  } catch (error: any) {
-    return NextResponse.json(
-      {
-        statusCode: error.status || 400,
-        message: error.message || 'Không thể tải lịch sử điểm',
-      },
-      { status: error.status || 400 },
-    );
+  } catch (error: unknown) {
+    const status = error instanceof ApiRequestError ? error.status : 500;
+    const message = error instanceof Error ? error.message : 'Không thể tải lịch sử điểm';
+    return NextResponse.json({ statusCode: status, message }, { status });
   }
 }

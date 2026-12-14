@@ -5,6 +5,8 @@
 import { adminFetch } from './admin-api';
 import { AdminUser } from '../types/admin-user.types';
 
+const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, '');
+
 export interface MeApiResponse {
   statusCode: number;
   message: string;
@@ -43,14 +45,17 @@ export const authApi = {
   },
 
   /**
-   * POST /api/v1/auth/logout
-   * Đăng xuất khỏi backend (đưa token vào blacklist & xóa cookie)
+   * POST /api/auth/logout
+   * Đăng xuất qua BFF (gửi token lên backend & xóa toàn bộ cookie HttpOnly)
    */
   logout: async (): Promise<void> => {
     try {
-      await adminFetch('/auth/logout', { method: 'POST' });
+      await fetch(`${BASE_PATH}/api/auth/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      });
     } catch {
-      // Bỏ qua lỗi nếu token đã hết hạn trước đó
+      // Bỏ qua lỗi mạng khi dọn phiên đăng nhập
     }
   },
 };

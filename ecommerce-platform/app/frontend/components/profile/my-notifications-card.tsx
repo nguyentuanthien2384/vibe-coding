@@ -23,6 +23,18 @@ const TYPE_MAP: Record<EmailType, { title: string; icon: string; bg: string; tex
     bg: 'bg-emerald-50 border-emerald-200',
     text: 'text-emerald-700',
   },
+  ORDER_STATUS_CHANGED: {
+    title: 'Cập nhật đơn hàng',
+    icon: '🚚',
+    bg: 'bg-sky-50 border-sky-200',
+    text: 'text-sky-700',
+  },
+  PAYMENT_CONFIRMED: {
+    title: 'Xác nhận thanh toán',
+    icon: '💳',
+    bg: 'bg-teal-50 border-teal-200',
+    text: 'text-teal-700',
+  },
   PASSWORD_CHANGED: {
     title: 'Đổi mật khẩu',
     icon: '🔑',
@@ -34,6 +46,18 @@ const TYPE_MAP: Record<EmailType, { title: string; icon: string; bg: string; tex
     icon: '🛡️',
     bg: 'bg-rose-50 border-rose-200',
     text: 'text-rose-700',
+  },
+  POINTS_EARNED: {
+    title: 'Tích điểm thưởng',
+    icon: '⭐',
+    bg: 'bg-amber-50 border-amber-200',
+    text: 'text-amber-700',
+  },
+  TIER_UPGRADED: {
+    title: 'Thăng hạng thành viên',
+    icon: '🏆',
+    bg: 'bg-indigo-50 border-indigo-200',
+    text: 'text-indigo-700',
   },
 };
 

@@ -2,6 +2,24 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { TipTapDoc, TipTapNode, TipTapMark } from '@/types/tiptap';
+import { getImageUrl } from '@/lib/image-url';
+
+function sanitizeBlogHref(raw: string | undefined): string {
+  if (!raw) return '#';
+  const trimmed = raw.trim();
+  if (!trimmed) return '#';
+  if (trimmed.startsWith('/') || trimmed.startsWith('#')) {
+    return trimmed.startsWith('//') ? '#' : trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return ['http:', 'https:', 'mailto:', 'tel:'].includes(parsed.protocol.toLowerCase())
+      ? trimmed
+      : '#';
+  } catch {
+    return '#';
+  }
+}
 
 export interface BlogContentRendererProps {
   doc: TipTapDoc;
@@ -41,8 +59,9 @@ function renderMarks(text: string, marks?: TipTapMark[]): React.ReactNode {
       case 'link':
         return (
           <Link
-            href={mark.attrs?.href || '#'}
+            href={sanitizeBlogHref(mark.attrs?.href)}
             target={mark.attrs?.target || '_self'}
+            rel={mark.attrs?.target === '_blank' ? 'noopener noreferrer' : undefined}
             className="text-orange-600 hover:underline font-medium"
           >
             {acc}
@@ -138,12 +157,14 @@ function renderNode(node: TipTapNode, index: number): React.ReactNode {
         </blockquote>
       );
 
-    case 'image':
+    case 'image': {
+      const imageSrc = getImageUrl(node.attrs?.src);
+      if (!imageSrc) return null;
       return (
         <figure key={index} className="my-8 rounded-2xl overflow-hidden shadow-sm border border-slate-200">
           <div className="relative aspect-[16/9] w-full bg-slate-100">
             <Image
-              src={node.attrs?.src || ''}
+              src={imageSrc}
               alt={node.attrs?.alt || 'Hình ảnh bài viết'}
               fill
               className="object-cover"
@@ -157,6 +178,7 @@ function renderNode(node: TipTapNode, index: number): React.ReactNode {
           )}
         </figure>
       );
+    }
 
     case 'horizontalRule':
       return <hr key={index} className="my-8 border-slate-200" />;

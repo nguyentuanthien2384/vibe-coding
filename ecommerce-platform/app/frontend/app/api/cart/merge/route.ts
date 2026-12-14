@@ -1,19 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { serverApiFetch } from '../../../../lib/server-api';
+import { ApiRequestError, serverApiFetch } from '../../../../lib/server-api';
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const data = await serverApiFetch('/api/v1/cart/merge', {
+    const body: unknown = await req.json();
+    const data = await serverApiFetch<unknown>('/api/v1/cart/merge', {
       method: 'POST',
       body: JSON.stringify(body),
     });
 
     return NextResponse.json(data);
-  } catch (error: any) {
-    return NextResponse.json(
-      { statusCode: 400, message: error.message || 'Lỗi đồng bộ giỏ hàng' },
-      { status: 400 },
-    );
+  } catch (error: unknown) {
+    const status = error instanceof ApiRequestError ? error.status : 500;
+    const message = error instanceof Error ? error.message : 'Lỗi đồng bộ giỏ hàng';
+    return NextResponse.json({ statusCode: status, message }, { status });
   }
 }

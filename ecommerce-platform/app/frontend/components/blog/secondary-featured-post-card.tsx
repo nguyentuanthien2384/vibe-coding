@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { BlogPostListItem } from '@/types/blog';
+import { getImageUrl } from '@/lib/image-url';
 
 export interface SecondaryFeaturedPostCardProps {
   post: BlogPostListItem;
@@ -14,7 +15,7 @@ export const SecondaryFeaturedPostCard = ({ post }: SecondaryFeaturedPostCardPro
     >
       {/* Background Image */}
       <Image
-        src={post.thumbnail}
+        src={getImageUrl(post.thumbnail) || '/images/placeholder.png'}
         alt={post.title}
         fill
         className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
