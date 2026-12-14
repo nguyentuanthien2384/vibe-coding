@@ -1,11 +1,8 @@
-import { Header } from "../components/layout/header";
 import { HeroBanner } from "../components/home/hero-banner";
 import { CategoryRail } from "../components/home/category-rail";
 import { FeaturedProductsSection } from "../components/home/featured-products";
 import { SocialProofBanner } from "../components/home/social-proof-banner";
 import { Product } from "../components/home/product-card";
-import { CartDrawer } from "../components/cart/cart-drawer";
-import { Toast } from "../components/ui/toast";
 import { getHeroBanners, getCategories, getFeaturedProducts } from "../lib/home";
 
 // Fallback khi banner chưa có trong DB
@@ -27,20 +24,29 @@ export default async function HomePage({
   const resolvedParams = await searchParams;
   const activeCategorySlug = resolvedParams?.category || "";
 
-  // Fetch song song 2 nguồn dữ liệu chính
-  const [{ banners, isError: bannersIsError }, { categories, isError: categoriesIsError }] =
-    await Promise.all([getHeroBanners(), getCategories()]);
+  let bannersRes: Awaited<ReturnType<typeof getHeroBanners>>;
+  let categoriesRes: Awaited<ReturnType<typeof getCategories>>;
+  let featuredRes: Awaited<ReturnType<typeof getFeaturedProducts>>;
 
-  // Tìm categoryId từ slug được chọn
+  if (!activeCategorySlug) {
+    [bannersRes, categoriesRes, featuredRes] = await Promise.all([
+      getHeroBanners(),
+      getCategories(),
+      getFeaturedProducts(1, 8),
+    ]);
+  } else {
+    [bannersRes, categoriesRes] = await Promise.all([
+      getHeroBanners(),
+      getCategories(),
+    ]);
+    const activeCat = categoriesRes.categories.find((c) => c.slug === activeCategorySlug);
+    featuredRes = await getFeaturedProducts(1, 8, activeCat?.id);
+  }
+
+  const { banners, isError: bannersIsError } = bannersRes;
+  const { categories } = categoriesRes;
+  const { products, isError: productsIsError } = featuredRes;
   const activeCategory = categories.find((c) => c.slug === activeCategorySlug);
-  const activeCategoryId = activeCategory ? activeCategory.id : undefined;
-
-  // Fetch danh sách sản phẩm theo danh mục hoặc nổi bật
-  const { products, isError: productsIsError } = await getFeaturedProducts(
-    1,
-    8,
-    activeCategoryId
-  );
 
   // Map banner đầu tiên sang HeroBanner props (fallback nếu DB chưa có data hoặc lỗi)
   const firstBanner = banners[0];
@@ -73,63 +79,35 @@ export default async function HomePage({
   }));
 
   return (
-    <div className="bg-gray-50 min-h-screen font-sans antialiased text-slate-900 pb-16 md:pb-0">
-      <Header />
+    <main className="max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+      {/* Section 1: Hero Banner */}
+      <HeroBanner {...heroProps} />
 
-      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
-        {/* Section 1: Hero Banner */}
-        <HeroBanner {...heroProps} />
+      {/* Section 2: Category Rail */}
+      <CategoryRail
+        categories={categoryRailItems}
+        activeCategorySlug={activeCategorySlug}
+      />
 
-        {/* Section 2: Category Rail */}
-        <CategoryRail
-          categories={categoryRailItems}
-          activeCategorySlug={activeCategorySlug}
-        />
+      {/* Section 3: Social Proof Banner */}
+      <SocialProofBanner
+        statNumber="500+"
+        message="anh em dev đã nạp năng lượng tại TechBite"
+      />
 
-        {/* Section 3: Social Proof Banner */}
-        <SocialProofBanner
-          statNumber="500+"
-          message="anh em dev đã nạp năng lượng tại TechBite"
-        />
-
-        {/* Section 4: Featured Products */}
-        <FeaturedProductsSection
-          title={activeCategory ? `Danh Mục: ${activeCategory.name}` : "Món Bán Chạy 🔥"}
-          subtitle={
-            activeCategory
-              ? `Các món ngon thuộc danh mục ${activeCategory.name}`
-              : "Top 8 món được anh em dev order nhiều nhất tuần này"
-          }
-          actionLabel="Xem tất cả"
-          actionHref="/products"
-          products={featuredProducts}
-          isError={productsIsError}
-        />
-      </main>
-
-      {/* Footer */}
-      <footer className="bg-slate-900 text-white border-t border-slate-800 py-8 sm:py-10 mt-8 sm:mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
-          <div>
-            <span className="text-xl font-extrabold tracking-tight">
-              Tech<span className="text-orange-500">Bite</span>
-            </span>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Nạp năng lượng tức thì cho Đội ngũ Chạy Deadline &amp; Coder.
-            </p>
-          </div>
-          <p className="text-[11px] sm:text-xs text-slate-500">
-            © 2026 TechBite E-Commerce. All rights reserved.
-          </p>
-        </div>
-      </footer>
-
-      {/* Slide-out Cart Drawer */}
-      <CartDrawer />
-
-      {/* Toast Notifications */}
-      <Toast />
-    </div>
+      {/* Section 4: Featured Products */}
+      <FeaturedProductsSection
+        title={activeCategory ? `Danh Mục: ${activeCategory.name}` : "Món Bán Chạy 🔥"}
+        subtitle={
+          activeCategory
+            ? `Các món ngon thuộc danh mục ${activeCategory.name}`
+            : "Top 8 món được anh em dev order nhiều nhất tuần này"
+        }
+        actionLabel="Xem tất cả"
+        actionHref="/products"
+        products={featuredProducts}
+        isError={productsIsError}
+      />
+    </main>
   );
 }
-

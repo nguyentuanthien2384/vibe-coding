@@ -26,6 +26,7 @@ export const HeroBanner = ({
         alt={title}
         fill
         priority
+        sizes="100vw"
         className="object-cover w-full h-full scale-105"
       />
       <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/80 to-slate-900/40 md:to-transparent" />
@@ -49,7 +50,7 @@ export const HeroBanner = ({
         <div>
           <Link
             href={ctaHref}
-            className="inline-flex items-center gap-2.5 bg-orange-600 hover:bg-orange-500 active:scale-95 text-white text-sm sm:text-base font-bold px-7 py-3.5 sm:px-8 sm:py-4 rounded-2xl shadow-xl shadow-orange-600/35 transition-all duration-200 hover:-translate-y-0.5"
+            className="inline-flex items-center gap-2.5 bg-orange-600 hover:bg-orange-500 active:scale-95 text-white text-sm sm:text-base font-bold px-7 py-3.5 sm:px-8 sm:py-4 rounded-2xl shadow-xl shadow-orange-600/35 transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5"
           >
             {ctaLabel} →
           </Link>

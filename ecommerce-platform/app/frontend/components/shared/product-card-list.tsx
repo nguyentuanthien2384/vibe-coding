@@ -23,7 +23,7 @@ const ProductCardList = ({ product, onAddToCart }: ProductCardListProps) => {
 
   return (
     <div
-      className={`group relative flex flex-col bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden transition-all duration-300 ${
+      className={`group relative flex flex-col bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden transition-[transform,box-shadow,border-color] duration-200 ${
         isOutOfStock ? 'opacity-75' : 'hover:shadow-xl hover:-translate-y-1.5'
       }`}
     >

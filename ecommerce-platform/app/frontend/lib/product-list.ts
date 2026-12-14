@@ -1,4 +1,5 @@
 // lib/product-list.ts
+import { cache } from 'react';
 import { apiFetch, ApiResponse, ApiResponseWithPagination } from './api';
 import {
   CategoryFilterItem,
@@ -196,9 +197,9 @@ export async function getProductsList(
 }
 
 /**
- * Lấy danh mục & khoảng giá cho Sidebar Filter từ Backend
+ * Lấy danh mục & khoảng giá cho Sidebar Filter từ Backend (deduped trong cùng request)
  */
-export async function getFilterMeta(): Promise<FetchFilterMetaResult> {
+export const getFilterMeta = cache(async (): Promise<FetchFilterMetaResult> => {
   try {
     const res = await apiFetch<ApiResponse<RawFilterMetaData>>('/api/v1/products/filter-meta');
     const data = res.data;
@@ -233,7 +234,7 @@ export async function getFilterMeta(): Promise<FetchFilterMetaResult> {
       isError: true,
     };
   }
-}
+});
 
 export interface FetchPromotionBannersResult {
   banners: PromotionBannerItem[];
@@ -258,7 +259,7 @@ export async function getPromotionBanners(): Promise<FetchPromotionBannersResult
   try {
     const res = await apiFetch<ApiResponse<RawBannerItem[]>>(
       '/api/v1/banners?category=PRODUCT',
-      { cache: 'no-store' },
+      { next: { revalidate: 60 } },
     );
     const rawBanners = res.data ?? [];
 

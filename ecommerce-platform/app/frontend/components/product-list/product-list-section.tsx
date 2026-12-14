@@ -8,6 +8,10 @@ import {
   ProductItemData,
   ProductSortOption,
 } from '@/types/product-list';
+import {
+  ProductListNavigationProvider,
+  useProductListNavigation,
+} from '@/hooks/use-product-list-navigation';
 import ProductFilterSidebar from './product-filter-sidebar';
 import ProductListToolbar from './product-list-toolbar';
 import ProductGrid from './product-grid';
@@ -25,7 +29,7 @@ export interface ProductListSectionProps {
   sortOption: ProductSortOption;
 }
 
-const ProductListSection = ({
+const ProductListSectionContent = ({
   products,
   meta,
   categories,
@@ -37,6 +41,7 @@ const ProductListSection = ({
   sortOption,
 }: ProductListSectionProps) => {
   const [isFilterOpen, setIsFilterOpen] = useState(true);
+  const { isPending } = useProductListNavigation();
 
   return (
     <div className="flex flex-col lg:flex-row items-start gap-6 md:gap-8 relative">
@@ -61,15 +66,25 @@ const ProductListSection = ({
           onToggleFilter={() => setIsFilterOpen((prev) => !prev)}
         />
 
-        <ProductGrid
-          products={products}
-          isFilterOpen={isFilterOpen}
-        />
-
-        {meta.totalPages > 1 && <Pagination meta={meta} />}
+        <div
+          className={
+            isPending
+              ? 'opacity-60 pointer-events-none transition-opacity duration-150 space-y-6'
+              : 'transition-opacity duration-150 space-y-6'
+          }
+        >
+          <ProductGrid products={products} isFilterOpen={isFilterOpen} />
+          {meta.totalPages > 1 && <Pagination meta={meta} />}
+        </div>
       </div>
     </div>
   );
 };
+
+const ProductListSection = (props: ProductListSectionProps) => (
+  <ProductListNavigationProvider>
+    <ProductListSectionContent {...props} />
+  </ProductListNavigationProvider>
+);
 
 export default ProductListSection;

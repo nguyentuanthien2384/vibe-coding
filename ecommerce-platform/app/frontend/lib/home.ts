@@ -44,7 +44,7 @@ export async function getHeroBanners(): Promise<{ banners: BannerItem[]; isError
   try {
     const res = await apiFetch<ApiResponse<BannerItem[]>>(
       '/api/v1/banners?category=HOME',
-      { cache: 'no-store' },
+      { next: { revalidate: 60 } },
     );
     return { banners: res.data ?? [], isError: false };
   } catch (error) {

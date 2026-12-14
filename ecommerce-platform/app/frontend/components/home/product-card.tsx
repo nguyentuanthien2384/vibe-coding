@@ -57,7 +57,7 @@ export const ProductCard = ({ product, onAddToCart }: ProductCardProps) => {
   const productUrl = `/products/${product.slug || product.id}`;
 
   return (
-    <div className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1 flex flex-col border border-transparent hover:border-orange-200">
+    <div className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 flex flex-col border border-transparent hover:border-orange-200">
       {/* Image Container */}
       <Link href={productUrl} className="relative aspect-square bg-gray-100 overflow-hidden block">
         <Image

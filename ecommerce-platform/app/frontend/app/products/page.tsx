@@ -31,36 +31,47 @@ export default async function ProductsPage({ searchParams }: PageProps) {
   const page = resolvedSearchParams.page ? parseInt(resolvedSearchParams.page, 10) : 1;
   const search = resolvedSearchParams.q || resolvedSearchParams.search;
 
-  // Fetch filter metadata first to build category slug -> ID mapping
-  const filterMeta = await getFilterMeta();
+  const baseQuery = {
+    minPrice,
+    maxPrice,
+    inStock: inStockOnly,
+    sort: sortOption,
+    page,
+    limit: 12,
+    search,
+  };
 
-  const categoryMap = new Map<string, number>();
-  filterMeta.categories.forEach((cat) => {
-    if (cat.slug !== 'all') {
-      const numId = parseInt(cat.id, 10);
-      if (!isNaN(numId)) {
-        categoryMap.set(cat.slug, numId);
+  let filterMeta: Awaited<ReturnType<typeof getFilterMeta>>;
+  let productsData: Awaited<ReturnType<typeof getProductsList>>;
+  let bannersData: Awaited<ReturnType<typeof getPromotionBanners>>;
+
+  if (!categorySlug) {
+    [filterMeta, productsData, bannersData] = await Promise.all([
+      getFilterMeta(),
+      getProductsList(baseQuery),
+      getPromotionBanners(),
+    ]);
+  } else {
+    [filterMeta, bannersData] = await Promise.all([
+      getFilterMeta(),
+      getPromotionBanners(),
+    ]);
+
+    const categoryMap = new Map<string, number>();
+    filterMeta.categories.forEach((cat) => {
+      if (cat.slug !== 'all') {
+        const numId = parseInt(cat.id, 10);
+        if (!isNaN(numId)) {
+          categoryMap.set(cat.slug, numId);
+        }
       }
-    }
-  });
+    });
 
-  // Concurrently fetch product list and promotion banners
-  const [productsData, bannersData] = await Promise.all([
-    getProductsList(
-      {
-        categorySlug,
-        minPrice,
-        maxPrice,
-        inStock: inStockOnly,
-        sort: sortOption,
-        page,
-        limit: 12,
-        search,
-      },
+    productsData = await getProductsList(
+      { ...baseQuery, categorySlug },
       categoryMap,
-    ),
-    getPromotionBanners(),
-  ]);
+    );
+  }
 
   return (
     <StorefrontShell>

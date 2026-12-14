@@ -1,6 +1,7 @@
 // lib/blog.ts
 // Server-side & Client-side data fetching functions cho Blog Module
 
+import { cache } from 'react';
 import { apiFetch, ApiResponse } from './api';
 import { API_BASE } from './env';
 import {
@@ -90,15 +91,15 @@ export async function getBlogPosts(
 }
 
 /**
- * Lấy chi tiết bài viết theo Slug
+ * Lấy chi tiết bài viết theo Slug (deduped giữa generateMetadata và Page)
  */
-export async function getBlogPostDetail(
+export const getBlogPostDetail = cache(async (
   slug: string,
   preview = false
 ): Promise<{
   post: BlogPostDetail | null;
   isError: boolean;
-}> {
+}> => {
   try {
     const endpoint = `/api/v1/blog/posts/${slug}${preview ? '?preview=true' : ''}`;
     const options = preview
@@ -111,7 +112,7 @@ export async function getBlogPostDetail(
     console.error(`Failed to fetch blog post (${slug}):`, error);
     return { post: null, isError: true };
   }
-}
+});
 
 /**
  * Ghi nhận lượt xem bài viết bất đồng bộ

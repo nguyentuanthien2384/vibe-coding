@@ -25,11 +25,12 @@ async function apiFetch<T>(
   const baseUrl = typeof window === 'undefined' ? getServerApiBaseUrl() : API_BASE;
   const url = `${baseUrl}${path}`;
   const signal = options?.signal ?? AbortSignal.timeout(4000);
-  const res = await fetch(url, {
-    next: { revalidate: 60 },
-    ...options,
-    signal,
-  });
+  const fetchOptions: RequestInit & { next?: { revalidate?: number | false; tags?: string[] } } =
+    options?.cache === 'no-store'
+      ? { ...options, signal }
+      : { next: { revalidate: 60 }, ...options, signal };
+
+  const res = await fetch(url, fetchOptions);
 
   if (!res.ok) {
     throw new Error(`API error ${res.status}: ${url}`);

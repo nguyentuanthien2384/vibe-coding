@@ -14,7 +14,10 @@ interface ProductDetailPageProps {
 
 export default async function ProductDetailPage({ params }: ProductDetailPageProps) {
   const { slug } = await params;
-  const { product, isError, notFound } = await getProductBySlug(slug);
+  const [{ product, isError, notFound }, prefetchedRelated] = await Promise.all([
+    getProductBySlug(slug),
+    getRelatedProducts(0, '', slug),
+  ]);
 
   if (notFound || !product || isError) {
     return (
@@ -57,12 +60,14 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
     );
   }
 
-  // Fetch related products
-  const relatedProducts = await getRelatedProducts(
-    product.category.id,
-    product.id,
-    product.slug,
-  );
+  // Filter out the current product from concurrent related fetch
+  const filteredRelated = prefetchedRelated
+    .filter((item) => item.id !== product.id)
+    .slice(0, 4);
+  const relatedProducts =
+    filteredRelated.length > 0
+      ? filteredRelated
+      : await getRelatedProducts(product.category.id, product.id, product.slug);
 
   return (
     <StorefrontShell>

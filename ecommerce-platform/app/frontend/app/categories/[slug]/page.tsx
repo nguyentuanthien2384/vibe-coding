@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cache } from 'react';
 import { notFound, redirect } from 'next/navigation';
 import {
   getFilterMeta,
@@ -11,12 +12,22 @@ import ProductListSection from '@/components/product-list/product-list-section';
 import { StorefrontShell } from '@/components/layout/storefront-shell';
 import { ProductsPageSearchParams, ProductSortOption } from '@/types/product-list';
 
-export const dynamic = 'force-dynamic';
-
 interface PageProps {
   params: Promise<{ slug: string }> | { slug: string };
   searchParams: Promise<ProductsPageSearchParams> | ProductsPageSearchParams;
 }
+
+const getDirectCategoryBySlug = cache(async (slug: string) => {
+  try {
+    const res = await apiFetch<ApiResponse<{ id: number; name: string; slug: string }>>(
+      `/api/v1/categories/${encodeURIComponent(slug)}`,
+      { next: { revalidate: 60 } },
+    );
+    return res?.data ?? null;
+  } catch {
+    return null;
+  }
+});
 
 const KNOWN_CATEGORIES: Record<string, string> = {
   'combo-deadline': 'Combo Deadline 💻',
@@ -40,21 +51,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   let category = filterMeta.categories.find((c) => c.slug === slug);
 
   if (!category && slug !== 'all') {
-    try {
-      const directCatRes = await apiFetch<ApiResponse<{ id: number; name: string; slug: string }>>(
-        `/api/v1/categories/${slug}`,
-        { cache: 'no-store' },
-      );
-      if (directCatRes?.data) {
-        category = {
-          id: String(directCatRes.data.id),
-          name: directCatRes.data.name,
-          slug: directCatRes.data.slug,
-          count: 0,
-        };
-      }
-    } catch {
-      // Ignored
+    const directCat = await getDirectCategoryBySlug(slug);
+    if (directCat) {
+      category = {
+        id: String(directCat.id),
+        name: directCat.name,
+        slug: directCat.slug,
+        count: 0,
+      };
     }
   }
 
@@ -95,31 +99,28 @@ export default async function CategoryProductsPage({ params, searchParams }: Pag
   const page = resolvedSearchParams.page ? parseInt(resolvedSearchParams.page, 10) : 1;
   const search = resolvedSearchParams.q || resolvedSearchParams.search;
 
-  // Fetch filter metadata first to build category slug -> ID mapping
-  let filterMeta = await getFilterMeta();
+  // Fetch filter metadata and promotion banners concurrently
+  const [initialFilterMeta, bannersData] = await Promise.all([
+    getFilterMeta(),
+    getPromotionBanners(),
+  ]);
+  let filterMeta = initialFilterMeta;
 
-  // Validate category existence (nếu chưa có trong filter-meta do cache, tra cứu trực tiếp từ /api/v1/categories/:slug)
+  // Validate category existence (deduped if generateMetadata already looked it up)
   let currentCategory = filterMeta.categories.find((c) => c.slug === slug);
   if (!currentCategory && slug !== 'all') {
-    try {
-      const directCatRes = await apiFetch<ApiResponse<{ id: number; name: string; slug: string }>>(
-        `/api/v1/categories/${slug}`,
-        { cache: 'no-store' },
-      );
-      if (directCatRes?.data) {
-        currentCategory = {
-          id: String(directCatRes.data.id),
-          name: directCatRes.data.name,
-          slug: directCatRes.data.slug,
-          count: 0,
-        };
-        filterMeta = {
-          ...filterMeta,
-          categories: [...filterMeta.categories, currentCategory],
-        };
-      }
-    } catch {
-      // Ignored
+    const directCat = await getDirectCategoryBySlug(slug);
+    if (directCat) {
+      currentCategory = {
+        id: String(directCat.id),
+        name: directCat.name,
+        slug: directCat.slug,
+        count: 0,
+      };
+      filterMeta = {
+        ...filterMeta,
+        categories: [...filterMeta.categories, currentCategory],
+      };
     }
   }
 
@@ -151,23 +152,19 @@ export default async function CategoryProductsPage({ params, searchParams }: Pag
     }
   });
 
-  // Concurrently fetch product list for this category slug and promotion banners
-  const [productsData, bannersData] = await Promise.all([
-    getProductsList(
-      {
-        categorySlug: slug,
-        minPrice,
-        maxPrice,
-        inStock: inStockOnly,
-        sort: sortOption,
-        page,
-        limit: 12,
-        search,
-      },
-      categoryMap,
-    ),
-    getPromotionBanners(),
-  ]);
+  const productsData = await getProductsList(
+    {
+      categorySlug: slug,
+      minPrice,
+      maxPrice,
+      inStock: inStockOnly,
+      sort: sortOption,
+      page,
+      limit: 12,
+      search,
+    },
+    categoryMap,
+  );
 
   return (
     <StorefrontShell>
