@@ -8,6 +8,7 @@ import {
   Query,
   UseGuards,
   BadRequestException,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { CustomersService } from './customers.service';
 import {
@@ -23,13 +24,14 @@ import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { Permissions } from '../auth/decorators/permissions.decorator';
 import { UserRole } from '@prisma/client';
+import { PERMISSIONS } from '../constants/permissions.constant';
 
 @Controller('customers')
 @UseGuards(AuthGuard, RolesGuard, PermissionsGuard)
 @Roles(UserRole.ADMIN, UserRole.STAFF)
-@Permissions('VIEW_CUSTOMERS', 'MANAGE_CUSTOMERS')
+@Permissions(PERMISSIONS.VIEW_CUSTOMERS, PERMISSIONS.MANAGE_CUSTOMERS)
 export class CustomersController {
-  constructor(private readonly customersService: CustomersService) { }
+  constructor(private readonly customersService: CustomersService) {}
 
   @Get()
   findAll(@Query() query: CustomerQueryDto) {
@@ -42,28 +44,36 @@ export class CustomersController {
   }
 
   @Patch(':id')
+  @Permissions(PERMISSIONS.MANAGE_CUSTOMERS)
   update(@Param('id') id: string, @Body() updateDto: UpdateCustomerDto) {
-    const userId = parseInt(id);
-    if (isNaN(userId) || id.includes('@')) {
-      throw new BadRequestException('Không thể chỉnh sửa thông tin khách vãng lai');
+    if (!/^\d+$/.test(id)) {
+      throw new BadRequestException(
+        'Không thể chỉnh sửa thông tin khách vãng lai',
+      );
     }
-    return this.customersService.update(userId, updateDto);
+    return this.customersService.update(Number(id), updateDto);
   }
 
   @Patch(':id/status')
+  @Permissions(PERMISSIONS.MANAGE_CUSTOMERS)
   updateStatus(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateDto: UpdateCustomerStatusDto,
   ) {
-    return this.customersService.updateStatus(+id, updateDto.isActive);
+    return this.customersService.updateStatus(id, updateDto.isActive);
   }
 
   @Post(':id/addresses')
-  addAddress(@Param('id') id: string, @Body() addressDto: AddAddressDto) {
-    return this.customersService.addAddress(+id, addressDto);
+  @Permissions(PERMISSIONS.MANAGE_CUSTOMERS)
+  addAddress(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() addressDto: AddAddressDto,
+  ) {
+    return this.customersService.addAddress(id, addressDto);
   }
 
   @Post()
+  @Permissions(PERMISSIONS.MANAGE_CUSTOMERS)
   create(@Body() createCustomerDto: CreateCustomerDto) {
     return this.customersService.create(createCustomerDto);
   }

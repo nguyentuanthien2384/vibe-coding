@@ -9,46 +9,49 @@ import { toast } from 'react-hot-toast';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { fetchOrderHistory } from '@/lib/api';
 import Link from 'next/link';
+import ChangePasswordModal from './ChangePasswordModal';
+
+interface RawOrderSummary {
+  id: number;
+  orderCode: string;
+  createdAt: string;
+  totalAmount: number | string;
+  orderStatus: OrderBrief['status'];
+  paymentStatus: OrderBrief['paymentStatus'];
+}
 
 const OrdersListContainer: React.FC = () => {
   const router = useRouter();
-  const { user: authUser } = useAuth();
+  const { user: authUser, isLoading: authLoading, logout } = useAuth();
   const [userName, setUserName] = useState('');
   const [orders, setOrders] = useState<OrderBrief[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalOrders, setTotalOrders] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [isChangePasswordModalOpen, setIsChangePasswordModalOpen] = useState(false);
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!authUser) {
+      router.push('/login');
+      return;
+    }
+
     const fetchData = async () => {
       setIsLoading(true);
       try {
-        // Fetch User Profile if not available
-        if (!authUser) {
-          const profileRes = await clientFetch('/api/auth/me');
-          const profileResult = await profileRes.json();
-
-          if (profileRes.ok && profileResult.status === 'success') {
-            setUserName(profileResult.data.fullName);
-          } else {
-            router.push('/login');
-            return;
-          }
-        } else {
-          setUserName(authUser.fullName);
-        }
+        setUserName(authUser.fullName);
 
         // Fetch Orders History (with pagination)
         const response = await fetchOrderHistory(currentPage, 10);
-        const mappedOrders: OrderBrief[] = response.data.map((order: any) => ({
+        const mappedOrders: OrderBrief[] = (response.data as RawOrderSummary[]).map((order) => ({
           id: order.orderCode,
           dbId: order.id,
           orderDate: new Date(order.createdAt).toLocaleDateString('vi-VN'),
-
           totalAmount: Number(order.totalAmount),
           status: order.orderStatus,
-          paymentStatus: order.paymentStatus
+          paymentStatus: order.paymentStatus,
         }));
         setOrders(mappedOrders);
         setTotalPages(response.meta.totalPages);
@@ -62,18 +65,11 @@ const OrdersListContainer: React.FC = () => {
     };
 
     fetchData();
-  }, [router, authUser, currentPage]);
-
+  }, [router, authLoading, authUser, currentPage]);
 
   const handleLogout = async () => {
-    try {
-      await fetch('/api/auth/logout', { method: 'POST' });
-      toast.success('Đã đăng xuất');
-      router.push('/login');
-    } catch (error) {
-      console.error('Logout error:', error);
-      router.push('/login');
-    }
+    await logout();
+    toast.success('Đã đăng xuất');
   };
 
   if (isLoading) {
@@ -89,6 +85,7 @@ const OrdersListContainer: React.FC = () => {
       <ProfileSidebar
         userName={userName}
         onLogout={handleLogout}
+        onChangePassword={() => setIsChangePasswordModalOpen(true)}
         activeTab="orders"
       />
 
@@ -158,6 +155,11 @@ const OrdersListContainer: React.FC = () => {
           </div>
         </section>
       </div>
+
+      <ChangePasswordModal
+        isOpen={isChangePasswordModalOpen}
+        onClose={() => setIsChangePasswordModalOpen(false)}
+      />
     </div>
   );
 };

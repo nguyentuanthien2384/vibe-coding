@@ -77,7 +77,7 @@ export class CategoriesController {
 
   @Delete(':id')
   @UseGuards(AuthGuard, RolesGuard, PermissionsGuard)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ADMIN, UserRole.STAFF)
   @Permissions('MANAGE_CATEGORIES')
   async remove(@Param('id', ParseIntPipe) id: number) {
     return this.categoriesService.remove(id);

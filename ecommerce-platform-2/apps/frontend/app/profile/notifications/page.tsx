@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import NotificationsContainer from '@/components/profile/NotificationsContainer';
 import { Metadata } from 'next';
 
@@ -10,7 +10,9 @@ export const metadata: Metadata = {
 export default function NotificationsPage() {
   return (
     <main className="flex-grow bg-surface min-h-screen">
-      <NotificationsContainer />
+      <Suspense fallback={null}>
+        <NotificationsContainer />
+      </Suspense>
     </main>
   );
 }

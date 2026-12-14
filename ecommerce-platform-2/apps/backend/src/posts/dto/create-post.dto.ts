@@ -1,4 +1,13 @@
-import { IsNotEmpty, IsString, IsOptional, IsBoolean, IsInt, IsArray, Matches } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsString,
+  IsOptional,
+  IsBoolean,
+  IsInt,
+  IsArray,
+  Matches,
+} from 'class-validator';
+import { Prisma } from '@prisma/client';
 
 export class CreatePostDto {
   @IsNotEmpty()
@@ -13,11 +22,11 @@ export class CreatePostDto {
   slug: string;
 
   @IsNotEmpty()
-  content: any; // Rich Text JSON
+  content: Prisma.InputJsonValue | string;
 
   @IsOptional()
   @IsString()
-  thumbnail?: string;
+  thumbnail?: string | null;
 
   @IsOptional()
   @IsBoolean()
@@ -25,13 +34,10 @@ export class CreatePostDto {
 
   @IsOptional()
   @IsInt()
-  categoryId?: number;
+  categoryId?: number | null;
 
   @IsOptional()
   @IsArray()
   @IsInt({ each: true })
   tagIds?: number[];
-
-  // Will be assigned from token
-  authorId?: number;
 }

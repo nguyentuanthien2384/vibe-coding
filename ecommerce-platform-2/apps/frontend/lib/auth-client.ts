@@ -57,7 +57,7 @@ export async function fetchWithAuth(path: string, options: RequestInit = {}) {
           secure: process.env.NODE_ENV === 'production',
           sameSite: 'lax',
           path: '/',
-          maxAge: 60 * 60,
+          maxAge: 15 * 60, // 15 minutes matching JWT TTL
         });
 
         // Extract and update refreshToken from backend response

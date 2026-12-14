@@ -38,12 +38,14 @@ export const SMTPSettingsForm = ({ registerSave }: SMTPSettingsFormProps) => {
         mail_host: settings.mail_host || "",
         mail_port: settings.mail_port || "",
         mail_user: settings.mail_user || "",
-        mail_pass: settings.mail_pass || "",
+        mail_pass: "",
         mail_from_name: settings.mail_from_name || "",
         mail_from_address: settings.mail_from_address || "",
       });
     }
   }, [settings, reset]);
+
+  const hasMailPass = Boolean(settings?.has_mail_pass);
 
   useEffect(() => {
     if (registerSave) {
@@ -54,14 +56,16 @@ export const SMTPSettingsForm = ({ registerSave }: SMTPSettingsFormProps) => {
         }
 
         const values = getValues();
-        const settingsPayload = Object.entries(values).map(([key, value]) => ({
-          key,
-          value,
-        }));
+        const settingsPayload = Object.entries(values)
+          .filter(([key, value]) => !(key === "mail_pass" && hasMailPass && !value))
+          .map(([key, value]) => ({
+            key,
+            value,
+          }));
         await updateSettings({ group: "email", settings: settingsPayload });
       });
     }
-  }, [registerSave, trigger, getValues, updateSettings]);
+  }, [registerSave, trigger, getValues, updateSettings, hasMailPass]);
 
   if (isLoading) {
     return <div className="p-8 text-center">Đang tải cấu hình...</div>;
@@ -113,13 +117,21 @@ export const SMTPSettingsForm = ({ registerSave }: SMTPSettingsFormProps) => {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-bold text-[#202224]">Mật khẩu ứng dụng <span className="text-red-500">*</span></label>
+            <label className="text-sm font-bold text-[#202224]">
+              Mật khẩu ứng dụng {!hasMailPass && <span className="text-red-500">*</span>}
+            </label>
             <Input 
-              {...register("mail_pass", { required: "Vui lòng nhập mật khẩu" })}
+              {...register("mail_pass", {
+                required: hasMailPass ? false : "Vui lòng nhập mật khẩu",
+              })}
               error={!!errors.mail_pass}
               icon={<Lock className="w-4 h-4" />} 
               type="password" 
-              placeholder="••••••••••••" 
+              placeholder={
+                hasMailPass
+                  ? "(Đã cấu hình — để trống nếu giữ nguyên)"
+                  : "••••••••••••"
+              }
             />
             {errors.mail_pass && <p className="text-xs text-red-500 font-bold">{errors.mail_pass.message}</p>}
           </div>

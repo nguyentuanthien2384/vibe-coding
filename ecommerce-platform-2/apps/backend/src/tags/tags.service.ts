@@ -1,11 +1,15 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
+import { RedisService } from '../redis/redis.service';
 import { CreateTagDto } from './dto/create-tag.dto';
 import { UpdateTagDto } from './dto/update-tag.dto';
 
 @Injectable()
 export class TagsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private redis: RedisService,
+  ) {}
 
   async create(createTagDto: CreateTagDto) {
     const existing = await this.prisma.tag.findUnique({
@@ -45,16 +49,20 @@ export class TagsService {
         throw new ConflictException('Tag with this slug already exists');
       }
     }
-    return this.prisma.tag.update({
+    const updated = await this.prisma.tag.update({
       where: { id },
       data: updateTagDto,
     });
+    await this.redis.deleteByPattern('blog:*');
+    return updated;
   }
 
   async remove(id: number) {
     await this.findOne(id);
-    return this.prisma.tag.delete({
+    const deleted = await this.prisma.tag.delete({
       where: { id },
     });
+    await this.redis.deleteByPattern('blog:*');
+    return deleted;
   }
 }

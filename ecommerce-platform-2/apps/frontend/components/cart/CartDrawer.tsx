@@ -14,6 +14,7 @@ export interface CartItemModel {
   name: string;
   price: number;
   quantity: number;
+  maxStock?: number;
   thumbnail: ProductThumbnail;
 }
 
@@ -110,6 +111,7 @@ const CartItem: React.FC<CartItemProps> = ({
         <div className="flex items-center justify-between mt-2">
           <QuantitySelector
             value={item.quantity}
+            max={item.maxStock ?? 99}
             onIncrease={() => onUpdateQuantity(item.id, item.quantity + 1)}
             onDecrease={() => onUpdateQuantity(item.id, item.quantity - 1)}
             disabled={isUpdating}
@@ -150,7 +152,7 @@ const CartSummaryFooter: React.FC<CartSummaryFooterProps> = ({
         <div className="flex justify-between items-center text-sm">
           <span className="text-outline">Phí giao hàng</span>
           {shippingFee === 0 ? (
-            <span className="font-bold text-secondary">Miễn phí</span>
+            <span className="font-medium text-on-surface-variant">Tính khi thanh toán</span>
           ) : (
             <span className="font-medium text-on-surface">
               {new Intl.NumberFormat("vi-VN", {

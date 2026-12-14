@@ -1,4 +1,5 @@
-import { PrismaClient, Prisma, CouponType, UserRole } from '@prisma/client';
+import { PrismaClient, Prisma, CouponType, UserRole, BannerPosition } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
@@ -29,8 +30,24 @@ async function main() {
       subtitle: 'Combo bàn phím, chuột và tai nghe cho Pro Dev.',
       imageUrl: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=1200&auto=format&fit=crop',
       linkUrl: '/products',
-      position: 'HOME_HERO',
+      position: BannerPosition.HOME_HERO,
       isActive: true,
+      sortOrder: 1,
+    },
+  });
+
+  await prisma.banner.upsert({
+    where: { id: 3 },
+    update: {},
+    create: {
+      id: 3,
+      title: 'Ưu Đãi Công Nghệ Tháng Mới',
+      subtitle: 'Khám phá hàng trăm sản phẩm chính hãng giá tốt mỗi ngày.',
+      imageUrl: 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1200&auto=format&fit=crop',
+      linkUrl: '/products',
+      position: BannerPosition.PRODUCT_LIST_TOP,
+      isActive: true,
+      sortOrder: 0,
     },
   });
 
@@ -79,6 +96,7 @@ async function main() {
       - Kết nối USB-C tháo rời tiện lợi.
       - Hỗ trợ NKRO (N-Key Rollover) gõ nhiều phím cùng lúc không bị kẹt.`,
       categoryId: catDienTu.id,
+      isFeatured: true,
       salesCount: 15,
       isActive: true,
     },
@@ -121,6 +139,7 @@ async function main() {
       - Thiết kế in lụa thủ công tinh xảo phía sau lưng.
       - Có túi trước bụng rộng rãi để điện thoại và ví.`,
       categoryId: catThoiTrang.id,
+      isFeatured: true,
       salesCount: 42,
       isActive: true,
     },
@@ -166,19 +185,72 @@ async function main() {
 
   // 4. Create Shipping Methods
   const shippingMethods = [
-    { name: 'Giao hàng tiêu chuẩn', price: new Prisma.Decimal(30000), estimatedDays: '3-5 ngày' },
-    { name: 'Giao hàng nhanh', price: new Prisma.Decimal(50000), estimatedDays: '1-2 ngày' },
-    { name: 'Hỏa tốc (Nội thành)', price: new Prisma.Decimal(100000), estimatedDays: '2-4 giờ' },
+    { id: 1, name: 'Giao hàng tiêu chuẩn', price: new Prisma.Decimal(30000), estimatedDays: '3-5 ngày' },
+    { id: 2, name: 'Giao hàng nhanh', price: new Prisma.Decimal(50000), estimatedDays: '1-2 ngày' },
+    { id: 3, name: 'Hỏa tốc (Nội thành)', price: new Prisma.Decimal(100000), estimatedDays: '2-4 giờ' },
   ];
 
   for (const sm of shippingMethods) {
+    const { id, ...smData } = sm;
     await prisma.shippingMethod.upsert({
-      where: { id: shippingMethods.indexOf(sm) + 1 },
-      update: sm,
+      where: { id },
+      update: smData,
       create: sm,
     });
   }
   console.log('✅ Shipping methods seeded');
+
+  // 4b. Seed Default Settings & Points Config
+  const defaultSettings: Array<{ key: string; group: string; value: Prisma.InputJsonValue }> = [
+    { key: 'site_name', group: 'general', value: 'TechBite' },
+    { key: 'site_description', group: 'general', value: 'Nền tảng mua sắm thiết bị công nghệ & phụ kiện chính hãng' },
+    { key: 'site_logo', group: 'general', value: '' },
+    { key: 'site_favicon', group: 'general', value: '' },
+    { key: 'copyright_text', group: 'general', value: '© 2026 TechBite. All rights reserved.' },
+    {
+      key: 'header_menu',
+      group: 'navigation',
+      value: [
+        { id: 'home', label: 'Trang chủ', url: '/' },
+        { id: 'products', label: 'Sản phẩm', url: '/products' },
+        { id: 'blog', label: 'Bài viết', url: '/blog' },
+      ],
+    },
+    {
+      key: 'footer_menu',
+      group: 'navigation',
+      value: [
+        { id: 'f-products', label: 'Sản phẩm', url: '/products' },
+        { id: 'f-blog', label: 'Tin tức & Blog', url: '/blog' },
+        { id: 'f-orders', label: 'Tra cứu đơn hàng', url: '/profile/orders' },
+      ],
+    },
+    { key: 'hotline', group: 'info_seo', value: '1900 1234' },
+    { key: 'email', group: 'info_seo', value: 'support@techbite.vn' },
+    { key: 'address', group: 'info_seo', value: '123 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh' },
+    { key: 'meta_title', group: 'info_seo', value: 'TechBite - Cửa hàng công nghệ chính hãng' },
+    { key: 'meta_description', group: 'info_seo', value: 'Mua sắm laptop, bàn phím cơ, chuột gaming và phụ kiện công nghệ cao cấp.' },
+  ];
+
+  for (const setting of defaultSettings) {
+    await prisma.setting.upsert({
+      where: { key: setting.key },
+      update: {},
+      create: setting,
+    });
+  }
+
+  await prisma.pointsConfig.upsert({
+    where: { id: 'system_config' },
+    update: {},
+    create: {
+      id: 'system_config',
+      earnRate: new Prisma.Decimal(0.1),
+      exchangeRate: new Prisma.Decimal(10),
+      maxUsagePercentage: new Prisma.Decimal(0.5),
+    },
+  });
+  console.log('✅ Settings & Points config seeded');
 
   // 5. Create Coupons
   const coupons = [
@@ -215,18 +287,61 @@ async function main() {
   // --- BLOG SEEDING ---
   console.log('📝 Seeding Blog Data...');
   
-  // 0. Get or Create Admin User
+  // 0. Seed Default Roles & Admin User
+  const superAdminRole = await prisma.role.upsert({
+    where: { name: 'Super Admin' },
+    update: {},
+    create: {
+      name: 'Super Admin',
+      description: 'Toàn quyền quản trị hệ thống',
+      permissions: ['ALL'],
+      isSystem: true,
+    },
+  });
+
+  await prisma.role.upsert({
+    where: { name: 'Nhân viên vận hành' },
+    update: {},
+    create: {
+      name: 'Nhân viên vận hành',
+      description: 'Quản lý đơn hàng, sản phẩm và khách hàng',
+      permissions: [
+        'VIEW_ORDERS',
+        'UPDATE_ORDER_STATUS',
+        'MANAGE_PAYMENTS',
+        'VIEW_PRODUCTS',
+        'MANAGE_PRODUCTS',
+        'VIEW_CATEGORIES',
+        'VIEW_CUSTOMERS',
+      ],
+      isSystem: false,
+    },
+  });
+
+  await prisma.role.upsert({
+    where: { name: 'Biên tập viên' },
+    update: {},
+    create: {
+      name: 'Biên tập viên',
+      description: 'Quản lý bài viết và nội dung',
+      permissions: ['VIEW_POSTS', 'MANAGE_POSTS', 'MANAGE_BANNERS'],
+      isSystem: false,
+    },
+  });
+
   let adminUser = await prisma.user.findFirst({
-    where: { role: 'ADMIN' },
+    where: { role: UserRole.ADMIN },
   });
 
   if (!adminUser) {
+    const adminPasswordHash = await bcrypt.hash('Admin@123', 12);
     adminUser = await prisma.user.create({
       data: {
         email: 'admin@ecommerce.com',
         fullName: 'System Admin',
-        password: '$2b$10$hashedpasswordplaceholder',
-        role: 'ADMIN',
+        password: adminPasswordHash,
+        role: UserRole.ADMIN,
+        roleId: superAdminRole.id,
       },
     });
   }

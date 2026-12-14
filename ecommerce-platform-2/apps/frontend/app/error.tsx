@@ -20,7 +20,7 @@ export default function HomeError({ error, reset }: ErrorPageProps) {
         </span>
         <h2 className="text-xl font-bold">Không tải được dữ liệu</h2>
         <p className="text-sm text-on-error-container/70 leading-relaxed">
-          {error.message || 'Đã có lỗi khi tải dữ liệu trang chủ.'}
+          {error.message || 'Đã có lỗi xảy ra khi tải trang. Vui lòng thử lại.'}
         </p>
         <button
           onClick={reset}

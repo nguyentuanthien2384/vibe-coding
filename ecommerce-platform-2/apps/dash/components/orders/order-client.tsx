@@ -27,13 +27,24 @@ import {
 } from "@/components/ui/table";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { useOrders, Order, OrderStatus, PaymentStatus, useUpdateOrderStatus, useUpdatePaymentStatus, exportOrders } from "@/hooks/use-orders";
+import {
+  useOrders,
+  Order,
+  OrderStatus,
+  PaymentStatus,
+  ORDER_TRANSITIONS,
+  useUpdateOrderStatus,
+  useUpdatePaymentStatus,
+  exportOrders,
+} from "@/hooks/use-orders";
+import { useAuth } from "@/hooks/use-auth";
 import { useDebounce } from "@/hooks/use-debounce";
 import { Modal } from "@/components/ui/modal";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
 export function OrderClient() {
+  const { checkPermission } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedSearch = useDebounce(searchQuery, 500);
   const [statusFilter, setStatusFilter] = useState("all");
@@ -112,33 +123,46 @@ export function OrderClient() {
     setSelectedOrder(order);
     setNewStatus(order.status);
     setNewPaymentStatus(order.paymentStatus);
+    setTrackingNumber(order.trackingNumber || "");
+    setUpdateNote("");
     setIsStatusModalOpen(true);
   };
 
-  const handleUpdateStatus = () => {
+  const handleUpdateStatus = async () => {
     if (!selectedOrder || !newStatus || !newPaymentStatus) return;
 
-    // Cập nhật trạng thái đơn hàng
-    updateStatusMutation.mutate({
-      id: selectedOrder.id,
-      status: newStatus as OrderStatus,
-      note: updateNote,
-      trackingNumber: trackingNumber
-    });
-
-    // Cập nhật trạng thái thanh toán nếu có thay đổi
-    if (newPaymentStatus !== selectedOrder.paymentStatus) {
-      updatePaymentStatusMutation.mutate({
-        id: selectedOrder.id,
-        status: newPaymentStatus as PaymentStatus
-      });
+    const statusChanged = newStatus !== selectedOrder.status;
+    const paymentChanged = newPaymentStatus !== selectedOrder.paymentStatus;
+    if (!statusChanged && !paymentChanged) {
+      setIsStatusModalOpen(false);
+      return;
     }
 
-    setIsStatusModalOpen(false);
-    setUpdateNote("");
-    setTrackingNumber("");
+    try {
+      if (statusChanged && checkPermission("UPDATE_ORDER_STATUS")) {
+        await updateStatusMutation.mutateAsync({
+          id: selectedOrder.id,
+          status: newStatus as OrderStatus,
+          note: updateNote || undefined,
+          trackingNumber: trackingNumber || undefined,
+        });
+      }
+
+      if (paymentChanged && checkPermission("MANAGE_PAYMENTS")) {
+        await updatePaymentStatusMutation.mutateAsync({
+          id: selectedOrder.id,
+          status: newPaymentStatus as PaymentStatus,
+        });
+      }
+
+      setIsStatusModalOpen(false);
+      setUpdateNote("");
+      setTrackingNumber("");
+    } catch {
+      // Error toast is handled by mutation onError
+    }
   };
-  
+
   const handleExport = async () => {
     setIsExporting(true);
     try {
@@ -148,6 +172,8 @@ export function OrderClient() {
         paymentStatus: paymentFilter === "all" ? undefined : paymentFilter,
       });
       toast.success("Báo cáo đã được tải xuống");
+    } catch {
+      // Error toast already emitted in exportOrders
     } finally {
       setIsExporting(false);
     }
@@ -161,14 +187,16 @@ export function OrderClient() {
           <h1 className="text-3xl font-extrabold tracking-tight text-[#202224]">Quản lý đơn hàng</h1>
           <p className="text-sm text-gray-500 font-semibold mt-1">Theo dõi và cập nhật trạng thái đơn hàng của khách hàng</p>
         </div>
-        <Button 
-          className="w-full md:w-auto gap-2" 
-          onClick={handleExport}
-          disabled={isExporting}
-        >
-          {isExporting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Calendar className="w-5 h-5" />}
-          {isExporting ? "Đang xử lý..." : "Xuất báo cáo"}
-        </Button>
+        {checkPermission("EXPORT_REPORTS") && (
+          <Button
+            className="w-full md:w-auto gap-2"
+            onClick={handleExport}
+            disabled={isExporting}
+          >
+            {isExporting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Calendar className="w-5 h-5" />}
+            {isExporting ? "Đang xử lý..." : "Xuất báo cáo"}
+          </Button>
+        )}
       </div>
 
       {/* Content Container */}
@@ -320,14 +348,16 @@ export function OrderClient() {
                             <ArrowRight className="w-4 h-4" />
                           </Button>
                         </Link>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="hover:bg-[#F1F4F9] rounded-xl"
-                          onClick={() => handleOpenStatusModal(order)}
-                        >
-                          <MoreHorizontal className="w-4 h-4 text-gray-400" />
-                        </Button>
+                        {(checkPermission("UPDATE_ORDER_STATUS") || checkPermission("MANAGE_PAYMENTS")) && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="hover:bg-[#F1F4F9] rounded-xl"
+                            onClick={() => handleOpenStatusModal(order)}
+                          >
+                            <MoreHorizontal className="w-4 h-4 text-gray-400" />
+                          </Button>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -358,7 +388,7 @@ export function OrderClient() {
                 size="icon"
                 className="rounded-xl w-10 h-10"
               >
-                1
+                {page}
               </Button>
               <Button
                 variant="outline"
@@ -424,23 +454,30 @@ export function OrderClient() {
             <div className="space-y-2">
               <label className="text-sm font-bold text-[#202224] ml-1">Trạng thái đơn hàng</label>
               <select
-                className="w-full h-14 rounded-2xl border-2 border-[#F1F4F9] bg-white px-5 text-base font-bold text-[#202224] appearance-none focus:outline-none focus:border-[#4880FF] transition-all"
+                className="w-full h-14 rounded-2xl border-2 border-[#F1F4F9] bg-white px-5 text-base font-bold text-[#202224] appearance-none focus:outline-none focus:border-[#4880FF] transition-all disabled:opacity-50"
                 value={newStatus}
+                disabled={
+                  !checkPermission("UPDATE_ORDER_STATUS") ||
+                  !selectedOrder ||
+                  ORDER_TRANSITIONS[selectedOrder.status].length === 0
+                }
                 onChange={(e) => setNewStatus(e.target.value as OrderStatus)}
               >
-                {Object.values(OrderStatus).map((status) => (
-                  <option key={status} value={status}>
-                    {getOrderStatusLabel(status)}
-                  </option>
-                ))}
+                {selectedOrder &&
+                  [selectedOrder.status, ...(ORDER_TRANSITIONS[selectedOrder.status] || [])].map((status) => (
+                    <option key={status} value={status}>
+                      {getOrderStatusLabel(status)}
+                    </option>
+                  ))}
               </select>
             </div>
 
             <div className="space-y-2">
               <label className="text-sm font-bold text-[#202224] ml-1">Trạng thái thanh toán</label>
               <select
-                className="w-full h-14 rounded-2xl border-2 border-[#F1F4F9] bg-white px-5 text-base font-bold text-[#202224] appearance-none focus:outline-none focus:border-[#4880FF] transition-all"
+                className="w-full h-14 rounded-2xl border-2 border-[#F1F4F9] bg-white px-5 text-base font-bold text-[#202224] appearance-none focus:outline-none focus:border-[#4880FF] transition-all disabled:opacity-50"
                 value={newPaymentStatus}
+                disabled={!checkPermission("MANAGE_PAYMENTS")}
                 onChange={(e) => setNewPaymentStatus(e.target.value as PaymentStatus)}
               >
                 {Object.values(PaymentStatus).map((status) => (

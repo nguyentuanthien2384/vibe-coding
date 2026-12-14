@@ -1,28 +1,72 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { Search, Package, ShoppingBag, Users, Loader2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useDebounce } from "@/hooks/use-debounce";
 import api from "@/lib/axios";
 import { cn, getFullImageUrl } from "@/lib/utils";
-import Image from "next/image";
+import axios from "axios";
+
+interface SearchOrderItem {
+  id: number;
+  orderCode: string;
+  fullName: string;
+  phone: string;
+  totalAmount: number | string;
+  orderStatus: string;
+}
+
+interface SearchProductItem {
+  id: number;
+  name: string;
+  imageUrl?: string | null;
+  price: number | string;
+}
+
+interface SearchUserItem {
+  id: number;
+  fullName: string;
+  email: string;
+  phone?: string | null;
+  role: string;
+}
 
 interface SearchResults {
-  orders: any[];
-  products: any[];
-  users: any[];
+  orders: SearchOrderItem[];
+  products: SearchProductItem[];
+  users: SearchUserItem[];
 }
 
 export const GlobalSearch = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const debouncedQuery = useDebounce(query, 500);
+  const debouncedQuery = useDebounce(query, 400);
   const [results, setResults] = useState<SearchResults>({ orders: [], products: [], users: [] });
   const [isLoading, setIsLoading] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+
+  const flatItems = useMemo(() => {
+    const items: string[] = [];
+    results.orders?.forEach((o) => items.push(`/orders/${o.id}`));
+    results.products?.forEach((p) => items.push(`/products/${p.id}/edit`));
+    results.users?.forEach((u) =>
+      items.push(u.role === "CUSTOMER" ? `/customers/${u.id}` : `/staff/${u.id}`),
+    );
+    return items;
+  }, [results]);
+
+  // Focus input cleanly when dropdown opens
+  useEffect(() => {
+    if (isOpen) {
+      inputRef.current?.focus();
+    } else {
+      setActiveIndex(-1);
+    }
+  }, [isOpen]);
 
   // Handle keyboard shortcut (Cmd+K / Ctrl+K)
   useEffect(() => {
@@ -30,7 +74,6 @@ export const GlobalSearch = () => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
         setIsOpen(true);
-        setTimeout(() => inputRef.current?.focus(), 100);
       }
       if (e.key === "Escape") {
         setIsOpen(false);
@@ -53,36 +96,62 @@ export const GlobalSearch = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isOpen]);
 
-  // Fetch search results
+  // Fetch search results with AbortController
   useEffect(() => {
+    if (!isOpen) return;
+    if (!debouncedQuery.trim()) {
+      setResults({ orders: [], products: [], users: [] });
+      setActiveIndex(-1);
+      return;
+    }
+
+    const controller = new AbortController();
     const fetchResults = async () => {
-      if (!debouncedQuery.trim()) {
-        setResults({ orders: [], products: [], users: [] });
-        return;
-      }
-      
       setIsLoading(true);
       try {
-        const res = await api.get(`/search?q=${encodeURIComponent(debouncedQuery)}`);
+        const res = await api.get(`/search?q=${encodeURIComponent(debouncedQuery.trim())}`, {
+          signal: controller.signal,
+        });
         setResults(res.data?.data || { orders: [], products: [], users: [] });
+        setActiveIndex(-1);
       } catch (error) {
-        console.error("Search error:", error);
+        if (!axios.isCancel(error)) {
+          console.error("Search error:", error);
+        }
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
       }
     };
 
-    if (isOpen) {
-      fetchResults();
-    }
+    fetchResults();
+    return () => controller.abort();
   }, [debouncedQuery, isOpen]);
 
   const handleNavigate = (path: string) => {
     setIsOpen(false);
     setQuery("");
+    setActiveIndex(-1);
     router.push(path);
   };
 
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (flatItems.length === 0) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % flatItems.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev <= 0 ? flatItems.length - 1 : prev - 1));
+    } else if (e.key === "Enter" && activeIndex >= 0 && flatItems[activeIndex]) {
+      e.preventDefault();
+      handleNavigate(flatItems[activeIndex]);
+    }
+  };
+
+  const isDebouncing = query.trim().length > 0 && query.trim() !== debouncedQuery.trim();
+  const showLoading = isLoading || isDebouncing;
   const hasResults = results.orders.length > 0 || results.products.length > 0 || results.users.length > 0;
 
   return (
@@ -92,7 +161,6 @@ export const GlobalSearch = () => {
         className="relative flex items-center cursor-text"
         onClick={() => {
           setIsOpen(true);
-          setTimeout(() => inputRef.current?.focus(), 100);
         }}
       >
         <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#202224] opacity-40 w-5 h-5" />
@@ -116,6 +184,7 @@ export const GlobalSearch = () => {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={handleInputKeyDown}
               placeholder="Nhập mã đơn, tên khách hàng, tên sản phẩm..."
               className="flex-1 bg-transparent border-none focus:outline-none focus:ring-0 px-4 text-[15px]"
             />
@@ -143,7 +212,7 @@ export const GlobalSearch = () => {
                   <span className="text-xs bg-white border px-2 py-1 rounded shadow-sm text-gray-600">Khách hàng</span>
                 </div>
               </div>
-            ) : isLoading ? (
+            ) : showLoading ? (
               <div className="p-8 text-center flex flex-col items-center justify-center">
                 <Loader2 className="w-8 h-8 text-[#4880FF] animate-spin mb-3" />
                 <p className="text-sm text-gray-500">Đang tìm kiếm...</p>
@@ -166,11 +235,16 @@ export const GlobalSearch = () => {
                       <ShoppingBag className="w-3.5 h-3.5" /> Đơn hàng
                     </h3>
                     <ul className="space-y-1">
-                      {results.orders.map((order: any) => (
+                      {results.orders.map((order, idx) => {
+                        const isSelected = activeIndex === idx;
+                        return (
                         <li key={order.id}>
                           <button
                             onClick={() => handleNavigate(`/orders/${order.id}`)}
-                            className="w-full flex items-center justify-between p-2.5 hover:bg-white hover:shadow-sm rounded-lg transition-all text-left border border-transparent hover:border-gray-200 group"
+                            className={cn(
+                              "w-full flex items-center justify-between p-2.5 hover:bg-white hover:shadow-sm rounded-lg transition-all text-left border border-transparent hover:border-gray-200 group",
+                              isSelected && "bg-white shadow-sm border-[#4880FF]/40"
+                            )}
                           >
                             <div>
                               <p className="text-[14px] font-medium text-gray-900 group-hover:text-[#4880FF] transition-colors">
@@ -188,7 +262,8 @@ export const GlobalSearch = () => {
                             </span>
                           </button>
                         </li>
-                      ))}
+                        );
+                      })}
                     </ul>
                   </div>
                 )}
@@ -200,11 +275,16 @@ export const GlobalSearch = () => {
                       <Package className="w-3.5 h-3.5" /> Sản phẩm
                     </h3>
                     <ul className="space-y-1">
-                      {results.products.map((product: any) => (
+                      {results.products.map((product, idx) => {
+                        const isSelected = activeIndex === (results.orders?.length || 0) + idx;
+                        return (
                         <li key={product.id}>
                           <button
                             onClick={() => handleNavigate(`/products/${product.id}/edit`)}
-                            className="w-full flex items-center gap-3 p-2.5 hover:bg-white hover:shadow-sm rounded-lg transition-all text-left border border-transparent hover:border-gray-200 group"
+                            className={cn(
+                              "w-full flex items-center gap-3 p-2.5 hover:bg-white hover:shadow-sm rounded-lg transition-all text-left border border-transparent hover:border-gray-200 group",
+                              isSelected && "bg-white shadow-sm border-[#4880FF]/40"
+                            )}
                           >
                             <div className="w-10 h-10 rounded bg-gray-100 overflow-hidden flex-shrink-0">
                               <img 
@@ -224,7 +304,8 @@ export const GlobalSearch = () => {
                             </div>
                           </button>
                         </li>
-                      ))}
+                        );
+                      })}
                     </ul>
                   </div>
                 )}
@@ -236,11 +317,18 @@ export const GlobalSearch = () => {
                       <Users className="w-3.5 h-3.5" /> Người dùng
                     </h3>
                     <ul className="space-y-1">
-                      {results.users.map((user: any) => (
+                      {results.users.map((user, idx) => {
+                        const isSelected =
+                          activeIndex ===
+                          (results.orders?.length || 0) + (results.products?.length || 0) + idx;
+                        return (
                         <li key={user.id}>
                           <button
                             onClick={() => handleNavigate(user.role === 'CUSTOMER' ? `/customers/${user.id}` : `/staff/${user.id}`)}
-                            className="w-full flex items-center gap-3 p-2.5 hover:bg-white hover:shadow-sm rounded-lg transition-all text-left border border-transparent hover:border-gray-200 group"
+                            className={cn(
+                              "w-full flex items-center gap-3 p-2.5 hover:bg-white hover:shadow-sm rounded-lg transition-all text-left border border-transparent hover:border-gray-200 group",
+                              isSelected && "bg-white shadow-sm border-[#4880FF]/40"
+                            )}
                           >
                             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#4880FF] to-[#00B69B] flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
                               {user.fullName.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase()}
@@ -253,7 +341,8 @@ export const GlobalSearch = () => {
                             </div>
                           </button>
                         </li>
-                      ))}
+                        );
+                      })}
                     </ul>
                   </div>
                 )}

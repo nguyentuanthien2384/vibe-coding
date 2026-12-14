@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { format } from 'date-fns';
 import { RichTextDisplay } from '@/components/ui/RichTextDisplay';
 import { fetchPostDetail } from '@/lib/api';
+import { getImageUrl } from '@/lib/utils';
 
 interface PageProps {
   params: {
@@ -30,13 +31,9 @@ export default async function BlogDetailPage({ params }: PageProps) {
   let post;
   try {
     post = await fetchPostDetail(params.slug);
-  } catch (error) {
+  } catch {
     notFound();
   }
-
-  const contentStr = typeof post.content === 'string' 
-    ? post.content 
-    : JSON.stringify(post.content);
 
   return (
     <div className="bg-white min-h-screen pb-20">
@@ -79,7 +76,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
           <div className="relative aspect-[21/9] w-full rounded-2xl overflow-hidden bg-slate-100 shadow-sm">
             {post.thumbnail ? (
               <Image
-                src={post.thumbnail}
+                src={getImageUrl(post.thumbnail)}
                 alt={post.title}
                 fill
                 priority
@@ -96,7 +93,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
 
         {/* Post Content */}
         <div className="prose prose-lg prose-slate prose-a:text-orange-600 hover:prose-a:text-orange-700 max-w-none mx-auto">
-          <RichTextDisplay content={contentStr} />
+          <RichTextDisplay content={post.content} />
         </div>
 
         {/* Post Footer (Tags) */}
@@ -104,13 +101,14 @@ export default async function BlogDetailPage({ params }: PageProps) {
           <div className="mt-12 pt-8 border-t border-slate-100">
             <h3 className="text-sm font-semibold text-slate-900 mb-3 uppercase tracking-wider">Tags</h3>
             <div className="flex flex-wrap gap-2">
-              {post.tags.map((tag: any) => (
-                <span 
-                  key={tag.slug} 
-                  className="px-3 py-1 bg-slate-50 text-slate-600 text-sm rounded-md border border-slate-200"
+              {post.tags.map((tag) => (
+                <Link
+                  key={tag.slug}
+                  href={`/blog?tag=${encodeURIComponent(tag.slug)}`}
+                  className="px-3 py-1 bg-slate-50 text-slate-600 text-sm rounded-md border border-slate-200 hover:border-primary hover:text-primary transition-colors"
                 >
                   #{tag.name}
-                </span>
+                </Link>
               ))}
             </div>
           </div>

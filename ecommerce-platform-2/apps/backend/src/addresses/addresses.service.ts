@@ -30,82 +30,94 @@ export class AddressesService {
   }
 
   async create(userId: number, dto: CreateAddressDto) {
-    // If this is the first address, make it default regardless of dto.isDefault
-    const count = await this.prisma.address.count({
-      where: { userId, deletedAt: null },
-    });
-    const isDefault = count === 0 ? true : dto.isDefault || false;
-
-    // If setting as default, unset other defaults
-    if (isDefault) {
-      await this.prisma.address.updateMany({
-        where: { userId, isDefault: true },
-        data: { isDefault: false },
+    return this.prisma.$transaction(async (tx) => {
+      const count = await tx.address.count({
+        where: { userId, deletedAt: null },
       });
-    }
+      const isDefault = count === 0 ? true : dto.isDefault || false;
 
-    return this.prisma.address.create({
-      data: {
-        ...dto,
-        userId,
-        isDefault,
-      },
+      if (isDefault) {
+        await tx.address.updateMany({
+          where: { userId, isDefault: true },
+          data: { isDefault: false },
+        });
+      }
+
+      return tx.address.create({
+        data: {
+          ...dto,
+          userId,
+          isDefault,
+        },
+      });
     });
   }
 
   async update(userId: number, id: number, dto: UpdateAddressDto) {
     const address = await this.findOne(userId, id);
 
-    // If setting as default, unset other defaults
-    if (dto.isDefault === true && !address.isDefault) {
-      await this.prisma.address.updateMany({
-        where: { userId, isDefault: true },
-        data: { isDefault: false },
-      });
-    }
+    return this.prisma.$transaction(async (tx) => {
+      if (dto.isDefault === true && !address.isDefault) {
+        await tx.address.updateMany({
+          where: { userId, isDefault: true },
+          data: { isDefault: false },
+        });
+      }
 
-    return this.prisma.address.update({
-      where: { id },
-      data: dto,
+      // Prevent unsetting default on the user's sole default address
+      const nextIsDefault =
+        dto.isDefault === false && address.isDefault
+          ? true
+          : dto.isDefault;
+
+      return tx.address.update({
+        where: { id },
+        data: {
+          ...dto,
+          ...(nextIsDefault !== undefined && { isDefault: nextIsDefault }),
+        },
+      });
     });
   }
 
   async remove(userId: number, id: number) {
     const address = await this.findOne(userId, id);
 
-    // If deleting default address, try to set another one as default
-    if (address.isDefault) {
-      const anotherAddress = await this.prisma.address.findFirst({
-        where: { userId, id: { not: id }, deletedAt: null },
-      });
-
-      if (anotherAddress) {
-        await this.prisma.address.update({
-          where: { id: anotherAddress.id },
-          data: { isDefault: true },
+    return this.prisma.$transaction(async (tx) => {
+      if (address.isDefault) {
+        const anotherAddress = await tx.address.findFirst({
+          where: { userId, id: { not: id }, deletedAt: null },
+          orderBy: { createdAt: 'desc' },
         });
-      }
-    }
 
-    return this.prisma.address.update({
-      where: { id },
-      data: { deletedAt: new Date(), isDefault: false },
+        if (anotherAddress) {
+          await tx.address.update({
+            where: { id: anotherAddress.id },
+            data: { isDefault: true },
+          });
+        }
+      }
+
+      return tx.address.update({
+        where: { id },
+        data: { deletedAt: new Date(), isDefault: false },
+      });
     });
   }
 
   async setDefault(userId: number, id: number) {
     await this.findOne(userId, id);
 
-    // Unset current default
-    await this.prisma.address.updateMany({
-      where: { userId, isDefault: true },
-      data: { isDefault: false },
-    });
+    return this.prisma.$transaction(async (tx) => {
+      await tx.address.updateMany({
+        where: { userId, isDefault: true },
+        data: { isDefault: false },
+      });
 
-    // Set new default
-    return this.prisma.address.update({
-      where: { id },
-      data: { isDefault: true },
+      return tx.address.update({
+        where: { id },
+        data: { isDefault: true },
+      });
     });
   }
 }

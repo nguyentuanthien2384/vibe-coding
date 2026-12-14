@@ -1,7 +1,8 @@
+"use client";
+
 import { useState, useEffect } from "react";
-import { Bell, ChevronDown, Globe, Menu, LogOut, User } from "lucide-react";
-import Image from "next/image";
-import { cn, getFullImageUrl } from "@/lib/utils";
+import { Bell, ChevronDown, Menu, LogOut, User } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import api from "@/lib/axios";
 import { toast } from "sonner";
@@ -60,17 +61,13 @@ export const Header = ({ onMenuClick }: HeaderProps) => {
   };
 
   const handleLogout = async () => {
+    const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL || 'http://localhost:4000';
     try {
       await api.post("/auth/logout");
       toast.success("Đăng xuất thành công");
-
-      // Chuyển hướng về login của frontend
-      const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL || 'http://localhost:3001';
       window.location.href = `${frontendUrl}/login`;
     } catch (error) {
       console.error("Logout error:", error);
-      // Ngay cả khi lỗi API logout, ta cũng nên cho user về login
-      const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL || 'http://localhost:3001';
       window.location.href = `${frontendUrl}/login`;
     }
   };
@@ -140,6 +137,8 @@ export const Header = ({ onMenuClick }: HeaderProps) => {
                                targetLink = targetLink.replace('/profile/orders/', '/orders/');
                              } else if (targetLink.startsWith('/profile')) {
                                targetLink = '/'; // Fallback về trang chủ admin
+                             } else if (targetLink.startsWith('/admin/')) {
+                               targetLink = targetLink.replace('/admin/', '/');
                              }
                              
                              router.push(targetLink);
@@ -171,7 +170,7 @@ export const Header = ({ onMenuClick }: HeaderProps) => {
               {user?.fullName || "Guest User"}
             </p>
             <p className="text-[12px] font-semibold text-[#202224] opacity-60">
-              {user?.role || "User"}
+              {user?.roleGroup?.name || user?.role || "User"}
             </p>
           </div>
 
@@ -181,13 +180,9 @@ export const Header = ({ onMenuClick }: HeaderProps) => {
               className="flex items-center gap-2 group cursor-pointer"
             >
               <div className="w-11 h-11 rounded-full bg-[#F1F4F9] overflow-hidden">
-                {user?.avatar ? (
-                  <Image src={getFullImageUrl(user.avatar)} alt="Avatar" width={44} height={44} className="object-cover" />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-[#4880FF] to-[#00B69B] flex items-center justify-center text-white font-bold">
-                    {getInitials(user?.fullName || "GU")}
-                  </div>
-                )}
+                <div className="w-full h-full bg-gradient-to-br from-[#4880FF] to-[#00B69B] flex items-center justify-center text-white font-bold">
+                  {getInitials(user?.fullName || "GU")}
+                </div>
               </div>
               <div className="w-6 h-6 rounded-full border border-[#D5D5D5] flex items-center justify-center group-hover:bg-[#F1F4F9] transition-colors">
                 <ChevronDown className={cn("w-4 h-4 text-[#202224] opacity-40 transition-transform", isProfileOpen && "rotate-180")} />
@@ -204,7 +199,9 @@ export const Header = ({ onMenuClick }: HeaderProps) => {
                 <div className="absolute right-0 mt-3 w-56 bg-white border border-[#E0E0E0] rounded-xl shadow-lg z-20 py-2">
                   <div className="px-4 py-3 border-b border-[#F1F4F9] sm:hidden">
                     <p className="text-[14px] font-bold text-[#202224]">{user?.fullName}</p>
-                    <p className="text-[12px] text-[#202224] opacity-60">{user?.role}</p>
+                    <p className="text-[12px] text-[#202224] opacity-60">
+                      {user?.roleGroup?.name || user?.role}
+                    </p>
                   </div>
 
                   <button 

@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/use-auth";
+import { useDebounce } from "@/hooks/use-debounce";
+import { getErrorMessage } from "@/lib/utils";
 import {
   Table,
   TableHeader,
@@ -43,6 +45,7 @@ export function StaffClient() {
   const { checkPermission } = useAuth();
   const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebounce(searchQuery, 400);
   const [statusFilter, setStatusFilter] = useState("all");
   const [roleFilter, setRoleFilter] = useState("all");
   const [page, setPage] = useState(1);
@@ -63,11 +66,11 @@ export function StaffClient() {
   });
 
   // Fetch Staff
-  const { data: staffList = [], isLoading, error } = useQuery<Staff[]>({
+  const { data: staffList = [], isLoading } = useQuery<Staff[]>({
     queryKey: ["staff", roleFilter],
     queryFn: async () => {
       const res = await api.get("/staff", {
-        params: { roleGroup: roleFilter !== "all" ? roleFilter : undefined }
+        params: { role: roleFilter !== "all" ? roleFilter : undefined }
       });
       return res.data;
     }
@@ -75,19 +78,28 @@ export function StaffClient() {
 
   // Create/Update Mutation
   const saveStaffMutation = useMutation({
-    mutationFn: async (data: any) => {
+    mutationFn: async (data: typeof formData) => {
+      const payload = {
+        fullName: data.fullName.trim(),
+        email: data.email.trim(),
+        ...(data.phone.trim() ? { phone: data.phone.trim() } : {}),
+        ...(selectedStaff ? {} : { password: data.password }),
+        isActive: data.isActive,
+        role: data.role,
+        roleId: data.role === "ADMIN" ? null : data.roleId || null,
+      };
       if (selectedStaff) {
-        return api.patch(`/staff/${selectedStaff.id}`, data);
+        return api.patch(`/staff/${selectedStaff.id}`, payload);
       }
-      return api.post("/staff", data);
+      return api.post("/staff", payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["staff"] });
       toast.success(selectedStaff ? "Cập nhật thành công" : "Thêm nhân viên thành công");
       setIsStaffModalOpen(false);
     },
-    onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Có lỗi xảy ra");
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err, "Có lỗi xảy ra"));
     }
   });
 
@@ -148,19 +160,23 @@ export function StaffClient() {
     saveStaffMutation.mutate(formData);
   };
 
-  // Filtering Logic (Client-side search)
+  // Filtering Logic (Client-side search with debounce)
   const filteredStaff = staffList.filter(staff => {
-    const matchesSearch = staff.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      staff.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (staff.phone && staff.phone.includes(searchQuery));
+    const q = debouncedSearch.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      staff.fullName.toLowerCase().includes(q) ||
+      staff.email.toLowerCase().includes(q) ||
+      (staff.phone && staff.phone.includes(q));
     const matchesStatus = statusFilter === "all" ||
       (statusFilter === "ACTIVE" && staff.isActive) ||
       (statusFilter === "INACTIVE" && !staff.isActive);
-    
-    // roleFilter is handled by API queryKey for performance if needed, 
-    // but here we also match role for extra safety if multi-role logic existed.
     return matchesSearch && matchesStatus;
   });
+
+  const totalPages = Math.max(1, Math.ceil(filteredStaff.length / limit));
+  const currentPage = Math.min(page, totalPages);
+  const paginatedStaff = filteredStaff.slice((currentPage - 1) * limit, currentPage * limit);
 
   if (isLoading) {
     return <div className="p-8 text-center text-gray-500 font-bold">Đang tải danh sách nhân viên...</div>;
@@ -202,7 +218,10 @@ export function StaffClient() {
                 placeholder="Tìm tên, email, số điện thoại..."
                 className="w-full pl-10"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setPage(1);
+                }}
               />
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 group-focus-within:text-[#4880FF] transition-colors" />
             </div>
@@ -211,7 +230,10 @@ export function StaffClient() {
               <select
                 className="flex h-11 w-full rounded-xl border border-[#D5D5D5] bg-white pl-11 pr-4 py-2 text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#4880FF] focus:border-transparent appearance-none"
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value);
+                  setPage(1);
+                }}
               >
                 <option value="all">Tất cả trạng thái</option>
                 <option value="ACTIVE">Hoạt động</option>
@@ -223,7 +245,10 @@ export function StaffClient() {
               <select
                 className="flex h-11 w-full rounded-xl border border-[#D5D5D5] bg-white pl-11 pr-4 py-2 text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#4880FF] focus:border-transparent appearance-none"
                 value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value)}
+                onChange={(e) => {
+                  setRoleFilter(e.target.value);
+                  setPage(1);
+                }}
               >
                 <option value="all">Tất cả vai trò</option>
                 <option value="ADMIN">Quản trị viên</option>
@@ -251,7 +276,7 @@ export function StaffClient() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredStaff.map((staff) => (
+              {paginatedStaff.map((staff) => (
                 <TableRow key={staff.id} className="group hover:bg-[#F9FAFB]/50 transition-colors">
                   <TableCell>
                     <div className="flex items-center gap-3">
@@ -354,15 +379,15 @@ export function StaffClient() {
         {/* Pagination */}
         <div className="p-6 bg-[#F9F9FB]/30 border-t border-[#F1F4F9] flex items-center justify-between">
           <p className="text-sm text-gray-400 font-bold tracking-wide">
-            Hiển thị 1-{filteredStaff.length} của {filteredStaff.length} nhân viên
+            Hiển thị {filteredStaff.length === 0 ? 0 : (currentPage - 1) * limit + 1}-{Math.min(currentPage * limit, filteredStaff.length)} của {filteredStaff.length} nhân viên
           </p>
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
               size="icon"
               className="rounded-xl w-10 h-10 disabled:opacity-30"
-              disabled={page === 1}
-              onClick={() => setPage(p => p - 1)}
+              disabled={currentPage === 1}
+              onClick={() => setPage(p => Math.max(1, p - 1))}
             >
               <ChevronLeft className="w-5 h-5" />
             </Button>
@@ -371,13 +396,14 @@ export function StaffClient() {
               size="icon"
               className="rounded-xl w-10 h-10"
             >
-              {page}
+              {currentPage}
             </Button>
             <Button
               variant="outline"
               size="icon"
               className="rounded-xl w-10 h-10 disabled:opacity-30"
-              disabled={true}
+              disabled={currentPage >= totalPages}
+              onClick={() => setPage(p => Math.min(totalPages, p + 1))}
             >
               <ChevronRight className="w-5 h-5" />
             </Button>

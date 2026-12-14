@@ -34,10 +34,35 @@ import {
   Category
 } from "@/hooks/use-categories";
 import { useDebounce } from "@/hooks/use-debounce";
-import { cn, getFullImageUrl } from "@/lib/utils";
+import { cn, getFullImageUrl, getErrorMessage } from "@/lib/utils";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
+
+interface CategoryTreeNode {
+  id: number;
+  name: string;
+  children?: CategoryTreeNode[];
+}
+
+function flattenCategoryTree(
+  nodes: CategoryTreeNode[] = [],
+  excludeId?: number | null,
+  depth: number = 0,
+): Array<{ id: number; label: string }> {
+  const result: Array<{ id: number; label: string }> = [];
+  for (const node of nodes) {
+    if (excludeId != null && node.id === excludeId) {
+      continue; // Exclude category itself and its entire subtree to prevent cycles
+    }
+    const prefix = depth > 0 ? `${"— ".repeat(depth)}` : "";
+    result.push({ id: node.id, label: `${prefix}${node.name}` });
+    if (node.children && node.children.length > 0) {
+      result.push(...flattenCategoryTree(node.children, excludeId, depth + 1));
+    }
+  }
+  return result;
+}
 
 interface CategoryClientProps {
   initialCategories: any;
@@ -144,8 +169,8 @@ export function CategoryClient({ initialCategories, initialTree, searchParams }:
           setIsModalOpen(false);
           toast.success("Thêm chuyên mục thành công!");
         },
-        onError: (err: any) => {
-          toast.error(err.response?.data?.message || "Có lỗi xảy ra khi thêm chuyên mục");
+        onError: (err: unknown) => {
+          toast.error(getErrorMessage(err, "Có lỗi xảy ra khi thêm chuyên mục"));
         }
       });
     } else if (selectedCategory) {
@@ -154,8 +179,8 @@ export function CategoryClient({ initialCategories, initialTree, searchParams }:
           setIsModalOpen(false);
           toast.success("Cập nhật chuyên mục thành công!");
         },
-        onError: (err: any) => {
-          toast.error(err.response?.data?.message || "Có lỗi xảy ra khi cập nhật");
+        onError: (err: unknown) => {
+          toast.error(getErrorMessage(err, "Có lỗi xảy ra khi cập nhật"));
         }
       });
     }
@@ -168,8 +193,8 @@ export function CategoryClient({ initialCategories, initialTree, searchParams }:
           setIsDeleteOpen(false);
           toast.success("Xóa chuyên mục thành công!");
         },
-        onError: (err: any) => {
-          toast.error(err.response?.data?.message || "Không thể xóa chuyên mục");
+        onError: (err: unknown) => {
+          toast.error(getErrorMessage(err, "Không thể xóa chuyên mục"));
         }
       });
     }
@@ -177,6 +202,7 @@ export function CategoryClient({ initialCategories, initialTree, searchParams }:
 
   const finalCategories = categoryData || initialCategories;
   const finalTree = categoryTree || initialTree;
+  const parentOptions = flattenCategoryTree(finalTree as CategoryTreeNode[], selectedCategory?.id);
 
   const getImageUrl = (url?: string) => getFullImageUrl(url);
 
@@ -204,7 +230,10 @@ export function CategoryClient({ initialCategories, initialTree, searchParams }:
               className="w-full md:w-80"
               icon={<Search className="w-4 h-4" />}
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setPage(1);
+              }}
             />
             <div className="relative w-full md:w-48 group">
               <Filter className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 group-focus-within:text-[#4880FF] transition-colors" />
@@ -406,9 +435,9 @@ export function CategoryClient({ initialCategories, initialTree, searchParams }:
               className="flex h-11 w-full rounded-xl border border-[#D5D5D5] bg-white px-4 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#4880FF]"
             >
               <option value="">Không có</option>
-              {finalTree?.map((cat: any) => (
-                <option key={cat.id} value={cat.id} disabled={cat.id === selectedCategory?.id}>
-                  {cat.name}
+              {parentOptions.map((opt) => (
+                <option key={opt.id} value={opt.id}>
+                  {opt.label}
                 </option>
               ))}
             </select>

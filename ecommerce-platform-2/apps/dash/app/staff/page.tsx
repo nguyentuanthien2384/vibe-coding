@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function StaffPage() {
   return (
-    <PermissionGuard permission="VIEW_STAFF">
+    <PermissionGuard permissions={["VIEW_STAFF", "MANAGE_STAFF_PERMISSIONS"]}>
       <StaffClient />
     </PermissionGuard>
   );

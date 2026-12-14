@@ -94,9 +94,9 @@ export class BannersService {
 
   private async clearBannerCache() {
     const pattern = `${CACHE_KEYS.BANNERS.module}:${CACHE_KEYS.BANNERS.version}:*`;
-    const keys = await this.redis.keys(pattern);
-    if (keys.length > 0) {
-      await this.redis.del(...keys);
-    }
+    await Promise.allSettled([
+      this.redis.deleteByPattern(pattern),
+      this.redis.del(CACHE_KEYS.HOME.actions.getBanners.key()),
+    ]);
   }
 }

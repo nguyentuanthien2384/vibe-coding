@@ -67,7 +67,7 @@ export function ProductForm({ mode, productId }: ProductFormProps) {
     return undefined;
   }, [product, categories.length, mode]);
 
-  const { register, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm({
+  const { register, handleSubmit, setValue, watch, getValues, formState: { errors } } = useForm({
     values: formValues,
     resetOptions: {
       keepDirtyValues: true, // Quan trọng: Giữ lại những gì người dùng đang nhập
@@ -88,48 +88,47 @@ export function ProductForm({ mode, productId }: ProductFormProps) {
     }
   });
 
+  useEffect(() => {
+    register("imageUrl", { required: "Vui lòng tải lên ảnh đại diện sản phẩm" });
+  }, [register]);
+
   const imageUrl = watch("imageUrl");
   const galleryUrls = watch("galleryUrls");
   const isActive = watch("isActive");
   const isFeatured = watch("isFeatured");
-  const currentCategoryId = watch("categoryId");
 
-  console.log("DEBUG: ProductForm render", {
-    mode,
-    productId,
-    productFetched: !!product,
-    isActive,
-    isFeatured,
-    currentCategoryId
-  });
-
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: {
+    name: string;
+    slug?: string;
+    price: string;
+    salePrice?: string;
+    stock: string;
+    categoryId: string;
+    imageUrl: string;
+    galleryUrls?: string[];
+    isFeatured: boolean;
+    isActive: boolean;
+    shortDescription?: string;
+    longDescription?: string;
+  }) => {
+    const parsedPrice = parseFloat(data.price);
+    const parsedSalePrice = data.salePrice ? parseFloat(data.salePrice) : null;
     const payload = {
       ...data,
-      price: parseFloat(data.price),
-      salePrice: data.salePrice ? parseFloat(data.salePrice) : null,
-      stock: parseInt(data.stock),
-      categoryId: parseInt(data.categoryId),
-      galleryUrls: data.galleryUrls || [] // Đảm bảo luôn có mảng
+      price: parsedPrice,
+      salePrice: parsedSalePrice && parsedSalePrice > 0 ? parsedSalePrice : null,
+      stock: parseInt(data.stock, 10),
+      categoryId: parseInt(data.categoryId, 10),
+      galleryUrls: data.galleryUrls || []
     };
-
-    console.log("DEBUG: onSubmit payload", {
-      name: payload.name,
-      galleryUrls: payload.galleryUrls,
-      galleryCount: payload.galleryUrls?.length
-    });
 
     if (mode === "add") {
       createMutation.mutate(payload, {
         onSuccess: () => router.push("/products")
       });
     } else {
-      console.log("DEBUG: Calling update mutation with id", productId);
       updateMutation.mutate(payload, {
-        onSuccess: () => {
-          console.log("DEBUG: Update success, redirecting...");
-          router.push("/products");
-        }
+        onSuccess: () => router.push("/products")
       });
     }
   };
@@ -194,25 +193,45 @@ export function ProductForm({ mode, productId }: ProductFormProps) {
                 <label className="text-sm font-bold text-[#202224]">Giá gốc (VNĐ)</label>
                 <Input
                   type="number"
-                  {...register("price", { required: "Vui lòng nhập giá" })}
+                  {...register("price", {
+                    required: "Vui lòng nhập giá",
+                    validate: (v) => parseFloat(v) >= 0 || "Giá gốc không được âm",
+                  })}
                   placeholder="0"
                 />
+                {errors.price && <p className="text-xs text-red-500 font-semibold">{errors.price.message as string}</p>}
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-bold text-[#202224]">Giá khuyến mãi (VNĐ)</label>
                 <Input
                   type="number"
-                  {...register("salePrice")}
+                  {...register("salePrice", {
+                    validate: (val) => {
+                      if (!val) return true;
+                      const sale = parseFloat(val);
+                      const base = parseFloat(getValues("price"));
+                      if (isNaN(sale) || sale < 0) return "Giá khuyến mãi không hợp lệ";
+                      if (sale > 0 && !isNaN(base) && sale >= base) {
+                        return "Giá khuyến mãi phải nhỏ hơn giá gốc";
+                      }
+                      return true;
+                    },
+                  })}
                   placeholder="0"
                 />
+                {errors.salePrice && <p className="text-xs text-red-500 font-semibold">{errors.salePrice.message as string}</p>}
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-bold text-[#202224]">Số lượng tồn kho</label>
                 <Input
                   type="number"
-                  {...register("stock", { required: "Vui lòng nhập số lượng" })}
+                  {...register("stock", {
+                    required: "Vui lòng nhập số lượng",
+                    validate: (v) => parseInt(v, 10) >= 0 || "Số lượng tồn kho không được âm",
+                  })}
                   placeholder="0"
                 />
+                {errors.stock && <p className="text-xs text-red-500 font-semibold">{errors.stock.message as string}</p>}
               </div>
             </div>
           </Section>
@@ -225,7 +244,9 @@ export function ProductForm({ mode, productId }: ProductFormProps) {
                 <label className="text-sm font-bold text-[#202224]">Mô tả ngắn</label>
                 <RichTextEditor
                   value={watch("shortDescription")}
-                  onChange={(val) => setValue("shortDescription", val)}
+                  onChange={(val) =>
+                    setValue("shortDescription", val, { shouldDirty: true, shouldValidate: true })
+                  }
                   className="min-h-[100px]"
                 />
               </div>
@@ -233,7 +254,9 @@ export function ProductForm({ mode, productId }: ProductFormProps) {
                 <label className="text-sm font-bold text-[#202224]">Mô tả chi tiết</label>
                 <RichTextEditor
                   value={watch("longDescription")}
-                  onChange={(val) => setValue("longDescription", val)}
+                  onChange={(val) =>
+                    setValue("longDescription", val, { shouldDirty: true, shouldValidate: true })
+                  }
                   className="min-h-[250px]"
                 />
               </div>
@@ -279,11 +302,18 @@ export function ProductForm({ mode, productId }: ProductFormProps) {
           {/* Media */}
           <Section icon={ImageIcon} title="Hình ảnh sản phẩm">
             <div className="space-y-6">
-              <ImageUpload
-                label="Ảnh đại diện chính"
-                value={imageUrl}
-                onChange={(url) => setValue("imageUrl", url)}
-              />
+              <div>
+                <ImageUpload
+                  label="Ảnh đại diện chính *"
+                  value={imageUrl}
+                  onChange={(url) =>
+                    setValue("imageUrl", url, { shouldDirty: true, shouldValidate: true })
+                  }
+                />
+                {errors.imageUrl && (
+                  <p className="text-xs text-red-500 font-semibold mt-1">{errors.imageUrl.message as string}</p>
+                )}
+              </div>
 
               <div className="space-y-2">
                 <label className="text-sm font-bold text-[#202224]">Bộ sưu tập ảnh (Gallery)</label>

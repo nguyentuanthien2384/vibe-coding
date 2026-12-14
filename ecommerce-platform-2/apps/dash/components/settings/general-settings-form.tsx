@@ -83,6 +83,7 @@ export const GeneralSettingsForm = ({ registerSave }: GeneralSettingsFormProps) 
             <ImageUpload 
               value={watch("site_logo")} 
               onChange={(url) => setValue("site_logo", url, { shouldValidate: true })} 
+              endpoint="/dashboard/settings/upload"
             />
             {errors.site_logo && <p className="text-xs text-red-500 font-bold">{errors.site_logo.message as string}</p>}
           </div>
@@ -92,6 +93,7 @@ export const GeneralSettingsForm = ({ registerSave }: GeneralSettingsFormProps) 
             <ImageUpload 
               value={watch("site_favicon")} 
               onChange={(url) => setValue("site_favicon", url, { shouldValidate: true })} 
+              endpoint="/dashboard/settings/upload"
             />
             {errors.site_favicon && <p className="text-xs text-red-500 font-bold">{errors.site_favicon.message as string}</p>}
           </div>

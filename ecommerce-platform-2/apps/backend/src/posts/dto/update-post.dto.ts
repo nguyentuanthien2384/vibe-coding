@@ -1,4 +1,12 @@
-import { IsOptional, IsString, IsBoolean, IsInt, IsArray } from 'class-validator';
+import {
+  IsOptional,
+  IsString,
+  IsBoolean,
+  IsInt,
+  IsArray,
+  Matches,
+} from 'class-validator';
+import { Prisma } from '@prisma/client';
 
 export class UpdatePostDto {
   @IsOptional()
@@ -7,14 +15,17 @@ export class UpdatePostDto {
 
   @IsOptional()
   @IsString()
+  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+    message: 'Slug must contain only lowercase letters, numbers, and hyphens',
+  })
   slug?: string;
 
   @IsOptional()
-  content?: any;
+  content?: Prisma.InputJsonValue | string;
 
   @IsOptional()
   @IsString()
-  thumbnail?: string;
+  thumbnail?: string | null;
 
   @IsOptional()
   @IsBoolean()
@@ -22,7 +33,7 @@ export class UpdatePostDto {
 
   @IsOptional()
   @IsInt()
-  categoryId?: number;
+  categoryId?: number | null;
 
   @IsOptional()
   @IsArray()

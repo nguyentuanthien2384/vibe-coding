@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/use-auth";
 import api from "@/lib/axios";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
+import { getErrorMessage } from "@/lib/utils";
 
 interface ProfileModalProps {
   isOpen: boolean;
@@ -48,19 +49,23 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
   }, [user, isOpen]);
 
   const handleUpdateInfo = async () => {
-    if (!infoForm.fullName) {
+    if (!infoForm.fullName.trim()) {
       toast.error("Họ và tên không được để trống");
       return;
     }
 
     setIsLoading(true);
     try {
-      await api.patch("/auth/profile", infoForm);
+      const payload = {
+        fullName: infoForm.fullName.trim(),
+        ...(infoForm.phone.trim() ? { phone: infoForm.phone.trim() } : {}),
+      };
+      await api.patch("/auth/profile", payload);
       await queryClient.invalidateQueries({ queryKey: ["auth-me"] });
       toast.success("Cập nhật thông tin thành công");
       onClose();
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || "Có lỗi xảy ra khi cập nhật");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "Có lỗi xảy ra khi cập nhật"));
     } finally {
       setIsLoading(false);
     }
@@ -89,10 +94,12 @@ export function ProfileModal({ isOpen, onClose }: ProfileModalProps) {
         newPassword: passwordForm.newPassword,
         confirmPassword: passwordForm.confirmPassword,
       });
-      toast.success("Đổi mật khẩu thành công");
+      toast.success("Đổi mật khẩu thành công, vui lòng đăng nhập lại");
       onClose();
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || "Có lỗi xảy ra khi đổi mật khẩu");
+      const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL || "http://localhost:4000";
+      window.location.href = `${frontendUrl}/login`;
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "Có lỗi xảy ra khi đổi mật khẩu"));
     } finally {
       setIsLoading(false);
     }

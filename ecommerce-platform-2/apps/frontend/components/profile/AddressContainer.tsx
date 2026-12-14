@@ -9,13 +9,15 @@ import { fetchAddresses, createAddress, updateAddress, deleteAddress, setDefault
 import { toast } from 'react-hot-toast';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { useRouter } from 'next/navigation';
+import ChangePasswordModal from './ChangePasswordModal';
 
 const AddressContainer: React.FC = () => {
   const router = useRouter();
-  const { user: authUser } = useAuth();
+  const { user: authUser, isLoading: authLoading, logout } = useAuth();
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isChangePasswordModalOpen, setIsChangePasswordModalOpen] = useState(false);
   const [editingAddress, setEditingAddress] = useState<Address | null>(null);
 
   const loadAddresses = async () => {
@@ -32,12 +34,13 @@ const AddressContainer: React.FC = () => {
   };
 
   useEffect(() => {
-    if (!authUser && !isLoading) {
+    if (authLoading) return;
+    if (!authUser) {
       router.push('/login');
       return;
     }
     loadAddresses();
-  }, [authUser, router]);
+  }, [authLoading, authUser, router]);
 
   const handleCreate = async (payload: CreateAddressPayload) => {
     try {
@@ -94,14 +97,8 @@ const AddressContainer: React.FC = () => {
   };
 
   const handleLogout = async () => {
-    try {
-      await fetch('/api/auth/logout', { method: 'POST' });
-      toast.success('Đã đăng xuất');
-      router.push('/login');
-    } catch (error) {
-      console.error('Logout error:', error);
-      router.push('/login');
-    }
+    await logout();
+    toast.success('Đã đăng xuất');
   };
 
   if (isLoading && addresses.length === 0) {
@@ -117,6 +114,7 @@ const AddressContainer: React.FC = () => {
       <ProfileSidebar 
         userName={authUser?.fullName || ''} 
         onLogout={handleLogout} 
+        onChangePassword={() => setIsChangePasswordModalOpen(true)}
         activeTab="address" 
       />
 
@@ -172,6 +170,11 @@ const AddressContainer: React.FC = () => {
         onSubmit={editingAddress ? handleUpdate : handleCreate}
         initialData={editingAddress}
         title={editingAddress ? 'Chỉnh sửa địa chỉ' : 'Thêm địa chỉ mới'}
+      />
+
+      <ChangePasswordModal
+        isOpen={isChangePasswordModalOpen}
+        onClose={() => setIsChangePasswordModalOpen(false)}
       />
     </div>
   );

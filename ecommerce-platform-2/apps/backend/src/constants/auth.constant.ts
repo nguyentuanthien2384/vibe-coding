@@ -1,3 +1,11 @@
+const isProd = process.env.NODE_ENV === 'production';
+
+if (isProd && (!process.env.JWT_ACCESS_SECRET || !process.env.JWT_REFRESH_SECRET)) {
+  throw new Error(
+    'JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be defined in production',
+  );
+}
+
 export const JWT_CONFIG = {
   ACCESS_SECRET: process.env.JWT_ACCESS_SECRET || 'access_secret_123',
   REFRESH_SECRET: process.env.JWT_REFRESH_SECRET || 'refresh_secret_123',

@@ -28,7 +28,9 @@ import { Modal } from "@/components/ui/modal";
 import { toast } from "sonner";
 import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
-
+import { useDebounce } from "@/hooks/use-debounce";
+import { PERMISSION_GROUPS } from "@/lib/permissions";
+import { getErrorMessage } from "@/lib/utils";
 import api from "@/lib/axios";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -43,58 +45,11 @@ interface Role {
   };
 }
 
-const PERMISSION_GROUPS = [
-  {
-    name: "Sản phẩm & Chuyên mục",
-    permissions: [
-      { code: "VIEW_PRODUCTS", name: "Xem danh sách sản phẩm" },
-      { code: "MANAGE_PRODUCTS", name: "Thêm/Sửa/Xóa sản phẩm" },
-      { code: "MANAGE_CATEGORIES", name: "Quản lý chuyên mục" },
-    ]
-  },
-  {
-    name: "Đơn hàng & Thanh toán",
-    permissions: [
-      { code: "VIEW_ORDERS", name: "Xem danh sách đơn hàng" },
-      { code: "UPDATE_ORDER_STATUS", name: "Cập nhật trạng thái đơn hàng" },
-      { code: "MANAGE_PAYMENTS", name: "Xác nhận thanh toán" },
-      { code: "EXPORT_REPORTS", name: "Xuất báo cáo & Hóa đơn" },
-    ]
-  },
-  {
-    name: "Người dùng & Khách hàng",
-    permissions: [
-      { code: "VIEW_CUSTOMERS", name: "Xem thông tin khách hàng" },
-      { code: "MANAGE_CUSTOMERS", name: "Quản lý tài khoản khách" },
-      { code: "VIEW_STAFF", name: "Xem danh sách nhân viên" },
-      { code: "MANAGE_STAFF_PERMISSIONS", name: "Phân quyền nhân viên" },
-    ]
-  },
-  {
-    name: "Quản lý Blog",
-    permissions: [
-      { code: "VIEW_POSTS", name: "Xem danh sách bài viết" },
-      { code: "MANAGE_POSTS", name: "Quản lý bài viết (Thêm/Sửa/Xóa)" },
-    ]
-  },
-  {
-    name: "Cấu hình hệ thống",
-    permissions: [
-      { code: "MANAGE_BANNERS", name: "Quản lý Banner/Quảng cáo" },
-      { code: "MANAGE_GENERAL_SETTINGS", name: "Cấu hình Website (Logo/Tên shop)" },
-      { code: "MANAGE_NAVIGATION", name: "Quản lý Menu (Header/Footer)" },
-      { code: "MANAGE_SEO", name: "Cấu hình SEO & Mạng xã hội" },
-      { code: "MANAGE_SMTP", name: "Cấu hình Server Email (SMTP)" },
-      { code: "MANAGE_POINTS", name: "Cấu hình Tích điểm" },
-      { code: "MANAGE_PAYMENT_SETTINGS", name: "Cấu hình Tài khoản Ngân hàng" },
-    ]
-  }
-];
-
 export function RolesClient() {
   const { checkPermission } = useAuth();
   const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebounce(searchQuery, 400);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [roleData, setRoleData] = useState({
@@ -114,7 +69,7 @@ export function RolesClient() {
 
   // Create/Update Role Mutation
   const saveRoleMutation = useMutation({
-    mutationFn: async (data: any) => {
+    mutationFn: async (data: { name: string; description: string; permissions: string[] }) => {
       if (selectedRole) {
         return api.patch(`/roles/${selectedRole.id}`, data);
       }
@@ -122,11 +77,13 @@ export function RolesClient() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["roles"] });
+      queryClient.invalidateQueries({ queryKey: ["staff"] });
+      queryClient.invalidateQueries({ queryKey: ["auth-me"] });
       toast.success(selectedRole ? "Cập nhật thành công" : "Tạo nhóm quyền thành công");
       setIsModalOpen(false);
     },
-    onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Có lỗi xảy ra");
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err, "Có lỗi xảy ra"));
     }
   });
 
@@ -137,10 +94,11 @@ export function RolesClient() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["roles"] });
+      queryClient.invalidateQueries({ queryKey: ["staff"] });
       toast.success("Đã xóa nhóm quyền");
     },
-    onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Không thể xóa nhóm quyền");
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err, "Không thể xóa nhóm quyền"));
     }
   });
 
@@ -187,8 +145,8 @@ export function RolesClient() {
   };
 
   const filteredRoles = roles.filter((role) =>
-    role.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (role.description && role.description.toLowerCase().includes(searchQuery.toLowerCase()))
+    role.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+    (role.description && role.description.toLowerCase().includes(debouncedSearch.toLowerCase()))
   );
 
   if (isLoading) {
@@ -397,21 +355,21 @@ export function RolesClient() {
                     {group.name}
                   </h5>
                   <div className="space-y-2">
-                    {group.permissions.map((permission) => {
-                      const isSelected = roleData.permissions.includes(permission.code) || roleData.permissions.includes("ALL");
+                    {group.items.map((permission) => {
+                      const isSelected = roleData.permissions.includes(permission.key) || roleData.permissions.includes("ALL");
                       return (
                         <div
-                          key={permission.code}
+                          key={permission.key}
                           className={`
                               flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer
                               ${isSelected
                               ? "bg-[#4880FF08] border-[#4880FF33]"
                               : "bg-white border-[#F1F4F9] hover:border-[#D5D5D5]"}
                             `}
-                          onClick={() => !selectedRole?.isSystem && togglePermission(permission.code)}
+                          onClick={() => !selectedRole?.isSystem && togglePermission(permission.key)}
                         >
                           <span className={`text-sm font-bold ${isSelected ? "text-[#4880FF]" : "text-[#202224]"}`}>
-                            {permission.name}
+                            {permission.label}
                           </span>
                           <div className={`
                               w-5 h-5 rounded-md flex items-center justify-center border transition-all

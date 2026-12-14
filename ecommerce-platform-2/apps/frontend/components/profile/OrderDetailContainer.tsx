@@ -1,13 +1,15 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import ProfileSidebar from './ProfileSidebar';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '@/components/providers/AuthProvider';
-import { fetchOrderDetail } from '@/lib/api';
+import { fetchOrderDetail, cancelOrder } from '@/lib/api';
+import { getImageUrl } from '@/lib/utils';
 import Link from 'next/link';
 import OrderTrackingTimeline from './OrderTrackingTimeline';
+import ChangePasswordModal from './ChangePasswordModal';
 
 interface OrderDetailProps {
   id: string;
@@ -15,48 +17,61 @@ interface OrderDetailProps {
 
 const OrderDetailContainer: React.FC<OrderDetailProps> = ({ id }) => {
   const router = useRouter();
-  const { user: authUser } = useAuth();
+  const { user: authUser, logout } = useAuth();
   const [order, setOrder] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [isChangePasswordModalOpen, setIsChangePasswordModalOpen] = useState(false);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const data = await fetchOrderDetail(id);
-        setOrder(data);
-      } catch (error: any) {
-        console.error('Fetch order detail error:', error);
-        toast.error(error.message || 'Không thể tải chi tiết đơn hàng');
-        router.push('/profile/orders');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchData();
+  const loadOrder = useCallback(async () => {
+    try {
+      const data = await fetchOrderDetail(id);
+      setOrder(data);
+    } catch (error: any) {
+      console.error('Fetch order detail error:', error);
+      toast.error(error.message || 'Không thể tải chi tiết đơn hàng');
+      router.push('/profile/orders');
+    } finally {
+      setIsLoading(false);
+    }
   }, [id, router]);
 
+  useEffect(() => {
+    loadOrder();
+  }, [loadOrder]);
+
   const handleLogout = async () => {
+    await logout();
+    toast.success('Đã đăng xuất');
+  };
+
+  const handleCancelOrder = async () => {
+    if (!order || !window.confirm('Bạn có chắc chắn muốn hủy đơn hàng này?')) return;
+    setIsCancelling(true);
     try {
-      await fetch('/api/auth/logout', { method: 'POST' });
-      toast.success('Đã đăng xuất');
-      router.push('/login');
-    } catch (error) {
-      console.error('Logout error:', error);
-      router.push('/login');
+      await cancelOrder(order.id);
+      toast.success('Đã hủy đơn hàng');
+      await loadOrder();
+    } catch (error: any) {
+      toast.error(error.message || 'Không thể hủy đơn hàng');
+    } finally {
+      setIsCancelling(false);
     }
   };
 
-  const statusConfig: any = {
+  const statusConfig: Record<string, { label: string; className: string; icon: string }> = {
     PENDING: { label: 'Đang xử lý', className: 'bg-amber-50 text-amber-600', icon: 'sync' },
     CONFIRMED: { label: 'Đã xác nhận', className: 'bg-indigo-50 text-indigo-600', icon: 'task_alt' },
+    PROCESSING: { label: 'Đang chuẩn bị hàng', className: 'bg-violet-50 text-violet-600', icon: 'inventory_2' },
     SHIPPING: { label: 'Đang giao hàng', className: 'bg-blue-50 text-blue-600', icon: 'local_shipping' },
     DELIVERED: { label: 'Đã giao thành công', className: 'bg-emerald-50 text-emerald-600', icon: 'package_2' },
     CANCELLED: { label: 'Đã hủy', className: 'bg-red-50 text-red-600', icon: 'close' },
+    RETURNED: { label: 'Đã trả hàng', className: 'bg-gray-100 text-gray-600', icon: 'assignment_return' },
   };
 
-  const paymentStatusConfig: any = {
+  const paymentStatusConfig: Record<string, { label: string; className: string }> = {
     PENDING: { label: 'Chờ thanh toán', className: 'bg-surface-container text-outline' },
+    UNPAID: { label: 'Chưa thanh toán', className: 'bg-surface-container text-outline' },
     PAID: { label: 'Đã thanh toán', className: 'bg-emerald-100 text-emerald-700 font-bold' },
     FAILED: { label: 'Thanh toán lỗi', className: 'bg-red-100 text-red-700' },
     REFUNDED: { label: 'Đã hoàn tiền', className: 'bg-blue-100 text-blue-700' },
@@ -83,6 +98,7 @@ const OrderDetailContainer: React.FC<OrderDetailProps> = ({ id }) => {
       <ProfileSidebar 
         userName={authUser?.fullName || order.fullName} 
         onLogout={handleLogout} 
+        onChangePassword={() => setIsChangePasswordModalOpen(true)}
         activeTab="orders" 
       />
 
@@ -103,9 +119,20 @@ const OrderDetailContainer: React.FC<OrderDetailProps> = ({ id }) => {
             </div>
           </div>
           
-          <div className={`px-5 py-2 rounded-full font-black text-sm uppercase tracking-widest flex items-center gap-2 ${currentStatus.className} shadow-sm border border-current/10`}>
-            <span className="material-symbols-outlined text-lg">{currentStatus.icon}</span>
-            {currentStatus.label}
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className={`px-5 py-2 rounded-full font-black text-sm uppercase tracking-widest flex items-center gap-2 ${currentStatus.className} shadow-sm border border-current/10`}>
+              <span className="material-symbols-outlined text-lg">{currentStatus.icon}</span>
+              {currentStatus.label}
+            </div>
+            {order.orderStatus === 'PENDING' && (
+              <button
+                onClick={handleCancelOrder}
+                disabled={isCancelling}
+                className="px-4 py-2 rounded-full bg-red-50 text-red-600 font-bold text-sm hover:bg-red-100 transition-colors disabled:opacity-50"
+              >
+                {isCancelling ? 'Đang hủy...' : 'Hủy đơn hàng'}
+              </button>
+            )}
           </div>
         </div>
 
@@ -116,7 +143,9 @@ const OrderDetailContainer: React.FC<OrderDetailProps> = ({ id }) => {
             {/* Tracking Timeline Component */}
             <OrderTrackingTimeline 
               currentStatus={order.orderStatus} 
-              updatedAt={order.updatedAt} 
+              updatedAt={order.updatedAt}
+              statusHistory={order.statusHistory}
+              trackingNumber={order.trackingNumber}
             />
 
             {/* Product Items */}
@@ -133,7 +162,7 @@ const OrderDetailContainer: React.FC<OrderDetailProps> = ({ id }) => {
                   <div key={item.id} className="p-8 flex flex-col sm:flex-row items-center gap-6 group hover:bg-surface-container-lowest transition-colors">
                     <div className="w-24 h-24 rounded-2xl bg-surface-container flex items-center justify-center overflow-hidden flex-shrink-0 group-hover:scale-105 transition-transform duration-500">
                       {item.productImage ? (
-                        <img src={item.productImage} alt={item.productName} className="w-full h-full object-cover" />
+                        <img src={getImageUrl(item.productImage)} alt={item.productName} className="w-full h-full object-cover" />
                       ) : (
                         <span className="material-symbols-outlined text-outline/20 text-5xl">image</span>
                       )}
@@ -250,6 +279,20 @@ const OrderDetailContainer: React.FC<OrderDetailProps> = ({ id }) => {
                   <p className="text-xs text-outline font-black uppercase tracking-wider">Đơn vị vận chuyển</p>
                   <p className="font-bold text-on-surface">{order.shippingMethod?.name || 'Giao hàng nhanh'}</p>
                 </div>
+
+                {order.trackingNumber && (
+                  <div className="flex flex-col gap-1">
+                    <p className="text-xs text-outline font-black uppercase tracking-wider">Mã vận đơn</p>
+                    <p className="font-bold text-on-surface">{order.trackingNumber}</p>
+                  </div>
+                )}
+
+                {order.notes && (
+                  <div className="flex flex-col gap-1">
+                    <p className="text-xs text-outline font-black uppercase tracking-wider">Ghi chú đơn hàng</p>
+                    <p className="text-sm text-on-surface/80">{order.notes}</p>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -258,13 +301,21 @@ const OrderDetailContainer: React.FC<OrderDetailProps> = ({ id }) => {
               <span className="material-symbols-outlined text-primary text-4xl">headset_mic</span>
               <h4 className="font-bold text-on-surface">Cần hỗ trợ?</h4>
               <p className="text-sm text-outline font-medium">Nếu bạn có bất kỳ câu hỏi nào về đơn hàng, vui lòng liên hệ đội ngũ hỗ trợ của chúng tôi.</p>
-              <button className="w-full py-3 bg-primary text-white rounded-2xl font-bold hover:shadow-lg hover:shadow-primary/20 transition-all">
-                Chat với chúng tôi
-              </button>
+              <Link
+                href="/products"
+                className="w-full py-3 bg-primary text-white rounded-2xl font-bold hover:shadow-lg hover:shadow-primary/20 transition-all text-center"
+              >
+                Tiếp tục mua sắm
+              </Link>
             </div>
           </div>
         </div>
       </div>
+
+      <ChangePasswordModal
+        isOpen={isChangePasswordModalOpen}
+        onClose={() => setIsChangePasswordModalOpen(false)}
+      />
     </div>
   );
 };

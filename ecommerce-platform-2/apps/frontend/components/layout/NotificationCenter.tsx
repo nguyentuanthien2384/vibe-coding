@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { 
   AppNotification, 
   getAppNotifications, 
@@ -12,6 +13,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { vi } from 'date-fns/locale';
 
 export const NotificationCenter = () => {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -115,13 +117,23 @@ export const NotificationCenter = () => {
                   <div 
                     key={n.id}
                     className={`p-4 border-b border-surface-variant/5 hover:bg-surface-container-low transition-colors relative cursor-pointer group ${!n.isRead ? 'bg-primary/5' : ''}`}
-                    onClick={() => {
-                      if (!n.isRead) handleMarkAsRead(n.id);
+                    onClick={async () => {
+                      if (!n.isRead) {
+                        await handleMarkAsRead(n.id);
+                      }
+                      setIsOpen(false);
                       if (n.link) {
-                        const targetLink = n.link.startsWith('/orders/') 
-                          ? `/profile${n.link}` 
+                        if (n.link.startsWith('/customers/')) {
+                          const dashUrl =
+                            process.env.NEXT_PUBLIC_DASH_URL ||
+                            'http://localhost:3002';
+                          window.location.href = `${dashUrl}${n.link}`;
+                          return;
+                        }
+                        const targetLink = n.link.startsWith('/orders/')
+                          ? `/profile${n.link}`
                           : n.link;
-                        window.location.href = targetLink;
+                        router.push(targetLink);
                       }
                     }}
                   >

@@ -17,7 +17,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <a href="#" class="logo">TechBite</a>
+            <a href="<%= locals.frontendUrl || '#' %>" class="logo"><%= locals.siteName || 'TechBite' %></a>
         </div>
         <div class="content">
             <div class="greeting">CẢNH BÁO BẢO MẬT QUAN TRỌNG</div>
@@ -30,7 +30,7 @@
             </div>
         </div>
         <div class="footer">
-            &copy; 2026 TechBite. All rights reserved.<br>
+            <%= locals.copyrightText || '© 2026 TechBite. All rights reserved.' %><br>
             An toàn của bạn là ưu tiên hàng đầu của chúng tôi.
         </div>
     </div>

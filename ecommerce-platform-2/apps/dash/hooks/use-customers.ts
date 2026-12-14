@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/utils";
 
 export interface Customer {
   id: number | string;
@@ -9,6 +10,8 @@ export interface Customer {
   email: string;
   phone: string;
   status: boolean;
+  internalNotes?: string | null;
+  points?: number;
   orderCount: number;
   totalSpent: number;
   createdAt: string;
@@ -46,7 +49,7 @@ export const useCustomer = (id: string) => {
 export const useCreateCustomer = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (customerData: any) => {
+    mutationFn: async (customerData: Record<string, unknown>) => {
       const { data } = await api.post("/customers", customerData);
       return data;
     },
@@ -54,8 +57,8 @@ export const useCreateCustomer = () => {
       queryClient.invalidateQueries({ queryKey: ["customers"] });
       toast.success("Thêm khách hàng thành công");
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || "Có lỗi xảy ra khi thêm khách hàng");
+    onError: (error: unknown) => {
+      toast.error(getErrorMessage(error, "Có lỗi xảy ra khi thêm khách hàng"));
     },
   });
 };
@@ -63,7 +66,7 @@ export const useCreateCustomer = () => {
 export const useUpdateCustomer = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, data }: { id: string | number; data: any }) => {
+    mutationFn: async ({ id, data }: { id: string | number; data: Record<string, unknown> }) => {
       const { data: response } = await api.patch(`/customers/${id}`, data);
       return response;
     },
@@ -71,18 +74,24 @@ export const useUpdateCustomer = () => {
       queryClient.invalidateQueries({ queryKey: ["customers"] });
       queryClient.invalidateQueries({ queryKey: ["customers", variables.id.toString()] });
     },
+    onError: (error: unknown) => {
+      toast.error(getErrorMessage(error, "Không thể cập nhật khách hàng"));
+    },
   });
 };
 
 export const useAddAddress = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ customerId, data }: { customerId: string | number; data: any }) => {
+    mutationFn: async ({ customerId, data }: { customerId: string | number; data: Record<string, unknown> }) => {
       const { data: response } = await api.post(`/customers/${customerId}/addresses`, data);
       return response;
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["customers", variables.customerId.toString()] });
+    },
+    onError: (error: unknown) => {
+      toast.error(getErrorMessage(error, "Không thể thêm địa chỉ"));
     },
   });
 };
@@ -96,10 +105,29 @@ export const useUpdateCustomerStatus = () => {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["customers"] });
+      queryClient.invalidateQueries({ queryKey: ["customers", variables.id.toString()] });
       toast.success(`Đã ${variables.isActive ? "kích hoạt" : "khóa"} tài khoản khách hàng`);
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || "Không thể cập nhật trạng thái");
+    onError: (error: unknown) => {
+      toast.error(getErrorMessage(error, "Không thể cập nhật trạng thái"));
+    },
+  });
+};
+
+export const useAdjustCustomerPoints = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload: { userId: number; points: number; description: string }) => {
+      const { data } = await api.post("/admin/points/adjust", payload);
+      return data;
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
+      queryClient.invalidateQueries({ queryKey: ["customers", variables.userId.toString()] });
+      toast.success("Điều chỉnh điểm thưởng thành công");
+    },
+    onError: (error: unknown) => {
+      toast.error(getErrorMessage(error, "Không thể điều chỉnh điểm thưởng"));
     },
   });
 };

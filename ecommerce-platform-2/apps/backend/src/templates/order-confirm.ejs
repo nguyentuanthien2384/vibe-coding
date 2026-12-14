@@ -18,12 +18,12 @@
 <body>
     <div class="container">
         <div class="header">
-            <a href="#" class="logo">TechBite</a>
+            <a href="<%= locals.frontendUrl || '#' %>" class="logo"><%= locals.siteName || 'TechBite' %></a>
         </div>
         <div class="content">
             <div class="greeting">Xác nhận đơn hàng thành công!</div>
             <div class="message-box">
-                <p>Cảm ơn bạn đã tin tưởng mua sắm tại TechBite. Đơn hàng của bạn đang được xử lý và sẽ sớm được giao đến bạn.</p>
+                <p>Cảm ơn bạn đã tin tưởng mua sắm tại <%= locals.siteName || 'TechBite' %>. Đơn hàng của bạn đang được xử lý và sẽ sớm được giao đến bạn.</p>
                 <div class="order-info">
                     <strong>Thông tin đơn hàng:</strong><br>
                     Mã đơn hàng: <strong><%= locals.orderCode || 'N/A' %></strong><br>
@@ -33,7 +33,7 @@
             </div>
         </div>
         <div class="footer">
-            &copy; 2026 TechBite. All rights reserved.<br>
+            <%= locals.copyrightText || '© 2026 TechBite. All rights reserved.' %><br>
             Nếu bạn có bất kỳ thắc mắc nào, vui lòng liên hệ bộ phận hỗ trợ.
         </div>
     </div>

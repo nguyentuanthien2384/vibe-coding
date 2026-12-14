@@ -21,10 +21,9 @@ export class ProductsController {
 
   @Get('featured')
   async getFeaturedProducts(@Query('limit') limitStr?: string) {
-    const limit = limitStr ? parseInt(limitStr, 10) : 8;
-    const data = await this.productsService.getFeaturedProducts(
-      isNaN(limit) ? 8 : limit,
-    );
+    const parsed = limitStr ? parseInt(limitStr, 10) : 8;
+    const limit = Math.min(50, Math.max(1, Number.isNaN(parsed) ? 8 : parsed));
+    const data = await this.productsService.getFeaturedProducts(limit);
     return { data };
   }
 
@@ -33,11 +32,9 @@ export class ProductsController {
     @Query('q') q: string,
     @Query('limit') limitStr?: string,
   ) {
-    const limit = limitStr ? parseInt(limitStr, 10) : 5;
-    const data = await this.productsService.searchSuggest(
-      q,
-      isNaN(limit) ? 5 : limit,
-    );
+    const parsed = limitStr ? parseInt(limitStr, 10) : 5;
+    const limit = Math.min(20, Math.max(1, Number.isNaN(parsed) ? 5 : parsed));
+    const data = await this.productsService.searchSuggest(q, limit);
     return { data };
   }
 

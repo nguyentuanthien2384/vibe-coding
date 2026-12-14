@@ -26,8 +26,8 @@ const ShippingMethodSelector: React.FC = () => {
                 <span className={`material-symbols-outlined text-4xl ${selectedShippingMethod?.id === method.id ? 'text-secondary' : 'text-on-surface-variant'}`}>
                   local_shipping
                 </span>
-                <span className={`px-3 py-1 rounded-full text-sm font-bold ${method.price === 0 ? 'bg-surface-container-highest text-on-surface' : 'bg-tertiary-container text-on-tertiary'}`}>
-                  {method.price === 0 ? 'MIỄN PHÍ' : `${Number(method.price).toLocaleString('vi-VN')}đ`}
+                <span className={`px-3 py-1 rounded-full text-sm font-bold ${Number(method.price) === 0 ? 'bg-surface-container-highest text-on-surface' : 'bg-tertiary-container text-on-tertiary'}`}>
+                  {Number(method.price) === 0 ? 'MIỄN PHÍ' : `${Number(method.price).toLocaleString('vi-VN')}đ`}
                 </span>
               </div>
               <h3 className="font-bold text-lg mb-1">{method.name}</h3>

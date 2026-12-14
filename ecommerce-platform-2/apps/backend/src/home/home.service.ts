@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { BannerPosition } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
 import { RedisService } from '../redis/redis.service';
 import { CACHE_KEYS } from '../constants/cache.constant';
+
 @Injectable()
 export class HomeService {
   constructor(
@@ -18,7 +20,12 @@ export class HomeService {
     }
 
     const banners = await this.prisma.banner.findMany({
-      where: { position: 'HOME_HERO', isActive: true },
+      where: {
+        position: BannerPosition.HOME_HERO,
+        isActive: true,
+        deletedAt: null,
+      },
+      orderBy: { sortOrder: 'asc' },
     });
 
     await this.redis.set(cacheKey, JSON.stringify(banners), cacheConfig.ttl);

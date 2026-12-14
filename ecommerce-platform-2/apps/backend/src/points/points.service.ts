@@ -1,6 +1,12 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { PointTransactionType, UserRole } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
 import { RedisService } from '../redis/redis.service';
+import { AdjustPointsDto } from './dto/adjust-points.dto';
 import { UpdatePointsConfigDto } from './dto/update-points-config.dto';
 
 @Injectable()
@@ -100,7 +106,60 @@ export class PointsService {
       currentPoints: user.points,
       balanceInCurrency: user.points * config.exchangeRate,
       exchangeRate: config.exchangeRate,
+      earnRate: config.earnRate,
+      maxUsagePercentage: config.maxUsagePercentage,
       history,
     };
+  }
+
+  async adjustCustomerPoints(dto: AdjustPointsDto) {
+    return this.prisma.$transaction(async (tx) => {
+      const customer = await tx.user.findFirst({
+        where: { id: dto.userId, role: UserRole.CUSTOMER, deletedAt: null },
+        select: { id: true, points: true },
+      });
+
+      if (!customer) {
+        throw new NotFoundException('Không tìm thấy khách hàng');
+      }
+
+      if (dto.points < 0) {
+        const deduct = Math.abs(dto.points);
+        const updated = await tx.user.updateMany({
+          where: { id: dto.userId, points: { gte: deduct } },
+          data: { points: { decrement: deduct } },
+        });
+        if (updated.count === 0) {
+          throw new BadRequestException(
+            'Số dư điểm hiện tại không đủ để trừ',
+          );
+        }
+      } else {
+        await tx.user.update({
+          where: { id: dto.userId },
+          data: { points: { increment: dto.points } },
+        });
+      }
+
+      const freshUser = await tx.user.findUnique({
+        where: { id: dto.userId },
+        select: { points: true },
+      });
+
+      const transaction = await tx.pointTransaction.create({
+        data: {
+          userId: dto.userId,
+          type: PointTransactionType.ADMIN_ADJ,
+          points: dto.points,
+          balance: freshUser?.points ?? 0,
+          description: dto.description,
+        },
+      });
+
+      return {
+        currentPoints: freshUser?.points ?? 0,
+        transaction,
+      };
+    });
   }
 }

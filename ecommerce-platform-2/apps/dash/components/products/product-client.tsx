@@ -218,11 +218,11 @@ export function ProductClient() {
                       <div className="flex flex-col">
                         {product.salePrice ? (
                           <>
-                            <span className="text-[15px] font-extrabold text-[#4880FF]">{product.salePrice.toLocaleString()}đ</span>
-                            <span className="text-xs text-gray-400 line-through font-bold">{product.price.toLocaleString()}đ</span>
+                            <span className="text-[15px] font-extrabold text-[#4880FF]">{Number(product.salePrice).toLocaleString("vi-VN")}đ</span>
+                            <span className="text-xs text-gray-400 line-through font-bold">{Number(product.price).toLocaleString("vi-VN")}đ</span>
                           </>
                         ) : (
-                          <span className="text-[15px] font-extrabold text-[#202224]">{product.price.toLocaleString()}đ</span>
+                          <span className="text-[15px] font-extrabold text-[#202224]">{Number(product.price).toLocaleString("vi-VN")}đ</span>
                         )}
                       </div>
                     </TableCell>

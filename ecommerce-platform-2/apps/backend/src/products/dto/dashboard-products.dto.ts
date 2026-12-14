@@ -4,11 +4,12 @@ import {
   IsOptional,
   IsBoolean,
   IsArray,
-  IsEnum,
   Min,
+  Max,
   IsNotEmpty,
 } from 'class-validator';
 import { Type, Transform } from 'class-transformer';
+import { Prisma } from '@prisma/client';
 
 export class GetDashboardProductsDto {
   @IsOptional()
@@ -21,6 +22,7 @@ export class GetDashboardProductsDto {
   @Type(() => Number)
   @IsNumber()
   @Min(1)
+  @Max(100)
   limit?: number = 10;
 
   @IsOptional()
@@ -47,15 +49,22 @@ export class CreateProductDto {
   @IsNotEmpty({ message: 'Tên sản phẩm không được để trống' })
   name: string;
 
+  @IsOptional()
+  @IsString()
+  slug?: string;
+
+  @Type(() => Number)
   @IsNumber()
   @Min(0, { message: 'Giá gốc không được nhỏ hơn 0' })
   price: number;
 
   @IsOptional()
+  @Type(() => Number)
   @IsNumber()
   @Min(0, { message: 'Giá khuyến mãi không được nhỏ hơn 0' })
-  salePrice?: number;
+  salePrice?: number | null;
 
+  @Type(() => Number)
   @IsNumber()
   @Min(0, { message: 'Số lượng tồn kho không được nhỏ hơn 0' })
   stock: number;
@@ -70,11 +79,12 @@ export class CreateProductDto {
   galleryUrls?: string[];
 
   @IsOptional()
-  shortDescription?: any;
+  shortDescription?: Prisma.InputJsonValue | string | null;
 
   @IsOptional()
-  longDescription?: any;
+  longDescription?: Prisma.InputJsonValue | string | null;
 
+  @Type(() => Number)
   @IsNumber()
   @IsNotEmpty({ message: 'Chuyên mục không được để trống' })
   categoryId: number;
@@ -88,4 +98,60 @@ export class CreateProductDto {
   isFeatured?: boolean = false;
 }
 
-export class UpdateProductDto extends CreateProductDto {}
+export class UpdateProductDto {
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty({ message: 'Tên sản phẩm không được để trống' })
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  slug?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0, { message: 'Giá gốc không được nhỏ hơn 0' })
+  price?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0, { message: 'Giá khuyến mãi không được nhỏ hơn 0' })
+  salePrice?: number | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0, { message: 'Số lượng tồn kho không được nhỏ hơn 0' })
+  stock?: number;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty({ message: 'Ảnh sản phẩm không được để trống' })
+  imageUrl?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  galleryUrls?: string[];
+
+  @IsOptional()
+  shortDescription?: Prisma.InputJsonValue | string | null;
+
+  @IsOptional()
+  longDescription?: Prisma.InputJsonValue | string | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  categoryId?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  isFeatured?: boolean;
+}

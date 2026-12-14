@@ -4,6 +4,7 @@ import {
   IsString,
   IsEnum,
   Min,
+  Max,
   IsNumber,
 } from 'class-validator';
 import { Type } from 'class-transformer';
@@ -30,6 +31,7 @@ export class GetProductsDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(100)
   limit?: number;
 
   @IsOptional()

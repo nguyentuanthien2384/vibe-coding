@@ -11,27 +11,32 @@ export class UploadService {
    * Xóa một file dựa trên URL (ví dụ: /uploads/abc.jpg)
    */
   async deleteFile(fileUrl: string): Promise<boolean> {
-    if (!fileUrl) return false;
+    if (!fileUrl || /^https?:\/\//i.test(fileUrl)) return false;
 
     try {
-      // Chuyển đổi /uploads/filename thành đường dẫn vật lý ./public/uploads/filename
       const relativePath = fileUrl.startsWith('/')
         ? fileUrl.substring(1)
         : fileUrl;
-      const absolutePath = path.join(
+      const baseUploadDir = path.resolve(process.cwd(), 'public', 'uploads');
+      const absolutePath = path.resolve(
         process.cwd(),
         this.uploadDir,
         relativePath,
       );
 
-      // Kiểm tra file tồn tại trước khi xóa
+      if (!absolutePath.startsWith(baseUploadDir + path.sep)) {
+        this.logger.warn(`Blocked unsafe file delete path: ${fileUrl}`);
+        return false;
+      }
+
       await fs.access(absolutePath);
       await fs.unlink(absolutePath);
 
       this.logger.log(`Đã xóa file: ${absolutePath}`);
       return true;
-    } catch (error: any) {
-      this.logger.error(`Lỗi khi xóa file ${fileUrl}: ${error.message}`);
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : String(error);
+      this.logger.error(`Lỗi khi xóa file ${fileUrl}: ${msg}`);
       return false;
     }
   }

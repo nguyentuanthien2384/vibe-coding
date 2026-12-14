@@ -12,9 +12,9 @@ import EditProfileModal from './EditProfileModal';
 import ChangePasswordModal from './ChangePasswordModal';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '@/components/providers/AuthProvider';
-import { fetchOrderHistory } from '@/lib/api';
+import { fetchOrderHistory, fetchUserPoints } from '@/lib/api';
+import { useQuery } from '@tanstack/react-query';
 import PointsCard from './PointsCard';
-
 
 interface User {
   fullName: string;
@@ -22,14 +22,30 @@ interface User {
   phone: string;
 }
 
+interface RawOrderSummary {
+  id: number;
+  orderCode: string;
+  createdAt: string;
+  totalAmount: number | string;
+  orderStatus: OrderBrief['status'];
+  paymentStatus: OrderBrief['paymentStatus'];
+}
+
 const ProfileContainer: React.FC = () => {
   const router = useRouter();
-  const { updateUser } = useAuth();
+  const { updateUser, logout } = useAuth();
   const [user, setUser] = useState<User | null>(null);
   const [orders, setOrders] = useState<OrderBrief[]>([]);
+  const [totalOrders, setTotalOrders] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isChangePasswordModalOpen, setIsChangePasswordModalOpen] = useState(false);
+
+  const { data: pointsInfo } = useQuery({
+    queryKey: ['user-points'],
+    queryFn: fetchUserPoints,
+    enabled: !!user,
+  });
 
   useEffect(() => {
     const fetchProfileData = async () => {
@@ -47,16 +63,16 @@ const ProfileContainer: React.FC = () => {
 
         // Fetch Orders History (Limit to 5 for summary)
         const response = await fetchOrderHistory(1, 5);
-        const mappedOrders: OrderBrief[] = response.data.map((order: any) => ({
+        const mappedOrders: OrderBrief[] = (response.data as RawOrderSummary[]).map((order) => ({
           id: order.orderCode,
           dbId: order.id,
           orderDate: new Date(order.createdAt).toLocaleDateString('vi-VN'),
-
           totalAmount: Number(order.totalAmount),
           status: order.orderStatus,
-          paymentStatus: order.paymentStatus
+          paymentStatus: order.paymentStatus,
         }));
         setOrders(mappedOrders);
+        setTotalOrders(response.meta?.total ?? mappedOrders.length);
       } catch (error) {
         console.error('Fetch profile data error:', error);
         router.push('/login');
@@ -72,23 +88,23 @@ const ProfileContainer: React.FC = () => {
 
 
   const handleLogout = async () => {
-    try {
-      await fetch('/api/auth/logout', { method: 'POST' });
-      toast.success('Đã đăng xuất');
-      router.push('/login');
-    } catch (error) {
-      console.error('Logout error:', error);
-      router.push('/login');
-    }
+    await logout();
+    toast.success('Đã đăng xuất');
   };
 
   const handleEditProfile = () => {
     setIsEditModalOpen(true);
   };
 
-  const handleUpdateSuccess = (updatedUser: any) => {
+  const handleUpdateSuccess = (updatedUser: User & { id?: number; role?: string }) => {
     setUser(updatedUser);
-    updateUser(updatedUser); // Sync to Header via AuthContext
+    updateUser({
+      id: updatedUser.id ?? 0,
+      email: updatedUser.email,
+      fullName: updatedUser.fullName,
+      role: updatedUser.role ?? 'CUSTOMER',
+      phone: updatedUser.phone || '',
+    }); // Sync to Header via AuthContext
     setIsEditModalOpen(false);
   };
 
@@ -148,8 +164,8 @@ const ProfileContainer: React.FC = () => {
         <PointsCard />
 
         <QuickStats
-          orderCount={orders.length}
-          points={orders.length * 100} // Simple point calculation
+          orderCount={totalOrders}
+          points={pointsInfo?.currentPoints ?? 0}
           vouchers={2}
         />
 

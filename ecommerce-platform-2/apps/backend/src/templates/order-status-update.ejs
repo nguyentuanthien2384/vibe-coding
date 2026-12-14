@@ -18,7 +18,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <a href="#" class="logo">TechBite</a>
+            <a href="<%= locals.frontendUrl || '#' %>" class="logo"><%= locals.siteName || 'TechBite' %></a>
         </div>
         <div class="content">
             <div class="greeting">Cập nhật trạng thái đơn hàng</div>
@@ -27,7 +27,7 @@
                 <div class="order-info">
                     <strong>Thông tin đơn hàng:</strong><br>
                     Mã đơn hàng: <strong><%= locals.orderCode || 'N/A' %></strong><br>
-                    Trạng thái mới: <span style="color: #ff8c42; font-weight: 600;"><%= locals.status %></span><br>
+                    Trạng thái mới: <span style="color: #ff8c42; font-weight: 600;"><%= locals.statusLabel || locals.status %></span><br>
                     <% if (locals.note) { %>
                         Ghi chú: <em><%= locals.note %></em>
                     <% } %>
@@ -36,7 +36,7 @@
             </div>
         </div>
         <div class="footer">
-            &copy; 2026 TechBite. All rights reserved.<br>
+            <%= locals.copyrightText || '© 2026 TechBite. All rights reserved.' %><br>
             Nếu bạn có bất kỳ thắc mắc nào, vui lòng liên hệ bộ phận hỗ trợ.
         </div>
     </div>

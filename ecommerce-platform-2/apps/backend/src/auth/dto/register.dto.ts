@@ -5,6 +5,7 @@ import {
   MinLength,
   Matches,
 } from 'class-validator';
+import { Transform } from 'class-transformer';
 
 export class RegisterDto {
   @IsNotEmpty({ message: 'Họ và tên không được để trống' })
@@ -17,7 +18,10 @@ export class RegisterDto {
   email: string;
 
   @IsNotEmpty({ message: 'Số điện thoại không được để trống' })
-  @Matches(/(\+84|0)\d{9}\b/, {
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.replace(/\s+/g, '') : value,
+  )
+  @Matches(/^(?:\+84|0)(?:3|5|7|8|9)\d{8}$/, {
     message: 'Số điện thoại Việt Nam không hợp lệ',
   })
   phone: string;

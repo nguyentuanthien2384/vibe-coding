@@ -33,10 +33,12 @@ export const SettingsTabs = ({ activeTab, onChange }: SettingsTabsProps) => {
     { id: "payment" as const, label: "Cấu hình thanh toán", icon: CreditCard, permission: 'MANAGE_PAYMENT_SETTINGS' },
   ];
 
-  const tabs = allTabs.filter(tab => checkPermission(tab.permission));
+  const tabs = allTabs.filter(
+    (tab) => checkPermission(tab.permission) || checkPermission('MANAGE_SETTINGS'),
+  );
 
   return (
-    <div className="flex items-center gap-2 p-1 bg-[#F1F4F9] rounded-2xl mb-8 w-fit">
+    <div className="flex items-center gap-2 p-1 bg-[#F1F4F9] rounded-2xl mb-8 w-fit overflow-x-auto max-w-full">
       {tabs.map((tab) => {
         const Icon = tab.icon;
         const isActive = activeTab === tab.id;

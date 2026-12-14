@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import api from "@/lib/axios";
+import { getErrorMessage } from "@/lib/utils";
 
 export enum OrderStatus {
   PENDING = 'PENDING',
@@ -11,6 +12,16 @@ export enum OrderStatus {
   CANCELLED = 'CANCELLED',
   RETURNED = 'RETURNED'
 }
+
+export const ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
+  [OrderStatus.PENDING]: [OrderStatus.CONFIRMED, OrderStatus.CANCELLED],
+  [OrderStatus.CONFIRMED]: [OrderStatus.PROCESSING, OrderStatus.SHIPPING, OrderStatus.CANCELLED],
+  [OrderStatus.PROCESSING]: [OrderStatus.SHIPPING, OrderStatus.CANCELLED],
+  [OrderStatus.SHIPPING]: [OrderStatus.DELIVERED, OrderStatus.RETURNED],
+  [OrderStatus.DELIVERED]: [OrderStatus.RETURNED],
+  [OrderStatus.CANCELLED]: [],
+  [OrderStatus.RETURNED]: [],
+};
 
 export enum PaymentStatus {
   UNPAID = 'UNPAID',
@@ -113,7 +124,7 @@ export const useOrder = (id: string) => {
     queryKey: ["dashboard-order", id],
     queryFn: async () => {
       const response = await api.get(`/orders/${id}`);
-      return mapBackendOrder(response.data);
+      return mapBackendOrder(response.data?.data ?? response.data);
     },
     enabled: !!id,
   });
@@ -133,8 +144,12 @@ export const useUpdateOrderStatus = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["dashboard-orders"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-order"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] });
       queryClient.invalidateQueries({ queryKey: ["orderStats"] });
       toast.success("Cập nhật trạng thái thành công");
+    },
+    onError: (error: unknown) => {
+      toast.error(getErrorMessage(error, "Không thể cập nhật trạng thái đơn hàng"));
     },
   });
 };
@@ -149,19 +164,23 @@ export const useUpdatePaymentStatus = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["dashboard-orders"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-order"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] });
       queryClient.invalidateQueries({ queryKey: ["orderStats"] });
       toast.success("Cập nhật trạng thái thanh toán thành công");
+    },
+    onError: (error: unknown) => {
+      toast.error(getErrorMessage(error, "Không thể cập nhật trạng thái thanh toán"));
     },
   });
 };
 
-export const exportOrders = async (params: any) => {
+export const exportOrders = async (params: Record<string, unknown>) => {
   try {
     const response = await api.get("/orders/admin/export", {
       params,
       responseType: 'blob',
     });
-    
+
     const url = window.URL.createObjectURL(new Blob([response.data]));
     const link = document.createElement('a');
     link.href = url;
@@ -169,8 +188,10 @@ export const exportOrders = async (params: any) => {
     document.body.appendChild(link);
     link.click();
     link.remove();
+    window.URL.revokeObjectURL(url);
   } catch (error) {
     console.error("Export error:", error);
-    toast.error("Có lỗi khi xuất báo cáo");
+    toast.error(getErrorMessage(error, "Có lỗi khi xuất báo cáo"));
+    throw error;
   }
 };

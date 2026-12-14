@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Metadata } from 'next';
 import { BlogGrid } from '@/components/blog/BlogGrid';
 
@@ -23,7 +24,9 @@ export default function BlogListingPage() {
 
       {/* Main Content */}
       <main className="container mx-auto px-4 max-w-7xl">
-        <BlogGrid />
+        <Suspense fallback={<div className="animate-pulse bg-slate-100 rounded-xl h-80 w-full" />}>
+          <BlogGrid />
+        </Suspense>
       </main>
     </div>
   );

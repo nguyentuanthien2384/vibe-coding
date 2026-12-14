@@ -12,6 +12,7 @@ import { SMTPSettingsForm } from "./smtp-settings-form";
 import { PointsSettingsForm } from "./points-settings-form";
 import { PaymentSettingsForm } from "./payment-settings-form";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/utils";
 
 export const SettingsClient = () => {
   const { checkPermission, isLoading } = useAuth();
@@ -43,16 +44,33 @@ export const SettingsClient = () => {
     }
   }, [isLoading, checkPermission]);
 
+  const hasAnySettingsPermission = [
+    "MANAGE_SETTINGS",
+    "MANAGE_GENERAL_SETTINGS",
+    "MANAGE_BANNERS",
+    "MANAGE_NAVIGATION",
+    "MANAGE_SEO",
+    "MANAGE_SMTP",
+    "MANAGE_POINTS",
+    "MANAGE_PAYMENT_SETTINGS",
+  ].some((perm) => checkPermission(perm));
+
   const [isSaving, setIsSaving] = useState(false);
-  const saveHandlerRef = useRef<() => Promise<void>>(null);
+  const saveHandlerRef = useRef<(() => Promise<void>) | null>(null);
 
   const registerSave = useCallback((fn: () => Promise<void>) => {
     saveHandlerRef.current = fn;
   }, []);
 
+  const handleTabChange = (tab: SettingsTab) => {
+    saveHandlerRef.current = null;
+    setActiveTab(tab);
+  };
+
   const handleSave = async () => {
+    if (isSaving) return;
     if (!saveHandlerRef.current) {
-      toast.info("Chức năng lưu cho phần này đang được phát triển");
+      toast.info("Đang tải dữ liệu cấu hình hoặc tab chưa sẵn sàng");
       return;
     }
 
@@ -60,7 +78,7 @@ export const SettingsClient = () => {
       setIsSaving(true);
       await saveHandlerRef.current();
     } catch (error) {
-      // Error handled inside the form
+      toast.error(getErrorMessage(error, "Vui lòng kiểm tra lại thông tin trước khi lưu"));
     } finally {
       setIsSaving(false);
     }
@@ -87,13 +105,26 @@ export const SettingsClient = () => {
     }
   };
 
+  if (!isLoading && !hasAnySettingsPermission) {
+    return (
+      <div className="p-8">
+        <div className="bg-white rounded-2xl border border-[#E0E0E0] p-8 text-center">
+          <h2 className="text-lg font-bold text-[#202224] mb-2">Không có quyền truy cập</h2>
+          <p className="text-sm text-gray-500">
+            Bạn chưa được cấp quyền quản lý cấu hình hệ thống.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex-1 space-y-4 p-8 pt-6">
       <SettingsHeader onSave={handleSave} isSaving={isSaving} />
       
       <SettingsTabs 
         activeTab={activeTab} 
-        onChange={setActiveTab} 
+        onChange={handleTabChange} 
       />
 
       <div className="mt-8">

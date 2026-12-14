@@ -18,7 +18,8 @@ interface HeaderProps {
   menu?: Array<{ label: string; url: string }>;
 }
 
-export const Header = ({ siteName = "TechBite", logo, menu = [] }: HeaderProps) => {
+export const Header = ({ siteName, logo, menu = [] }: HeaderProps) => {
+  const displaySiteName = siteName || "TechBite";
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const router = useRouter();
   const { user, logout, isLoading: isAuthLoading } = useAuth();
@@ -54,10 +55,10 @@ export const Header = ({ siteName = "TechBite", logo, menu = [] }: HeaderProps) 
             </button>
             <Link href="/" className="flex items-center gap-2">
               {logo ? (
-                <img src={getImageUrl(logo)} alt={siteName} className="h-10 w-auto object-contain" />
+                <img src={getImageUrl(logo)} alt={displaySiteName} className="h-10 w-auto object-contain" />
               ) : (
                 <span className="text-2xl font-black tracking-tight text-blue-600 dark:text-blue-400">
-                  {siteName}
+                  {displaySiteName}
                 </span>
               )}
             </Link>
@@ -183,17 +184,23 @@ export const Header = ({ siteName = "TechBite", logo, menu = [] }: HeaderProps) 
       <CartDrawer
         isOpen={isCartOpen}
         onClose={closeCart}
-        items={cartItems.map(item => ({
-          id: item.id.toString(),
-          productId: item.productId.toString(),
-          name: item.name,
-          price: item.salePrice || item.price,
-          quantity: item.quantity,
-          thumbnail: {
-            url: getImageUrl(item.imageUrl),
-            altText: item.name
-          }
-        }))}
+        items={cartItems.map(item => {
+          const base = Number(item.price) || 0;
+          const sale = item.salePrice != null ? Number(item.salePrice) : null;
+          const unitPrice = sale !== null && sale > 0 && sale < base ? sale : base;
+          return {
+            id: item.id.toString(),
+            productId: item.productId.toString(),
+            name: item.name,
+            price: unitPrice,
+            quantity: item.quantity,
+            maxStock: item.stock,
+            thumbnail: {
+              url: getImageUrl(item.imageUrl),
+              altText: item.name
+            }
+          };
+        })}
         onUpdateQuantity={(id, newQuantity) => updateQuantity(id, newQuantity)}
         onRemove={(id) => removeItem(id)}
         onCheckout={() => {

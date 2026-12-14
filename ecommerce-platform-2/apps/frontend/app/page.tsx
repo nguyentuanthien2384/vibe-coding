@@ -31,7 +31,7 @@ export default async function HomePage() {
         }
         imageUrl={activeBanner?.imageUrl}
         ctaText="Mua Ngay"
-        ctaHref={activeBanner?.linkUrl ?? '/products'}
+        ctaHref={activeBanner?.linkUrl || '/products'}
       />
 
       <SocialProofBanner />

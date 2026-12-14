@@ -30,8 +30,8 @@ export const CACHE_KEYS = {
         ttl: 600, // 10 minutes
       },
       searchSuggest: {
-        key: (q: string) =>
-          `products:v1:search-suggest:${q.toLowerCase().trim()}`,
+        key: (q: string, limit: number = 10) =>
+          `products:v1:search-suggest:${q.toLowerCase().trim()}:${limit}`,
         ttl: 600, // 10 minutes
       },
     },

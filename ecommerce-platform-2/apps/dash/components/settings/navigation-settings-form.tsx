@@ -90,9 +90,10 @@ export const NavigationSettingsForm = ({ registerSave }: NavigationSettingsFormP
                 <Input 
                   value={item.label} 
                   onChange={(e) => {
-                    const newList = [...headerMenu];
-                    newList[index].label = e.target.value;
-                    setHeaderMenu(newList);
+                    const value = e.target.value;
+                    setHeaderMenu((prev) =>
+                      prev.map((entry, i) => (i === index ? { ...entry, label: value } : entry)),
+                    );
                   }}
                   placeholder="VD: Trang chủ" 
                 />
@@ -102,9 +103,10 @@ export const NavigationSettingsForm = ({ registerSave }: NavigationSettingsFormP
                 <Input 
                   value={item.url} 
                   onChange={(e) => {
-                    const newList = [...headerMenu];
-                    newList[index].url = e.target.value;
-                    setHeaderMenu(newList);
+                    const value = e.target.value;
+                    setHeaderMenu((prev) =>
+                      prev.map((entry, i) => (i === index ? { ...entry, url: value } : entry)),
+                    );
                   }}
                   placeholder="VD: /" 
                 />
@@ -141,9 +143,10 @@ export const NavigationSettingsForm = ({ registerSave }: NavigationSettingsFormP
                 <Input 
                   value={item.label} 
                   onChange={(e) => {
-                    const newList = [...footerMenu];
-                    newList[index].label = e.target.value;
-                    setFooterMenu(newList);
+                    const value = e.target.value;
+                    setFooterMenu((prev) =>
+                      prev.map((entry, i) => (i === index ? { ...entry, label: value } : entry)),
+                    );
                   }}
                   placeholder="VD: Chính sách bảo mật" 
                 />
@@ -153,9 +156,10 @@ export const NavigationSettingsForm = ({ registerSave }: NavigationSettingsFormP
                 <Input 
                   value={item.url} 
                   onChange={(e) => {
-                    const newList = [...footerMenu];
-                    newList[index].url = e.target.value;
-                    setFooterMenu(newList);
+                    const value = e.target.value;
+                    setFooterMenu((prev) =>
+                      prev.map((entry, i) => (i === index ? { ...entry, url: value } : entry)),
+                    );
                   }}
                   placeholder="VD: /privacy" 
                 />

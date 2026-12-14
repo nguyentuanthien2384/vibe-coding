@@ -5,6 +5,10 @@ import {
   IsOptional,
   Matches,
 } from 'class-validator';
+import { Transform } from 'class-transformer';
+
+const normalizePhone = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.replace(/\s+/g, '') : value;
 
 export class CreateAddressDto {
   @IsString()
@@ -13,7 +17,10 @@ export class CreateAddressDto {
 
   @IsString()
   @IsNotEmpty({ message: 'Số điện thoại không được để trống' })
-  @Matches(/(\+84|0)\d{9}\b/, { message: 'Số điện thoại không đúng định dạng' })
+  @Transform(normalizePhone)
+  @Matches(/^(?:\+84|0)(?:3|5|7|8|9)\d{8}$/, {
+    message: 'Số điện thoại không đúng định dạng',
+  })
   phone: string;
 
   @IsString()
@@ -44,7 +51,8 @@ export class UpdateAddressDto {
 
   @IsString()
   @IsOptional()
-  @Matches(/(84|0[3|5|7|8|9])+([0-9]{8})\b/, {
+  @Transform(normalizePhone)
+  @Matches(/^(?:\+84|0)(?:3|5|7|8|9)\d{8}$/, {
     message: 'Số điện thoại không đúng định dạng',
   })
   phone?: string;

@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function CustomersPage() {
   return (
-    <PermissionGuard permission="VIEW_CUSTOMERS">
+    <PermissionGuard permissions={["VIEW_CUSTOMERS", "MANAGE_CUSTOMERS"]}>
       <CustomerClient />
     </PermissionGuard>
   );

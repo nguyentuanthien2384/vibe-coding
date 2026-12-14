@@ -5,16 +5,23 @@ import { Upload, X, Loader2, Image as ImageIcon } from "lucide-react";
 import { Button } from "./button";
 import api from "@/lib/axios";
 import { toast } from "sonner";
-import { cn, getFullImageUrl } from "@/lib/utils";
+import { cn, getFullImageUrl, getErrorMessage } from "@/lib/utils";
 
 interface ImageUploadProps {
   value?: string;
   onChange: (url: string) => void;
   className?: string;
   label?: string;
+  endpoint?: string;
 }
 
-export function ImageUpload({ value, onChange, className, label }: ImageUploadProps) {
+export function ImageUpload({
+  value,
+  onChange,
+  className,
+  label,
+  endpoint = "/upload",
+}: ImageUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -33,7 +40,7 @@ export function ImageUpload({ value, onChange, className, label }: ImageUploadPr
 
     try {
       setIsUploading(true);
-      const { data } = await api.post("/upload", formData, {
+      const { data } = await api.post(endpoint, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -44,8 +51,8 @@ export function ImageUpload({ value, onChange, className, label }: ImageUploadPr
       const relativePath = data.url; 
       onChange(relativePath);
       toast.success("Upload ảnh thành công");
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || "Lỗi khi upload ảnh");
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "Lỗi khi upload ảnh"));
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -76,6 +83,7 @@ export function ImageUpload({ value, onChange, className, label }: ImageUploadPr
               className="max-h-[120px] object-contain rounded-xl shadow-sm"
             />
             <button
+              type="button"
               onClick={removeImage}
               className="absolute -top-2 -right-2 bg-[#F93C65] text-white p-1 rounded-full shadow-lg hover:scale-110 transition-transform"
             >

@@ -24,7 +24,15 @@ const OrderSummaryMiniCart: React.FC = () => {
             <h4 className="font-bold text-on-surface leading-tight line-clamp-1">{item.name}</h4>
             <div className="flex justify-between items-center mt-1">
               <span className="text-sm font-medium text-on-surface-variant">Số lượng: {item.quantity}</span>
-              <span className="font-bold text-on-surface">{(item.salePrice || item.price).toLocaleString('vi-VN')}đ</span>
+              <span className="font-bold text-on-surface">
+                {(
+                  item.salePrice != null &&
+                  Number(item.salePrice) > 0 &&
+                  Number(item.salePrice) < Number(item.price)
+                    ? Number(item.salePrice)
+                    : Number(item.price)
+                ).toLocaleString('vi-VN')}đ
+              </span>
             </div>
           </div>
         </div>

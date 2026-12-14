@@ -28,6 +28,27 @@ import { SearchModule } from './search/search.module';
 import { TagsModule } from './tags/tags.module';
 import { PostsModule } from './posts/posts.module';
 
+function getRedisConnectionConfig() {
+  const redisUrl = process.env.REDIS_URL;
+  if (redisUrl) {
+    try {
+      const parsed = new URL(redisUrl);
+      return {
+        host: parsed.hostname || 'localhost',
+        port: Number(parsed.port) || 6379,
+        ...(parsed.password && { password: decodeURIComponent(parsed.password) }),
+        ...(parsed.username && { username: decodeURIComponent(parsed.username) }),
+      };
+    } catch {
+      // Fallback to host/port envs
+    }
+  }
+  return {
+    host: process.env.REDIS_HOST || 'localhost',
+    port: Number(process.env.REDIS_PORT) || 6379,
+  };
+}
+
 @Module({
   imports: [
     PrismaModule,
@@ -53,10 +74,7 @@ import { PostsModule } from './posts/posts.module';
       serveRoot: '/',
     }),
     BullModule.forRoot({
-      connection: {
-        host: process.env.REDIS_HOST || 'localhost',
-        port: Number(process.env.REDIS_PORT) || 6379,
-      },
+      connection: getRedisConnectionConfig(),
     }),
     NotificationsModule,
     DashboardModule,

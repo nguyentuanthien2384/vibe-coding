@@ -3,6 +3,7 @@ import {
   IsEmail,
   IsNotEmpty,
   IsArray,
+  ArrayMinSize,
   ValidateNested,
   IsInt,
   Min,
@@ -43,6 +44,7 @@ export class CreateOrderDto {
   customerInfo: CustomerInfoDto;
 
   @IsArray()
+  @ArrayMinSize(1, { message: 'Giỏ hàng không được trống' })
   @ValidateNested({ each: true })
   @Type(() => OrderItemDto)
   items: OrderItemDto[];

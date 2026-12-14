@@ -1,16 +1,38 @@
-import { Controller, Post, Get, Body, Query, UseGuards, Patch, Param, ParseIntPipe } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Get,
+  Body,
+  Query,
+  UseGuards,
+  Patch,
+  Param,
+  ParseIntPipe,
+  Req,
+} from '@nestjs/common';
 import { NotificationsService } from './notifications.service';
 import { TestEmailDto } from './dto/test-email.dto';
-import { GetNotificationsQueryDto } from './dto/get-notifications-query.dto';
-import { NotificationType } from '@prisma/client';
+import {
+  GetAppNotificationsQueryDto,
+  GetNotificationsQueryDto,
+} from './dto/get-notifications-query.dto';
+import { NotificationType, UserRole } from '@prisma/client';
 import { AuthGuard } from '../auth/auth.guard';
-import { Req } from '@nestjs/common';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { PermissionsGuard } from '../auth/guards/permissions.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { Permissions } from '../auth/decorators/permissions.decorator';
+import { PERMISSIONS } from '../constants/permissions.constant';
+import type { AuthenticatedRequest } from '../auth/interfaces/authenticated-request.interface';
 
 @Controller('notifications')
 export class NotificationsController {
   constructor(private readonly notificationsService: NotificationsService) {}
 
   @Post('test-email')
+  @UseGuards(AuthGuard, RolesGuard, PermissionsGuard)
+  @Roles(UserRole.ADMIN, UserRole.STAFF)
+  @Permissions(PERMISSIONS.MANAGE_SMTP, PERMISSIONS.MANAGE_SETTINGS)
   async testEmail(@Body() dto: TestEmailDto) {
     const subjectMap: Record<NotificationType, string> = {
       [NotificationType.ORDER_CONFIRM]: 'Xác nhận đơn hàng #TEST',
@@ -40,6 +62,10 @@ export class NotificationsController {
       metadata: {
         name: 'Test User',
         orderCode: 'ORD-TEST-12345',
+        totalAmount: 500000,
+        status: 'DELIVERED',
+        paymentStatus: 'PAID',
+        note: 'Email kiểm tra hệ thống',
       },
     });
   }
@@ -48,7 +74,7 @@ export class NotificationsController {
   @UseGuards(AuthGuard)
   async getNotifications(
     @Query() query: GetNotificationsQueryDto,
-    @Req() req: any,
+    @Req() req: AuthenticatedRequest,
   ) {
     const userId = req.user.sub;
     return this.notificationsService.findAll({
@@ -59,21 +85,27 @@ export class NotificationsController {
 
   @Get('app')
   @UseGuards(AuthGuard)
-  async getAppNotifications(@Query() query: any, @Req() req: any) {
+  async getAppNotifications(
+    @Query() query: GetAppNotificationsQueryDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
     const userId = req.user.sub;
     return this.notificationsService.findAppNotifications(Number(userId), query);
   }
 
   @Patch('app/:id/read')
   @UseGuards(AuthGuard)
-  async markAsRead(@Param('id', ParseIntPipe) id: number, @Req() req: any) {
+  async markAsRead(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() req: AuthenticatedRequest,
+  ) {
     const userId = req.user.sub;
     return this.notificationsService.markAsRead(id, Number(userId));
   }
 
   @Patch('app/read-all')
   @UseGuards(AuthGuard)
-  async markAllAsRead(@Req() req: any) {
+  async markAllAsRead(@Req() req: AuthenticatedRequest) {
     const userId = req.user.sub;
     return this.notificationsService.markAllAsRead(Number(userId));
   }

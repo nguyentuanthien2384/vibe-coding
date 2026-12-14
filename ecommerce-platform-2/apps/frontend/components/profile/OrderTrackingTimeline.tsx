@@ -12,12 +12,26 @@ interface TrackingStep {
   date?: string;
 }
 
+export interface OrderStatusHistoryItem {
+  id: number;
+  status: string;
+  description: string;
+  createdAt: string;
+}
+
 interface OrderTrackingTimelineProps {
   currentStatus: string;
   updatedAt: string;
+  statusHistory?: OrderStatusHistoryItem[];
+  trackingNumber?: string | null;
 }
 
-const OrderTrackingTimeline: React.FC<OrderTrackingTimelineProps> = ({ currentStatus, updatedAt }) => {
+const OrderTrackingTimeline: React.FC<OrderTrackingTimelineProps> = ({
+  currentStatus,
+  updatedAt,
+  statusHistory,
+  trackingNumber,
+}) => {
   const steps: TrackingStep[] = [
     {
       status: 'PENDING',
@@ -32,8 +46,16 @@ const OrderTrackingTimeline: React.FC<OrderTrackingTimelineProps> = ({ currentSt
       label: 'Đã xác nhận',
       description: 'Đơn hàng đã được kiểm tra và xác nhận.',
       icon: 'task_alt',
-      isCompleted: ['CONFIRMED', 'SHIPPING', 'DELIVERED'].includes(currentStatus),
+      isCompleted: ['CONFIRMED', 'PROCESSING', 'SHIPPING', 'DELIVERED'].includes(currentStatus),
       isCurrent: currentStatus === 'CONFIRMED',
+    },
+    {
+      status: 'PROCESSING',
+      label: 'Đang chuẩn bị hàng',
+      description: 'Kho đang đóng gói và bàn giao đơn vị vận chuyển.',
+      icon: 'inventory_2',
+      isCompleted: ['PROCESSING', 'SHIPPING', 'DELIVERED'].includes(currentStatus),
+      isCurrent: currentStatus === 'PROCESSING',
     },
     {
       status: 'SHIPPING',
@@ -53,7 +75,6 @@ const OrderTrackingTimeline: React.FC<OrderTrackingTimelineProps> = ({ currentSt
     },
   ];
 
-  // If cancelled, show a different view or handle it
   if (currentStatus === 'CANCELLED') {
     return (
       <div className="bg-red-50 dark:bg-red-900/10 rounded-2xl p-6 border border-red-100 dark:border-red-900/20 flex items-center gap-4">
@@ -68,12 +89,33 @@ const OrderTrackingTimeline: React.FC<OrderTrackingTimelineProps> = ({ currentSt
     );
   }
 
+  if (currentStatus === 'RETURNED') {
+    return (
+      <div className="bg-gray-50 dark:bg-gray-900/10 rounded-2xl p-6 border border-gray-200 dark:border-gray-800 flex items-center gap-4">
+        <div className="w-12 h-12 rounded-xl bg-gray-200 dark:bg-gray-800 flex items-center justify-center text-gray-700">
+          <span className="material-symbols-outlined text-2xl">assignment_return</span>
+        </div>
+        <div>
+          <h3 className="font-bold text-gray-800 dark:text-gray-200">Đơn hàng đã hoàn trả</h3>
+          <p className="text-sm text-gray-600">Đơn hàng đã được cập nhật hoàn trả vào lúc {new Date(updatedAt).toLocaleString('vi-VN')}.</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-surface-container-lowest rounded-3xl p-8 border border-outline-variant/10">
-      <h3 className="font-bold text-xl mb-8 flex items-center gap-2">
-        <span className="material-symbols-outlined text-primary">analytics</span>
-        Theo dõi hành trình
-      </h3>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
+        <h3 className="font-bold text-xl flex items-center gap-2">
+          <span className="material-symbols-outlined text-primary">analytics</span>
+          Theo dõi hành trình
+        </h3>
+        {trackingNumber && (
+          <span className="px-3 py-1 rounded-full bg-surface-container text-xs font-bold text-on-surface">
+            Mã vận đơn: {trackingNumber}
+          </span>
+        )}
+      </div>
 
       <div className="relative">
         {/* Progress Line */}
@@ -132,6 +174,22 @@ const OrderTrackingTimeline: React.FC<OrderTrackingTimelineProps> = ({ currentSt
           ))}
         </div>
       </div>
+
+      {statusHistory && statusHistory.length > 0 && (
+        <div className="mt-8 pt-6 border-t border-surface-container">
+          <p className="text-xs font-bold uppercase tracking-wider text-outline mb-3">Lịch sử cập nhật</p>
+          <div className="space-y-2">
+            {statusHistory.map((item) => (
+              <div key={item.id} className="flex items-start justify-between gap-4 text-xs">
+                <span className="text-on-surface font-medium">{item.description || item.status}</span>
+                <span className="text-outline whitespace-nowrap">
+                  {new Date(item.createdAt).toLocaleString('vi-VN')}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

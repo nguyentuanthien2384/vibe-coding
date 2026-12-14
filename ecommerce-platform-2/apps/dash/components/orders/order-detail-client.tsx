@@ -28,16 +28,36 @@ import {
 import { Modal } from "@/components/ui/modal";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useOrder, OrderStatus, PaymentStatus, useUpdateOrderStatus, useUpdatePaymentStatus } from "@/hooks/use-orders";
-import { cn } from "@/lib/utils";
+import {
+  useOrder,
+  OrderStatus,
+  PaymentStatus,
+  ORDER_TRANSITIONS,
+  useUpdateOrderStatus,
+  useUpdatePaymentStatus,
+} from "@/hooks/use-orders";
+import { cn, getFullImageUrl } from "@/lib/utils";
 import { Input } from "../ui/input";
-
 import { useAuth } from "@/hooks/use-auth";
+import { useQuery } from "@tanstack/react-query";
+import api from "@/lib/axios";
+
+interface PublicSettingsData {
+  general?: { site_name?: string };
+  info_seo?: { address?: string; hotline?: string; email?: string };
+}
 
 export function OrderDetailClient() {
   const { id } = useParams();
   const { checkPermission } = useAuth();
   const { data: order, isLoading, isError } = useOrder(id as string);
+  const { data: publicSettings } = useQuery<PublicSettingsData>({
+    queryKey: ["public-settings"],
+    queryFn: async () => {
+      const res = await api.get("/settings/public");
+      return res.data?.data ?? res.data;
+    },
+  });
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<OrderStatus | "">("");
   const [updateNote, setUpdateNote] = useState("");
@@ -53,29 +73,33 @@ export function OrderDetailClient() {
   };
 
   const handleUpdateStatus = async () => {
-    if (!selectedStatus || !id) return;
-    updateStatusMutation.mutate({
-      id: id as string,
-      status: selectedStatus as OrderStatus,
-      note: updateNote,
-      trackingNumber: trackingNumber
-    }, {
-      onSuccess: () => {
-        setIsStatusModalOpen(false);
-        setUpdateNote("");
-        setTrackingNumber("");
-      }
-    });
+    if (!selectedStatus || !id || !order || selectedStatus === order.status) return;
+    try {
+      await updateStatusMutation.mutateAsync({
+        id: id as string,
+        status: selectedStatus as OrderStatus,
+        note: updateNote || undefined,
+        trackingNumber: trackingNumber || undefined,
+      });
+      setIsStatusModalOpen(false);
+      setUpdateNote("");
+      setTrackingNumber("");
+    } catch {
+      // Error toast is handled by mutation onError
+    }
   };
 
   const handleUpdatePaymentStatus = async () => {
     if (!selectedPaymentStatus || !id) return;
-    updatePaymentStatusMutation.mutate({
-      id: id as string,
-      status: selectedPaymentStatus as PaymentStatus
-    }, {
-      onSuccess: () => setIsPaymentModalOpen(false)
-    });
+    try {
+      await updatePaymentStatusMutation.mutateAsync({
+        id: id as string,
+        status: selectedPaymentStatus as PaymentStatus,
+      });
+      setIsPaymentModalOpen(false);
+    } catch {
+      // Error toast is handled by mutation onError
+    }
   };
 
   if (isLoading) {
@@ -182,11 +206,12 @@ export function OrderDetailClient() {
             <Printer className="w-4 h-4" />
             In hóa đơn
           </Button>
-          {checkPermission('UPDATE_ORDER_STATUS') && (
+          {checkPermission('UPDATE_ORDER_STATUS') && (ORDER_TRANSITIONS[order.status]?.length ?? 0) > 0 && (
             <Button
               className="gap-2 rounded-xl shadow-lg shadow-[#4880FF20] font-bold"
               onClick={() => {
-                setSelectedStatus(order.status);
+                setSelectedStatus(ORDER_TRANSITIONS[order.status]?.[0] || order.status);
+                setTrackingNumber(order.trackingNumber || "");
                 setIsStatusModalOpen(true);
               }}
             >
@@ -202,9 +227,16 @@ export function OrderDetailClient() {
         <div className="hidden print:block mb-10 border-b-2 border-gray-100 pb-8">
           <div className="flex justify-between items-start">
             <div>
-              <h1 className="text-3xl font-black text-[#4880FF] mb-2 pl-1">TECHBITE SHOP</h1>
-              <p className="text-sm text-gray-500 font-semibold">123 Đường ABC, Quận 1, TP. HCM</p>
-              <p className="text-sm text-gray-500 font-semibold">Hotline: 1900 1234 | Email: support@techbite.vn</p>
+              <h1 className="text-3xl font-black text-[#4880FF] mb-2 pl-1">
+                {publicSettings?.general?.site_name || "TECHBITE SHOP"}
+              </h1>
+              <p className="text-sm text-gray-500 font-semibold">
+                {publicSettings?.info_seo?.address || "123 Đường ABC, Quận 1, TP. HCM"}
+              </p>
+              <p className="text-sm text-gray-500 font-semibold">
+                Hotline: {publicSettings?.info_seo?.hotline || "1900 1234"} | Email:{" "}
+                {publicSettings?.info_seo?.email || "support@techbite.vn"}
+              </p>
             </div>
             <div className="text-right">
               <h2 className="text-2xl font-bold text-[#202224] mb-1">HÓA ĐƠN BÁN HÀNG</h2>
@@ -276,7 +308,7 @@ export function OrderDetailClient() {
                       <div className="flex items-center gap-4">
                         <div className="w-12 h-12 bg-[#F5F6FA] rounded-xl border border-[#E0E0E0] overflow-hidden">
                           {item.productImage && (
-                            <img src={item.productImage} alt={item.productName} className="w-full h-full object-cover" />
+                            <img src={getFullImageUrl(item.productImage)} alt={item.productName} className="w-full h-full object-cover" />
                           )}
                         </div>
                         <p className="font-bold text-[#202224]">{item.productName}</p>
@@ -326,6 +358,31 @@ export function OrderDetailClient() {
             </div>
 
             </div>
+
+            {/* Detailed Status History Log */}
+            {order.timeline && order.timeline.length > 0 && (
+              <div className="bg-white p-6 rounded-[24px] border border-[#F1F4F9] shadow-none md:shadow-sm space-y-4 no-print">
+                <h3 className="text-lg font-extrabold text-[#202224]">Lịch sử trạng thái</h3>
+                <div className="space-y-3">
+                  {order.timeline.map((entry, idx) => (
+                    <div
+                      key={`${entry.status}-${idx}`}
+                      className="flex items-start justify-between gap-4 py-2 border-b last:border-b-0 border-[#F1F4F9]"
+                    >
+                      <div>
+                        <span className="text-xs font-bold uppercase tracking-wider text-[#4880FF]">
+                          {getOrderStatusLabel(entry.status)}
+                        </span>
+                        <p className="text-sm font-medium text-[#202224] mt-0.5">{entry.description}</p>
+                      </div>
+                      <span className="text-xs text-gray-400 whitespace-nowrap">
+                        {new Date(entry.createdAt).toLocaleString("vi-VN")}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Side Info */}
@@ -462,7 +519,7 @@ export function OrderDetailClient() {
             </Button>
             <Button
               onClick={handleUpdateStatus}
-              disabled={updateStatusMutation.isPending || !selectedStatus}
+              disabled={updateStatusMutation.isPending || !selectedStatus || selectedStatus === order.status}
               className="rounded-xl px-8"
             >
               {updateStatusMutation.isPending ? "Đang cập nhật..." : "Xác nhận"}
@@ -490,7 +547,7 @@ export function OrderDetailClient() {
                 onChange={(e) => setSelectedStatus(e.target.value as OrderStatus)}
               >
                 <option value="" disabled>-- Chọn trạng thái --</option>
-                {Object.values(OrderStatus).map((status) => (
+                {(ORDER_TRANSITIONS[order.status] || []).map((status) => (
                   <option key={status} value={status}>
                     {getOrderStatusLabel(status)}
                   </option>

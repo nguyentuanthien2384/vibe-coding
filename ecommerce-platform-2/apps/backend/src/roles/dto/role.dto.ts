@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsArray, IsBoolean, IsNotEmpty } from 'class-validator';
+import { IsString, IsOptional, IsArray, IsNotEmpty } from 'class-validator';
 
 export class CreateRoleDto {
   @IsString()
@@ -12,10 +12,6 @@ export class CreateRoleDto {
   @IsArray()
   @IsString({ each: true })
   permissions: string[];
-
-  @IsBoolean()
-  @IsOptional()
-  isSystem?: boolean;
 }
 
 export class UpdateRoleDto {

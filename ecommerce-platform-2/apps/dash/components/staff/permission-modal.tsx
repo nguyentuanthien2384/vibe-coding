@@ -4,63 +4,27 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Shield, Check, Info } from "lucide-react";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import { cn, getErrorMessage } from "@/lib/utils";
 import api from "@/lib/axios";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { PERMISSION_GROUPS, ALL_PERMISSION_KEYS } from "@/lib/permissions";
+
+interface StaffSummary {
+  id: number;
+  fullName: string;
+  role: string;
+  extraPermissions?: string[];
+  roleGroup?: {
+    name?: string;
+    permissions?: string[];
+  };
+}
 
 interface PermissionModalProps {
   isOpen: boolean;
   onClose: () => void;
-  staff: any;
+  staff: StaffSummary | null;
 }
-
-const PERMISSION_GROUPS = [
-  {
-    name: "Sản phẩm & Chuyên mục",
-    permissions: [
-      { code: "VIEW_PRODUCTS", name: "Xem danh sách sản phẩm" },
-      { code: "MANAGE_PRODUCTS", name: "Thêm/Sửa/Xóa sản phẩm" },
-      { code: "MANAGE_CATEGORIES", name: "Quản lý chuyên mục" },
-    ]
-  },
-  {
-    name: "Đơn hàng & Thanh toán",
-    permissions: [
-      { code: "VIEW_ORDERS", name: "Xem danh sách đơn hàng" },
-      { code: "UPDATE_ORDER_STATUS", name: "Cập nhật trạng thái đơn hàng" },
-      { code: "MANAGE_PAYMENTS", name: "Xác nhận thanh toán" },
-      { code: "EXPORT_REPORTS", name: "Xuất báo cáo & Hóa đơn" },
-    ]
-  },
-  {
-    name: "Người dùng & Khách hàng",
-    permissions: [
-      { code: "VIEW_CUSTOMERS", name: "Xem thông tin khách hàng" },
-      { code: "MANAGE_CUSTOMERS", name: "Quản lý tài khoản khách" },
-      { code: "VIEW_STAFF", name: "Xem danh sách nhân viên" },
-      { code: "MANAGE_STAFF_PERMISSIONS", name: "Phân quyền nhân viên" },
-    ]
-  },
-  {
-    name: "Quản lý Blog",
-    permissions: [
-      { code: "VIEW_POSTS", name: "Xem danh sách bài viết" },
-      { code: "MANAGE_POSTS", name: "Quản lý bài viết (Thêm/Sửa/Xóa)" },
-    ]
-  },
-  {
-    name: "Cấu hình hệ thống",
-    permissions: [
-      { code: "MANAGE_BANNERS", name: "Quản lý Banner/Quảng cáo" },
-      { code: "MANAGE_GENERAL_SETTINGS", name: "Cấu hình Website (Logo/Tên shop)" },
-      { code: "MANAGE_NAVIGATION", name: "Quản lý Menu (Header/Footer)" },
-      { code: "MANAGE_SEO", name: "Cấu hình SEO & Mạng xã hội" },
-      { code: "MANAGE_SMTP", name: "Cấu hình Server Email (SMTP)" },
-      { code: "MANAGE_POINTS", name: "Cấu hình Tích điểm" },
-      { code: "MANAGE_PAYMENT_SETTINGS", name: "Cấu hình Tài khoản Ngân hàng" },
-    ]
-  }
-];
 
 export function PermissionModal({ isOpen, onClose, staff }: PermissionModalProps) {
   const queryClient = useQueryClient();
@@ -75,21 +39,23 @@ export function PermissionModal({ isOpen, onClose, staff }: PermissionModalProps
   }, [staff, isOpen]);
 
   const inheritedPermissions = React.useMemo(() => {
-    if (staff?.role === "ADMIN") return PERMISSION_GROUPS.flatMap(g => g.permissions.map(p => p.code));
+    if (staff?.role === "ADMIN") return ALL_PERMISSION_KEYS;
     return staff?.roleGroup?.permissions || [];
   }, [staff]);
 
   const saveOverridesMutation = useMutation({
     mutationFn: async (permissions: string[]) => {
+      if (!staff) throw new Error("Thiếu thông tin nhân viên");
       return api.patch(`/staff/${staff.id}/overrides`, { permissions });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["staff"] });
+      queryClient.invalidateQueries({ queryKey: ["auth-me"] });
       toast.success(`Đã cập nhật đặc quyền bổ sung cho ${staff?.fullName}`);
       onClose();
     },
-    onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Không thể cập nhật quyền hạn");
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err, "Không thể cập nhật quyền hạn"));
     }
   });
 
@@ -165,14 +131,14 @@ export function PermissionModal({ isOpen, onClose, staff }: PermissionModalProps
                 {group.name}
               </h4>
               <div className="space-y-2">
-                {group.permissions.map((permission) => {
-                  const isInherited = inheritedPermissions.includes(permission.code);
-                  const isExtra = extraPermissions.includes(permission.code);
+                {group.items.map((permission) => {
+                  const isInherited = inheritedPermissions.includes(permission.key);
+                  const isExtra = extraPermissions.includes(permission.key);
                   const isSelected = isInherited || isExtra;
 
                   return (
                     <div
-                      key={permission.code}
+                      key={permission.key}
                       className={cn(
                         "flex items-center justify-between p-3 rounded-xl border transition-all",
                         isInherited ? "bg-[#00B69B08] border-[#00B69B22] cursor-not-allowed" :
@@ -180,7 +146,7 @@ export function PermissionModal({ isOpen, onClose, staff }: PermissionModalProps
                             "bg-white border-[#F1F4F9] hover:border-[#D5D5D5] cursor-pointer",
                         staff?.role === "ADMIN" ? "opacity-70 cursor-not-allowed" : ""
                       )}
-                      onClick={() => toggleExtraPermission(permission.code)}
+                      onClick={() => toggleExtraPermission(permission.key)}
                     >
                       <div className="flex flex-col">
                         <span className={cn(
@@ -188,7 +154,7 @@ export function PermissionModal({ isOpen, onClose, staff }: PermissionModalProps
                           isInherited ? "text-[#00B69B]" :
                             isExtra ? "text-[#4880FF]" : "text-[#202224]"
                         )}>
-                          {permission.name}
+                          {permission.label}
                         </span>
                         {isInherited && (
                           <span className="text-[10px] text-[#00B69B] font-bold uppercase tracking-tighter">Đã có trong Nhóm</span>

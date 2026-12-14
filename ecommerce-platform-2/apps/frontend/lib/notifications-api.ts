@@ -44,8 +44,10 @@ export interface AppNotificationsResponse {
   };
 }
 
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1';
+
 export const getNotifications = async (page: number = 1, limit: number = 10): Promise<NotificationsResponse> => {
-  const response = await clientFetch(`${process.env.NEXT_PUBLIC_API_URL}/notifications?page=${page}&limit=${limit}`, {
+  const response = await clientFetch(`${API_BASE}/notifications?page=${page}&limit=${limit}`, {
     cache: 'no-store',
   });
 
@@ -57,7 +59,7 @@ export const getNotifications = async (page: number = 1, limit: number = 10): Pr
 };
 
 export const getAppNotifications = async (page: number = 1, limit: number = 20): Promise<AppNotificationsResponse> => {
-  const response = await clientFetch(`${process.env.NEXT_PUBLIC_API_URL}/notifications/app?page=${page}&limit=${limit}`, {
+  const response = await clientFetch(`${API_BASE}/notifications/app?page=${page}&limit=${limit}`, {
     cache: 'no-store',
   });
 
@@ -69,7 +71,7 @@ export const getAppNotifications = async (page: number = 1, limit: number = 20):
 };
 
 export const markAsRead = async (id: number): Promise<void> => {
-  const response = await clientFetch(`${process.env.NEXT_PUBLIC_API_URL}/notifications/app/${id}/read`, {
+  const response = await clientFetch(`${API_BASE}/notifications/app/${id}/read`, {
     method: 'PATCH',
   });
 
@@ -79,7 +81,7 @@ export const markAsRead = async (id: number): Promise<void> => {
 };
 
 export const markAllAsRead = async (): Promise<void> => {
-  const response = await clientFetch(`${process.env.NEXT_PUBLIC_API_URL}/notifications/app/read-all`, {
+  const response = await clientFetch(`${API_BASE}/notifications/app/read-all`, {
     method: 'PATCH',
   });
 

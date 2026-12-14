@@ -1,8 +1,64 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
 import { RedisService } from '../redis/redis.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
+
+function normalizeContent(
+  content: Prisma.InputJsonValue | string,
+): Prisma.InputJsonValue {
+  if (typeof content === 'string') {
+    const trimmed = content.trim();
+    if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+      try {
+        return JSON.parse(trimmed) as Prisma.InputJsonValue;
+      } catch {
+        return content;
+      }
+    }
+  }
+  return content;
+}
+
+function collectTextFromTiptap(node: unknown, parts: string[]) {
+  if (!node || typeof node !== 'object') return;
+  const obj = node as { text?: unknown; content?: unknown[] };
+  if (typeof obj.text === 'string') {
+    parts.push(obj.text);
+  }
+  if (Array.isArray(obj.content)) {
+    for (const child of obj.content) {
+      collectTextFromTiptap(child, parts);
+    }
+  }
+}
+
+function extractExcerpt(content: unknown, maxLen = 180): string {
+  if (!content) return '';
+  let parsed = content;
+  if (typeof parsed === 'string') {
+    const trimmed = parsed.trim();
+    if (trimmed.startsWith('{')) {
+      try {
+        parsed = JSON.parse(trimmed);
+      } catch {
+        return trimmed.slice(0, maxLen);
+      }
+    } else {
+      return trimmed.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, maxLen);
+    }
+  }
+  const parts: string[] = [];
+  collectTextFromTiptap(parsed, parts);
+  const text = parts.join(' ').replace(/\s+/g, ' ').trim();
+  if (text.length <= maxLen) return text;
+  return text.slice(0, maxLen).trimEnd() + '...';
+}
 
 @Injectable()
 export class PostsService {
@@ -19,11 +75,12 @@ export class PostsService {
       throw new ConflictException('Post with this slug already exists');
     }
 
-    const { tagIds, ...postData } = createPostDto;
+    const { tagIds, content, ...postData } = createPostDto;
 
     const post = await this.prisma.post.create({
       data: {
         ...postData,
+        content: normalizeContent(content),
         authorId,
         publishedAt: createPostDto.isPublished ? new Date() : null,
         tags: tagIds
@@ -37,7 +94,7 @@ export class PostsService {
       include: {
         category: true,
         tags: { include: { tag: true } },
-        author: { select: { fullName: true, email: true } },
+        author: { select: { id: true, fullName: true, email: true } },
       },
     });
 
@@ -45,22 +102,30 @@ export class PostsService {
     return post;
   }
 
-  async findAllPublic(page = 1, limit = 10, category?: string, tag?: string, search?: string) {
-    const cacheKey = `blog:list:page=${page}&limit=${limit}&cat=${category || ''}&tag=${tag || ''}&search=${search || ''}`;
+  async findAllPublic(
+    page = 1,
+    limit = 10,
+    category?: string,
+    tag?: string,
+    search?: string,
+  ) {
+    const safePage = Math.max(1, page);
+    const safeLimit = Math.min(100, Math.max(1, limit));
+    const cacheKey = `blog:list:page=${safePage}&limit=${safeLimit}&cat=${category || ''}&tag=${tag || ''}&search=${search || ''}`;
     const cached = await this.redis.get(cacheKey);
 
     if (cached) {
       return JSON.parse(cached);
     }
 
-    const skip = (page - 1) * limit;
-    const where: any = {
+    const skip = (safePage - 1) * safeLimit;
+    const where: Prisma.PostWhereInput = {
       isPublished: true,
       deletedAt: null,
     };
 
     if (category) {
-      where.category = { slug: category };
+      where.category = { slug: category, deletedAt: null };
     }
 
     if (tag) {
@@ -71,10 +136,11 @@ export class PostsService {
       };
     }
 
-    if (search) {
+    if (search && search.trim()) {
+      const q = search.trim();
       where.OR = [
-        { title: { contains: search } },
-        { content: { path: '$.content[*].content[*].text', array_contains: search } }, // simplistic JSON search attempt
+        { title: { contains: q } },
+        { slug: { contains: q } },
       ];
     }
 
@@ -83,7 +149,7 @@ export class PostsService {
       this.prisma.post.findMany({
         where,
         skip,
-        take: limit,
+        take: safeLimit,
         include: {
           category: true,
           tags: { include: { tag: true } },
@@ -98,8 +164,11 @@ export class PostsService {
       title: post.title,
       slug: post.slug,
       thumbnail: post.thumbnail,
+      excerpt: extractExcerpt(post.content),
       publishedAt: post.publishedAt,
-      category: post.category ? { name: post.category.name, slug: post.category.slug } : null,
+      category: post.category
+        ? { name: post.category.name, slug: post.category.slug }
+        : null,
       tags: post.tags.map((pt) => ({ name: pt.tag.name, slug: pt.tag.slug })),
       author: post.author,
     }));
@@ -107,14 +176,14 @@ export class PostsService {
     const result = {
       data: mappedPosts,
       meta: {
-        page,
-        limit,
-        totalPages: Math.ceil(totalItems / limit),
+        page: safePage,
+        limit: safeLimit,
+        totalPages: Math.ceil(totalItems / safeLimit),
         totalItems,
       },
     };
 
-    await this.redis.set(cacheKey, JSON.stringify(result), 3600); // Cache 1h
+    await this.redis.set(cacheKey, JSON.stringify(result), 3600);
     return result;
   }
 
@@ -146,18 +215,29 @@ export class PostsService {
       content: post.content,
       thumbnail: post.thumbnail,
       publishedAt: post.publishedAt,
-      category: post.category ? { name: post.category.name, slug: post.category.slug } : null,
+      category: post.category
+        ? { name: post.category.name, slug: post.category.slug }
+        : null,
       tags: post.tags.map((pt) => ({ name: pt.tag.name, slug: pt.tag.slug })),
       author: post.author,
     };
 
-    await this.redis.set(cacheKey, JSON.stringify(result), 3600); // Cache 1h
+    await this.redis.set(cacheKey, JSON.stringify(result), 3600);
     return result;
   }
 
-  async findAllAdmin(page = 1, limit = 10, search?: string, categoryId?: number, tagId?: number) {
-    const skip = (page - 1) * limit;
-    const where: any = { deletedAt: null };
+  async findAllAdmin(
+    page = 1,
+    limit = 10,
+    search?: string,
+    categoryId?: number,
+    tagId?: number,
+    isPublished?: boolean,
+  ) {
+    const safePage = Math.max(1, page);
+    const safeLimit = Math.min(100, Math.max(1, limit));
+    const skip = (safePage - 1) * safeLimit;
+    const where: Prisma.PostWhereInput = { deletedAt: null };
 
     if (search) {
       where.title = { contains: search };
@@ -170,9 +250,13 @@ export class PostsService {
     if (tagId) {
       where.tags = {
         some: {
-          tagId: tagId,
+          tagId,
         },
       };
+    }
+
+    if (isPublished !== undefined) {
+      where.isPublished = isPublished;
     }
 
     const [totalItems, posts] = await Promise.all([
@@ -180,11 +264,11 @@ export class PostsService {
       this.prisma.post.findMany({
         where,
         skip,
-        take: limit,
+        take: safeLimit,
         include: {
           category: true,
           tags: { include: { tag: true } },
-          author: { select: { fullName: true } },
+          author: { select: { id: true, fullName: true, email: true } },
         },
         orderBy: { createdAt: 'desc' },
       }),
@@ -193,20 +277,21 @@ export class PostsService {
     return {
       data: posts,
       meta: {
-        page,
-        limit,
-        totalPages: Math.ceil(totalItems / limit),
+        page: safePage,
+        limit: safeLimit,
+        totalPages: Math.ceil(totalItems / safeLimit),
         totalItems,
       },
     };
   }
 
   async findOne(id: number) {
-    const post = await this.prisma.post.findUnique({
+    const post = await this.prisma.post.findFirst({
       where: { id, deletedAt: null },
       include: {
         category: true,
         tags: { include: { tag: true } },
+        author: { select: { id: true, fullName: true, email: true } },
       },
     });
 
@@ -228,13 +313,17 @@ export class PostsService {
       }
     }
 
-    const { tagIds, ...postData } = updatePostDto;
+    const { tagIds, content, ...postData } = updatePostDto;
 
     const updatedPost = await this.prisma.post.update({
       where: { id },
       data: {
         ...postData,
-        publishedAt: updatePostDto.isPublished === true && !post.publishedAt ? new Date() : post.publishedAt,
+        ...(content !== undefined && { content: normalizeContent(content) }),
+        publishedAt:
+          updatePostDto.isPublished === true && !post.publishedAt
+            ? new Date()
+            : post.publishedAt,
         tags: tagIds
           ? {
               deleteMany: {},
@@ -243,6 +332,11 @@ export class PostsService {
               })),
             }
           : undefined,
+      },
+      include: {
+        category: true,
+        tags: { include: { tag: true } },
+        author: { select: { id: true, fullName: true, email: true } },
       },
     });
 
@@ -257,7 +351,11 @@ export class PostsService {
 
     await this.prisma.post.update({
       where: { id },
-      data: { deletedAt: new Date() },
+      data: {
+        deletedAt: new Date(),
+        isPublished: false,
+        slug: `${post.slug}-deleted-${Date.now()}`,
+      },
     });
 
     await this.clearPostCache(post.slug);
@@ -266,11 +364,9 @@ export class PostsService {
 
   private async clearPostCache(slug: string) {
     const detailKey = `blog:detail:${slug}`;
-    await this.redis.del(detailKey);
-
-    const listKeys = await this.redis.keys('blog:list:*');
-    if (listKeys.length > 0) {
-      await this.redis.del(...listKeys);
-    }
+    await Promise.allSettled([
+      this.redis.del(detailKey),
+      this.redis.deleteByPattern('blog:list:*'),
+    ]);
   }
 }

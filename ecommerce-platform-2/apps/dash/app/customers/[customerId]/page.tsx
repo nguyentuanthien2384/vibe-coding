@@ -1,4 +1,5 @@
 import { CustomerDetailClient } from "@/components/customers/customer-detail-client";
+import { PermissionGuard } from "@/components/auth/permission-guard";
 
 export const metadata = {
   title: "Chi tiết khách hàng | TechBite Dashboard",
@@ -7,5 +8,9 @@ export const metadata = {
 
 export default async function CustomerDetailPage({ params }: { params: Promise<{ customerId: string }> }) {
   const { customerId } = await params;
-  return <CustomerDetailClient customerId={customerId} />;
+  return (
+    <PermissionGuard permissions={["VIEW_CUSTOMERS", "MANAGE_CUSTOMERS"]}>
+      <CustomerDetailClient customerId={customerId} />
+    </PermissionGuard>
+  );
 }

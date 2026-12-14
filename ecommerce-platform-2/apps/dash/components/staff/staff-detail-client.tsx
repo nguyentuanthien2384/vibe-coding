@@ -18,10 +18,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
+import { cn, getErrorMessage } from "@/lib/utils";
 import { Modal } from "@/components/ui/modal";
 import { toast } from "sonner";
 import { StaffForm } from "./staff-form";
+import { useAuth } from "@/hooks/use-auth";
 
 import api from "@/lib/axios";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -31,6 +32,7 @@ interface StaffDetailClientProps {
 }
 
 export function StaffDetailClient({ staffId }: StaffDetailClientProps) {
+  const { checkPermission } = useAuth();
   const queryClient = useQueryClient();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -47,8 +49,9 @@ export function StaffDetailClient({ staffId }: StaffDetailClientProps) {
     fullName: "",
     email: "",
     phone: "",
-    status: "ACTIVE",
-    role: "STAFF"
+    isActive: true,
+    role: "STAFF",
+    roleId: ""
   });
 
   // Sync formData when staff data is loaded
@@ -58,8 +61,9 @@ export function StaffDetailClient({ staffId }: StaffDetailClientProps) {
         fullName: staff.fullName,
         email: staff.email,
         phone: staff.phone || "",
-        status: staff.isActive ? "ACTIVE" : "INACTIVE",
-        role: staff.role
+        isActive: Boolean(staff.isActive),
+        role: staff.role,
+        roleId: staff.roleId || ""
       });
     }
   }, [staff]);
@@ -69,19 +73,35 @@ export function StaffDetailClient({ staffId }: StaffDetailClientProps) {
       return api.patch(`/staff/${staffId}`, { isActive: !staff.isActive });
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["staff"] });
       queryClient.invalidateQueries({ queryKey: ["staff", staffId] });
       toast.success(staff.isActive ? "Đã khóa tài khoản nhân viên" : "Đã mở khóa tài khoản nhân viên");
+    },
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err, "Không thể thay đổi trạng thái tài khoản"));
     }
   });
 
   const updateStaffMutation = useMutation({
-    mutationFn: async (data: any) => {
-      return api.patch(`/staff/${staffId}`, data);
+    mutationFn: async (data: typeof formData) => {
+      const payload = {
+        fullName: data.fullName.trim(),
+        ...(data.phone.trim() ? { phone: data.phone.trim() } : {}),
+        isActive: data.isActive,
+        role: data.role,
+        roleId: data.role === "ADMIN" ? null : data.roleId || null,
+      };
+      return api.patch(`/staff/${staffId}`, payload);
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["staff"] });
       queryClient.invalidateQueries({ queryKey: ["staff", staffId] });
+      queryClient.invalidateQueries({ queryKey: ["auth-me"] });
       toast.success("Cập nhật thông tin thành công");
       setIsModalOpen(false);
+    },
+    onError: (err: unknown) => {
+      toast.error(getErrorMessage(err, "Không thể cập nhật thông tin nhân viên"));
     }
   });
 
@@ -126,27 +146,29 @@ export function StaffDetailClient({ staffId }: StaffDetailClientProps) {
             <p className="text-sm text-gray-500 font-semibold mt-1">Vai trò: {staff.role === "ADMIN" ? "Quản trị viên" : `Nhóm: ${staff.roleGroup?.name || "Chưa gán nhóm"}`}</p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <Button
-            variant="outline"
-            className="rounded-xl border-[#F1F4F9] hover:bg-[#4880FF0D] hover:text-[#4880FF] transition-all font-bold gap-2"
-            onClick={() => setIsModalOpen(true)}
-          >
-            <Edit2 className="w-4 h-4" />
-            Chỉnh sửa
-          </Button>
-          <Button 
-            className={cn(
-              "rounded-xl gap-2",
-              staff.isActive ? "bg-[#F93C65] hover:bg-[#F93C65]/90" : "bg-[#4AD991] hover:bg-[#4AD991]/90"
-            )}
-            onClick={handleToggleStatus}
-            disabled={toggleStatusMutation.isPending}
-          >
-            {staff.isActive ? <Lock className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
-            {staff.isActive ? "Khóa tài khoản" : "Mở khóa tài khoản"}
-          </Button>
-        </div>
+        {checkPermission("MANAGE_STAFF_PERMISSIONS") && (
+          <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              className="rounded-xl border-[#F1F4F9] hover:bg-[#4880FF0D] hover:text-[#4880FF] transition-all font-bold gap-2"
+              onClick={() => setIsModalOpen(true)}
+            >
+              <Edit2 className="w-4 h-4" />
+              Chỉnh sửa
+            </Button>
+            <Button 
+              className={cn(
+                "rounded-xl gap-2",
+                staff.isActive ? "bg-[#F93C65] hover:bg-[#F93C65]/90" : "bg-[#4AD991] hover:bg-[#4AD991]/90"
+              )}
+              onClick={handleToggleStatus}
+              disabled={toggleStatusMutation.isPending}
+            >
+              {staff.isActive ? <Lock className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
+              {staff.isActive ? "Khóa tài khoản" : "Mở khóa tài khoản"}
+            </Button>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -217,7 +239,12 @@ export function StaffDetailClient({ staffId }: StaffDetailClientProps) {
                   alt={staff.fullName}
                   className="w-24 h-24 rounded-full border-4 border-white shadow-lg"
                 />
-                <div className="absolute bottom-1 right-1 w-6 h-6 bg-[#4AD991] border-4 border-white rounded-full"></div>
+                <div
+                  className={cn(
+                    "absolute bottom-1 right-1 w-6 h-6 border-4 border-white rounded-full",
+                    staff.isActive ? "bg-[#4AD991]" : "bg-[#F93C65]"
+                  )}
+                ></div>
               </div>
               <h3 className="text-xl font-black text-[#202224]">{staff.fullName}</h3>
               <p className="text-sm text-gray-500 font-bold mt-1 uppercase tracking-wider">

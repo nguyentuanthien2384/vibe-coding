@@ -70,7 +70,7 @@ export class BannersDashboardController {
   }
 
   @Delete(':id')
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ADMIN, UserRole.STAFF)
   async remove(@Param('id', ParseIntPipe) id: number) {
     await this.bannersService.remove(id);
     return {

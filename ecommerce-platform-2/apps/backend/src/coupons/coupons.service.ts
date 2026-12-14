@@ -39,6 +39,8 @@ export class CouponsService {
       }
     }
 
+    discountAmount = Math.min(discountAmount, Math.max(0, orderAmount));
+
     return {
       isValid: true,
       discountAmount,

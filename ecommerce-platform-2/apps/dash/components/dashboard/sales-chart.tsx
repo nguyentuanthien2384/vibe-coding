@@ -15,9 +15,9 @@ export function SalesChart({ data = [] }: { data: any[] }) {
     <div className="bg-white p-8 rounded-2xl border border-[#E0E0E0] w-full">
       <div className="flex items-center justify-between mb-8">
         <h2 className="text-[24px] font-bold text-[#202224]">Sales Details</h2>
-        <select className="bg-[#FCFDFD] border border-[#D5D5D5] rounded-lg px-4 py-2 text-[14px] font-semibold text-[#202224] focus:outline-none">
-          <option>October</option>
-        </select>
+        <span className="bg-[#FCFDFD] border border-[#D5D5D5] rounded-lg px-4 py-2 text-[14px] font-semibold text-[#202224]">
+          12 ngày gần nhất
+        </span>
       </div>
       <div className="h-[350px] w-full">
         <ResponsiveContainer width="100%" height="100%">

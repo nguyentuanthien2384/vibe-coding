@@ -22,7 +22,9 @@ import {
   Address,
   CreateAddressPayload,
   UpdateAddressPayload,
-  Post
+  Post,
+  PostsMeta,
+  UserPointsInfo,
 } from './types';
 import { clientFetch } from './client-fetch';
 
@@ -246,7 +248,7 @@ export async function fetchNotifications(page: number = 1, limit: number = 10): 
   return res.json();
 }
 
-export async function fetchUserPoints(): Promise<{ currentPoints: number, balanceInCurrency: number, exchangeRate: number, history: any[] }> {
+export async function fetchUserPoints(): Promise<UserPointsInfo> {
   const url = `${API_BASE}/points/me`;
   const res = await clientFetch(url, { cache: 'no-store' });
   const json = await res.json();
@@ -254,24 +256,11 @@ export async function fetchUserPoints(): Promise<{ currentPoints: number, balanc
   return json.data;
 }
 
-export async function fetchPointsConfig(): Promise<{ earnRate: number, exchangeRate: number, maxUsagePercentage: number }> {
-  const url = `${API_BASE}/admin/points/config`;
-  const res = await clientFetch(url, { cache: 'no-store' });
+export async function cancelOrder(id: number): Promise<void> {
+  const url = `${API_BASE}/orders/${id}/cancel`;
+  const res = await clientFetch(url, { method: 'PATCH' });
   const json = await res.json();
-  if (!res.ok) throw new Error(json.message || 'Failed to fetch points config');
-  return json.data;
-}
-
-export async function updatePointsConfig(payload: { earnRate: number, exchangeRate: number, maxUsagePercentage: number }): Promise<any> {
-  const url = `${API_BASE}/admin/points/config`;
-  const res = await clientFetch(url, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  const json = await res.json();
-  if (!res.ok) throw new Error(json.message || 'Failed to update points config');
-  return json.data;
+  if (!res.ok) throw new Error(json.message || 'Không thể hủy đơn hàng');
 }
 
 export async function fetchPosts(params: {
@@ -280,7 +269,7 @@ export async function fetchPosts(params: {
   category?: string;
   tag?: string;
   search?: string;
-}): Promise<PaginatedResponse<Post[]>> {
+}): Promise<{ data: Post[]; meta: PostsMeta }> {
   const query = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') {
@@ -288,7 +277,7 @@ export async function fetchPosts(params: {
     }
   });
   const search = query.toString();
-  const json = await get<PaginatedResponse<Post[]>>(`/posts?${search}`);
+  const json = await get<{ data: Post[]; meta: PostsMeta }>(`/posts?${search}`);
   return json;
 }
 

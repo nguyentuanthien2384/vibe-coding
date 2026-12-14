@@ -26,6 +26,7 @@ import { cn, getFullImageUrl } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 import { MediaManagerModal } from './media-manager-modal';
 import { ImageSettingsModal } from './image-settings-modal';
+import { toast } from 'sonner';
 
 const CustomImage = Image.extend({
   addAttributes() {
@@ -77,6 +78,10 @@ const CustomImage = Image.extend({
       styleStr += 'display: block; margin-left: auto; margin-right: auto;';
     }
 
+    if (imgAttrs.src) {
+      imgAttrs.src = getFullImageUrl(imgAttrs.src);
+    }
+
     if (styleStr) imgAttrs.style = styleStr;
     
     return ['img', imgAttrs];
@@ -118,6 +123,10 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
     content: '',
 
     onUpdate: ({ editor }) => {
+      if (editor.isEmpty) {
+        onChange('');
+        return;
+      }
       const json = editor.getJSON();
       onChange(JSON.stringify(json));
     },
@@ -154,7 +163,6 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
       const target = e.target as HTMLElement;
       if (target.closest('.prose') && target.closest('a')) {
         e.preventDefault();
-        console.log("👉 [NATIVE] Đã chặn click chuyển hướng trong editor cho thẻ:", target.closest('a'));
       }
     };
 
@@ -254,17 +262,23 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
           onClick={() => {
             const previousUrl = editor.getAttributes('link').href;
             const url = window.prompt('URL liên kết:', previousUrl);
-            
+
             if (url === null) {
               return;
             }
 
-            if (url === '') {
+            const trimmedUrl = url.trim();
+            if (trimmedUrl === '') {
               editor.chain().focus().extendMarkRange('link').unsetLink().run();
               return;
             }
 
-            editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
+            if (!/^(https?:\/\/|\/|mailto:|tel:)/i.test(trimmedUrl)) {
+              toast.error('URL không hợp lệ (chỉ hỗ trợ http://, https://, /, mailto:, tel:)');
+              return;
+            }
+
+            editor.chain().focus().extendMarkRange('link').setLink({ href: trimmedUrl }).run();
           }}
           active={editor.isActive('link')}
           icon={LinkIcon}
@@ -304,7 +318,7 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
         isOpen={isMediaModalOpen}
         onClose={() => setIsMediaModalOpen(false)}
         onSelect={(url) => {
-          editor.chain().focus().setImage({ src: getFullImageUrl(url) }).run();
+          editor.chain().focus().setImage({ src: url }).run();
         }}
       />
 

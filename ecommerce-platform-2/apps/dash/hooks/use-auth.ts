@@ -16,9 +16,9 @@ export const useAuth = () => {
   useEffect(() => {
     if (query.isError) {
       // If error fetching profile, redirect to login
-      const status = (query.error as any)?.response?.status;
+      const status = (query.error as { response?: { status?: number } })?.response?.status;
       if (status === 401) {
-        const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL || 'http://localhost:3001';
+        const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL || 'http://localhost:4000';
         window.location.href = `${frontendUrl}/login?callbackUrl=${encodeURIComponent(window.location.href)}`;
       }
     }

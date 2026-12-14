@@ -78,7 +78,7 @@ export function MediaManagerModal({ isOpen, onClose, onSelect }: MediaManagerMod
     if (!confirm("Bạn có chắc chắn muốn xóa hình ảnh này không? Thao tác này không thể hoàn tác.")) return;
 
     try {
-      await api.delete(`/upload/${filename}`);
+      await api.delete(`/upload/${encodeURIComponent(filename)}`);
       toast.success("Đã xóa media thành công");
       fetchMedia();
     } catch (error) {

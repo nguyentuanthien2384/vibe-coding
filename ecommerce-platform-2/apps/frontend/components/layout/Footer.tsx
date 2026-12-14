@@ -17,12 +17,14 @@ interface FooterProps {
 }
 
 export const Footer = ({ 
-  siteName = "TechBite", 
-  copyright = "© 2024 TechBite. All rights reserved.", 
+  siteName, 
+  copyright, 
   menu = [],
   contact,
   social
 }: FooterProps) => {
+  const displaySiteName = siteName || "TechBite";
+  const displayCopyright = copyright || "© 2026 TechBite. All rights reserved.";
   return (
     <footer className="w-full bg-slate-50 dark:bg-slate-950 mt-16">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-12 px-8 py-16 max-w-7xl mx-auto">
@@ -109,8 +111,8 @@ export const Footer = ({
       </div>
 
       <div className="w-full py-8 border-t border-surface-variant/20 flex flex-col items-center justify-center gap-4">
-        <span className="text-lg font-bold text-blue-600">{siteName}</span>
-        <p className="text-gray-600 dark:text-gray-400 uppercase font-bold text-xs tracking-widest">{copyright}</p>
+        <span className="text-lg font-bold text-blue-600">{displaySiteName}</span>
+        <p className="text-gray-600 dark:text-gray-400 uppercase font-bold text-xs tracking-widest">{displayCopyright}</p>
       </div>
     </footer>
   );

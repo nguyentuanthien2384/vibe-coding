@@ -1,4 +1,11 @@
 import { IsEmail, IsNotEmpty, IsOptional, IsString, MinLength, Matches, IsBoolean } from 'class-validator';
+import { Transform } from 'class-transformer';
+
+const normalizePhone = ({ value }: { value: unknown }) => {
+  if (typeof value !== 'string') return value;
+  const trimmed = value.replace(/\s+/g, '');
+  return trimmed === '' ? undefined : trimmed;
+};
 
 export class CreateCustomerDto {
   @IsNotEmpty({ message: 'Họ tên không được để trống' })
@@ -11,7 +18,8 @@ export class CreateCustomerDto {
   email: string;
 
   @IsNotEmpty({ message: 'Số điện thoại không được để trống' })
-  @Matches(/(\+84|0)\d{9}\b/, {
+  @Transform(normalizePhone)
+  @Matches(/^(?:\+84|0)(?:3|5|7|8|9)\d{8}$/, {
     message: 'Số điện thoại Việt Nam không hợp lệ',
   })
   phone: string;
@@ -40,8 +48,9 @@ export class UpdateCustomerDto {
   email?: string;
 
   @IsOptional()
+  @Transform(normalizePhone)
   @IsString()
-  @Matches(/(\+84|0)\d{9}\b/, {
+  @Matches(/^(?:\+84|0)(?:3|5|7|8|9)\d{8}$/, {
     message: 'Số điện thoại Việt Nam không hợp lệ',
   })
   phone?: string;
@@ -61,7 +70,11 @@ export class AddAddressDto {
   fullName: string;
 
   @IsNotEmpty({ message: 'Số điện thoại không được để trống' })
+  @Transform(normalizePhone)
   @IsString()
+  @Matches(/^(?:\+84|0)(?:3|5|7|8|9)\d{8}$/, {
+    message: 'Số điện thoại Việt Nam không hợp lệ',
+  })
   phone: string;
 
   @IsNotEmpty({ message: 'Tỉnh/Thành phố không được để trống' })

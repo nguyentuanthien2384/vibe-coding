@@ -76,7 +76,7 @@ export const Sidebar = ({ onClose }: SidebarProps) => {
               <SidebarItem icon={Package} label="Products" href="/products" />
             )}
 
-            {checkPermission('MANAGE_CATEGORIES') && (
+            {(checkPermission('MANAGE_CATEGORIES') || checkPermission('VIEW_CATEGORIES')) && (
               <SidebarItem icon={Layers} label="Categories" href="/categories" />
             )}
 
@@ -131,10 +131,10 @@ export const Sidebar = ({ onClose }: SidebarProps) => {
               const { toast } = await import('sonner');
               await api.post("/auth/logout");
               toast.success("Đăng xuất thành công");
-              const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL || 'http://localhost:3001';
+              const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL || 'http://localhost:4000';
               window.location.href = `${frontendUrl}/login`;
             } catch (error) {
-              const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL || 'http://localhost:3001';
+              const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL || 'http://localhost:4000';
               window.location.href = `${frontendUrl}/login`;
             }
           }}

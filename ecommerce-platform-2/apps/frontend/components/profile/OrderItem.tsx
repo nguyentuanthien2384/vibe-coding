@@ -9,8 +9,8 @@ export interface OrderBrief {
   dbId: number;
   orderDate: string;
   totalAmount: number;
-  status: 'PENDING' | 'CONFIRMED' | 'SHIPPING' | 'DELIVERED' | 'CANCELLED';
-  paymentStatus: 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
+  status: 'PENDING' | 'CONFIRMED' | 'PROCESSING' | 'SHIPPING' | 'DELIVERED' | 'CANCELLED' | 'RETURNED';
+  paymentStatus: 'PENDING' | 'UNPAID' | 'PAID' | 'FAILED' | 'REFUNDED';
 }
 
 interface OrderItemProps {
@@ -21,16 +21,19 @@ const OrderItem: React.FC<OrderItemProps> = ({ order }) => {
   const { addItem, openCart } = useCart();
   const [isReordering, setIsReordering] = useState(false);
 
-  const statusConfig = {
+  const statusConfig: Record<OrderBrief['status'], { label: string; className: string; icon: string }> = {
     PENDING: { label: 'Đang xử lý', className: 'bg-amber-50 text-amber-600', icon: 'sync' },
     CONFIRMED: { label: 'Đã xác nhận', className: 'bg-indigo-50 text-indigo-600', icon: 'task_alt' },
+    PROCESSING: { label: 'Đang chuẩn bị hàng', className: 'bg-violet-50 text-violet-600', icon: 'inventory_2' },
     SHIPPING: { label: 'Đang giao hàng', className: 'bg-blue-50 text-blue-600', icon: 'local_shipping' },
     DELIVERED: { label: 'Đã giao thành công', className: 'bg-emerald-50 text-emerald-600', icon: 'package_2' },
     CANCELLED: { label: 'Đã hủy', className: 'bg-red-50 text-red-600', icon: 'close' },
+    RETURNED: { label: 'Đã trả hàng', className: 'bg-gray-100 text-gray-600', icon: 'assignment_return' },
   };
 
-  const paymentStatusConfig = {
+  const paymentStatusConfig: Record<OrderBrief['paymentStatus'], { label: string; className: string }> = {
     PENDING: { label: 'Chờ thanh toán', className: 'bg-surface-container text-outline' },
+    UNPAID: { label: 'Chưa thanh toán', className: 'bg-surface-container text-outline' },
     PAID: { label: 'Đã thanh toán', className: 'bg-emerald-100 text-emerald-700 font-bold' },
     FAILED: { label: 'Thanh toán lỗi', className: 'bg-red-100 text-red-700' },
     REFUNDED: { label: 'Đã hoàn tiền', className: 'bg-blue-100 text-blue-700' },
@@ -49,12 +52,37 @@ const OrderItem: React.FC<OrderItemProps> = ({ order }) => {
         throw new Error('Đơn hàng không có sản phẩm nào');
       }
 
-      for (const item of orderDetail.items) {
-        await addItem(item.productId, item.quantity);
+      const validItems = orderDetail.items.filter(
+        (item: { productId?: number | null; quantity: number }) => item.productId != null,
+      );
+      if (validItems.length === 0) {
+        toast.error('Các sản phẩm trong đơn này hiện không còn kinh doanh', { id: loadingToast });
+        return;
       }
 
-      toast.success('Đã thêm các sản phẩm vào giỏ hàng', { id: loadingToast });
-      openCart();
+      let addedCount = 0;
+      for (const item of validItems) {
+        const added = await addItem(item.productId, item.quantity, {
+          openDrawer: false,
+          silent: true,
+        });
+        if (added) addedCount++;
+      }
+
+      const skippedCount = orderDetail.items.length - addedCount;
+      if (addedCount > 0) {
+        toast.success(
+          skippedCount > 0
+            ? `Đã thêm ${addedCount} sản phẩm vào giỏ (${skippedCount} sản phẩm không khả dụng)`
+            : 'Đã thêm các sản phẩm vào giỏ hàng',
+          { id: loadingToast },
+        );
+        openCart();
+      } else {
+        toast.error('Không thể thêm sản phẩm nào vào giỏ hàng (có thể đã hết hàng)', {
+          id: loadingToast,
+        });
+      }
     } catch (error: any) {
       console.error('Reorder error:', error);
       toast.error(error.message || 'Không thể thực hiện mua lại', { id: loadingToast });
@@ -93,19 +121,28 @@ const OrderItem: React.FC<OrderItemProps> = ({ order }) => {
       </div>
       <div className="flex items-center gap-3">
         {order.status === 'DELIVERED' ? (
-          <button 
-            onClick={handleReorder}
-            disabled={isReordering}
-            className="px-6 py-3 rounded-xl bg-primary text-white font-bold text-sm transition-all hover:shadow-lg hover:shadow-primary/20 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isReordering ? (
-              <span className="material-symbols-outlined text-sm animate-spin">progress_activity</span>
-            ) : (
-              <span className="material-symbols-outlined text-sm">reorder</span>
-            )}
-            {isReordering ? 'Đang xử lý...' : 'Mua lại'}
-          </button>
-        ) : order.status === 'CANCELLED' ? (
+          <>
+            <Link
+              href={`/profile/orders/${order.dbId}`}
+              className="px-4 py-3 rounded-xl border border-outline-variant text-on-surface font-bold text-sm transition-all hover:bg-surface-container flex items-center justify-center gap-1.5"
+            >
+              <span className="material-symbols-outlined text-sm">visibility</span>
+              Xem chi tiết
+            </Link>
+            <button 
+              onClick={handleReorder}
+              disabled={isReordering}
+              className="px-6 py-3 rounded-xl bg-primary text-white font-bold text-sm transition-all hover:shadow-lg hover:shadow-primary/20 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isReordering ? (
+                <span className="material-symbols-outlined text-sm animate-spin">progress_activity</span>
+              ) : (
+                <span className="material-symbols-outlined text-sm">reorder</span>
+              )}
+              {isReordering ? 'Đang xử lý...' : 'Mua lại'}
+            </button>
+          </>
+        ) : order.status === 'CANCELLED' || order.status === 'RETURNED' ? (
           <Link 
             href={`/profile/orders/${order.dbId}`}
             className="px-6 py-3 rounded-xl bg-surface-container text-outline font-bold text-sm transition-all hover:bg-surface-container-high flex items-center justify-center gap-2"

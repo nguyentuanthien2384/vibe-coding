@@ -14,28 +14,34 @@ export const SearchSuggest = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  // Xử lý debounce query
   const debouncedSetQuery = useRef(
     debounce((value: string) => {
       setDebouncedQuery(value);
-    }, 500)
+    }, 500),
   ).current;
 
   useEffect(() => {
     debouncedSetQuery(query);
   }, [query, debouncedSetQuery]);
 
-  // Fetch dữ liệu bằng Tanstack Query
+  useEffect(() => {
+    return () => {
+      debouncedSetQuery.cancel();
+    };
+  }, [debouncedSetQuery]);
+
   const { data: results = [], isLoading } = useQuery({
     queryKey: ["search-suggest", debouncedQuery],
     queryFn: () => fetchSearchSuggest(debouncedQuery),
     enabled: debouncedQuery.trim().length > 0,
   });
 
-  // Xử lý click outside để đóng dropdown
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
         setIsOpen(false);
       }
     };
@@ -43,7 +49,6 @@ export const SearchSuggest = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Điều khiển hiển thị dropdown
   useEffect(() => {
     if (query.trim().length > 0) {
       setIsOpen(true);
@@ -53,9 +58,13 @@ export const SearchSuggest = () => {
   }, [query]);
 
   const handleSeeAll = () => {
-    router.push(`/search?q=${encodeURIComponent(query)}`);
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    router.push(`/products?search=${encodeURIComponent(trimmed)}`);
     setIsOpen(false);
   };
+
+  const isDebouncing = query.trim() !== debouncedQuery.trim();
 
   return (
     <div ref={containerRef} className="flex-1 max-w-xl relative group">
@@ -67,16 +76,26 @@ export const SearchSuggest = () => {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onFocus={() => query.trim().length > 0 && setIsOpen(true)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            handleSeeAll();
+          } else if (e.key === "Escape") {
+            setIsOpen(false);
+          }
+        }}
         placeholder="Nhập món bạn đang thèm..."
         className={`w-full rounded-full bg-surface-container-high px-12 py-2.5 transition-all outline-none text-sm border-2 ${
-          isOpen ? "bg-white border-primary ring-4 ring-primary/10 shadow-sm" : "border-transparent focus:bg-white focus:border-primary/20"
+          isOpen
+            ? "bg-white border-primary ring-4 ring-primary/10 shadow-sm"
+            : "border-transparent focus:bg-white focus:border-primary/20"
         }`}
       />
-      
+
       {isOpen && (
         <SearchSuggestDropdown
           items={results}
-          isLoading={isLoading}
+          isLoading={isLoading || isDebouncing}
           onSeeAll={handleSeeAll}
           onItemClick={() => setIsOpen(false)}
         />

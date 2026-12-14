@@ -147,6 +147,14 @@ export const ContactSettingsForm = ({ registerSave }: ContactSettingsFormProps) 
                 placeholder="https://instagram.com/techbite" 
               />
             </div>
+            <div className="space-y-2">
+              <label className="text-sm font-bold text-[#202224]">Twitter / X</label>
+              <Input 
+                {...register("twitter_url")}
+                icon={<Twitter className="w-4 h-4" />} 
+                placeholder="https://x.com/techbite" 
+              />
+            </div>
           </div>
         </div>
 

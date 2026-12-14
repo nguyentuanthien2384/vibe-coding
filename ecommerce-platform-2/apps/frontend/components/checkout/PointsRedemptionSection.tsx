@@ -11,13 +11,15 @@ const PointsRedemptionSection: React.FC = () => {
     pointsToUse, 
     setPointsToUse,
     pricing,
-    pointToCurrencyRate
+    pointToCurrencyRate,
+    maxPointsUsagePercentage,
   } = useCheckout();
 
-  // Calculate max points user can use for this order
+  const prePointsTotal = Math.max(0, pricing.subtotal + pricing.shippingFee - pricing.discount);
+  const maxAllowedDiscount = prePointsTotal * (maxPointsUsagePercentage / 100);
   const maxPointsAllowed = Math.min(
     userPoints,
-    Math.ceil((pricing.subtotal + pricing.shippingFee - pricing.discount) / pointToCurrencyRate)
+    Math.floor(maxAllowedDiscount / Math.max(1, pointToCurrencyRate))
   );
 
   useEffect(() => {
@@ -76,7 +78,7 @@ const PointsRedemptionSection: React.FC = () => {
         <div className="space-y-3 pt-3 border-t border-dashed border-outline-variant/30">
           <div className="flex items-center justify-between">
             <span className="text-sm text-on-surface-variant font-medium">Số điểm sử dụng</span>
-            <span className="text-xs text-[#A63D40] font-bold">Tối đa: {maxPointsAllowed.toLocaleString('vi-VN')}</span>
+            <span className="text-xs text-[#A63D40] font-bold">Tối đa ({maxPointsUsagePercentage}%): {maxPointsAllowed.toLocaleString('vi-VN')}</span>
           </div>
           <div className="relative">
             <input 

@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       path: '/',
-      maxAge: 60 * 60, // 1 hour (Backend access token is 15m, but we can set longer for cookie session)
+      maxAge: 15 * 60, // 15 minutes matching JWT TTL
 
     });
 

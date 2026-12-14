@@ -27,14 +27,14 @@
 
 /* Editor Styles */
 .editor-content {
-  color: var(--on-surface);
+  color: #191c1d;
   line-height: 1.7;
 }
 .editor-content h1,
 .editor-content h2,
 .editor-content h3,
 .editor-content h4 {
-  color: var(--on-surface);
+  color: #191c1d;
   font-weight: 800;
   margin-top: 1.5em;
   margin-bottom: 0.5em;
@@ -52,7 +52,7 @@
 .editor-content strong,
 .editor-content b {
   font-weight: 700;
-  color: var(--on-surface);
+  color: #191c1d;
 }
 
 .editor-content em,
@@ -80,12 +80,12 @@
 }
 
 .editor-content blockquote {
-  border-left: 4px solid var(--secondary);
+  border-left: 4px solid #0051d5;
   padding-left: 1em;
   margin-left: 0;
   font-style: italic;
-  color: var(--outline);
-  background-color: var(--surface-container-low);
+  color: #434655;
+  background-color: #f3f4f5;
   padding-top: 0.5em;
   padding-bottom: 0.5em;
   border-radius: 0 0.5rem 0.5rem 0;
@@ -99,7 +99,7 @@
 }
 
 .editor-content a {
-  color: var(--secondary);
+  color: #0051d5;
   text-decoration: underline;
   text-underline-offset: 4px;
 }

@@ -71,7 +71,7 @@ export class DashboardProductsController {
   }
 
   @Delete(':id')
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ADMIN, UserRole.STAFF)
   @Permissions('MANAGE_PRODUCTS')
   async deleteProduct(@Param('id', ParseIntPipe) id: number) {
     const result = await this.productsService.deleteProduct(id);

@@ -3,6 +3,7 @@ import {
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
 import { RedisService } from '../redis/redis.service';
 import { CACHE_KEYS } from '../constants/cache.constant';
@@ -11,24 +12,20 @@ import { UpdateCategoryDto } from './dto/update-category.dto';
 import { QueryCategoryDto } from './dto/query-category.dto';
 import { generateSlug } from '../utils/slug.util';
 
-import { UploadService } from '../upload/upload.service';
-
 @Injectable()
 export class CategoriesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
-    private readonly uploadService: UploadService,
   ) {}
 
-  /**
-   * Lấy danh sách chuyên mục cho dashboard (có phân trang & lọc)
-   */
   async findAll(query: QueryCategoryDto) {
-    const { page = 1, limit = 10, search, parentId, isActive } = query;
+    const page = Math.max(1, query.page ?? 1);
+    const limit = Math.min(100, Math.max(1, query.limit ?? 10));
+    const { search, parentId, isActive } = query;
     const skip = (page - 1) * limit;
 
-    const where: any = {
+    const where: Prisma.CategoryWhereInput = {
       deletedAt: null,
     };
 
@@ -53,7 +50,7 @@ export class CategoriesService {
           parent: { select: { name: true } },
           _count: {
             select: {
-              children: true,
+              children: { where: { deletedAt: null } },
               products: { where: { isActive: true, deletedAt: null } },
             },
           },
@@ -125,11 +122,11 @@ export class CategoriesService {
    * Lấy chi tiết 1 chuyên mục
    */
   async findOne(id: number) {
-    const category = await this.prisma.category.findUnique({
+    const category = await this.prisma.category.findFirst({
       where: { id, deletedAt: null },
       include: {
         parent: true,
-        children: true,
+        children: { where: { deletedAt: null } },
       },
     });
 
@@ -140,24 +137,39 @@ export class CategoriesService {
     return category;
   }
 
-  /**
-   * Tạo chuyên mục mới
-   */
+  private async ensureNoParentCycle(categoryId: number, newParentId: number) {
+    let cursorId: number | null = newParentId;
+    const visited = new Set<number>([categoryId]);
+    while (cursorId !== null) {
+      if (visited.has(cursorId)) {
+        throw new BadRequestException(
+          'Không thể tạo vòng lặp chuyên mục cha - con',
+        );
+      }
+      visited.add(cursorId);
+      const ancestor = await this.prisma.category.findFirst({
+        where: { id: cursorId, deletedAt: null },
+        select: { parentId: true },
+      });
+      if (!ancestor) break;
+      cursorId = ancestor.parentId;
+    }
+  }
+
   async create(createCategoryDto: CreateCategoryDto) {
     const { name, parentId } = createCategoryDto;
 
-    // Check if parent exists
     if (parentId) {
-      const parent = await this.prisma.category.findUnique({
-        where: { id: parentId },
+      const parent = await this.prisma.category.findFirst({
+        where: { id: parentId, deletedAt: null },
       });
-      if (!parent)
+      if (!parent) {
         throw new BadRequestException('Chuyên mục cha không tồn tại');
+      }
     }
 
     const slug = generateSlug(name);
 
-    // Check slug unique
     const existing = await this.prisma.category.findUnique({ where: { slug } });
     const finalSlug = existing ? `${slug}-${Date.now()}` : slug;
 
@@ -172,25 +184,25 @@ export class CategoriesService {
     return category;
   }
 
-  /**
-   * Cập nhật chuyên mục
-   */
   async update(id: number, updateCategoryDto: UpdateCategoryDto) {
     const category = await this.findOne(id);
 
     if (updateCategoryDto.parentId) {
-      const parent = await this.prisma.category.findUnique({
-        where: { id: updateCategoryDto.parentId },
+      const parent = await this.prisma.category.findFirst({
+        where: { id: updateCategoryDto.parentId, deletedAt: null },
       });
-      if (!parent)
+      if (!parent) {
         throw new BadRequestException('Chuyên mục cha không tồn tại');
-      if (updateCategoryDto.parentId === id)
+      }
+      if (updateCategoryDto.parentId === id) {
         throw new BadRequestException(
           'Không thể chọn chính nó làm chuyên mục cha',
         );
+      }
+      await this.ensureNoParentCycle(id, updateCategoryDto.parentId);
     }
 
-    const data: any = { ...updateCategoryDto };
+    const data: Prisma.CategoryUpdateInput = { ...updateCategoryDto };
     if (updateCategoryDto.name && updateCategoryDto.name !== category.name) {
       const slug = generateSlug(updateCategoryDto.name);
       const existing = await this.prisma.category.findFirst({
@@ -204,32 +216,26 @@ export class CategoriesService {
       data,
     });
 
-    // Xóa ảnh cũ nếu có thay đổi
-    if (
-      updateCategoryDto.iconUrl &&
-      category.iconUrl &&
-      updateCategoryDto.iconUrl !== category.iconUrl
-    ) {
-      await this.uploadService.deleteFile(category.iconUrl);
-    }
-
     await this.clearCategoryCache();
     return updated;
   }
 
-  /**
-   * Xóa chuyên mục (Soft Delete)
-   */
   async remove(id: number) {
-    const category = await this.prisma.category.findUnique({
-      where: { id },
+    const category = await this.prisma.category.findFirst({
+      where: { id, deletedAt: null },
       include: {
-        _count: { select: { products: true, children: true } },
+        _count: {
+          select: {
+            products: { where: { deletedAt: null } },
+            children: { where: { deletedAt: null } },
+          },
+        },
       },
     });
 
-    if (!category)
+    if (!category) {
       throw new NotFoundException(`Không tìm thấy chuyên mục với ID ${id}`);
+    }
 
     if (category._count.products > 0) {
       throw new BadRequestException(
@@ -245,27 +251,28 @@ export class CategoriesService {
 
     await this.prisma.category.update({
       where: { id },
-      data: { deletedAt: new Date(), isActive: false },
+      data: {
+        deletedAt: new Date(),
+        isActive: false,
+        slug: `${category.slug}-deleted-${Date.now()}`,
+      },
     });
-
-    // Xóa ảnh liên quan
-    if (category.iconUrl) {
-      await this.uploadService.deleteFile(category.iconUrl);
-    }
 
     await this.clearCategoryCache();
     return { message: 'Xóa chuyên mục thành công' };
   }
 
-  /**
-   * Xóa cache liên quan đến chuyên mục
-   */
   private async clearCategoryCache() {
-    const keys = [
-      CACHE_KEYS.CATEGORIES.actions.getAllNested.key(),
-      CACHE_KEYS.CATEGORIES.actions.getHomeRoot.key(),
-    ];
-    await Promise.all(keys.map((key) => this.redis.del(key)));
+    await Promise.allSettled([
+      this.redis.del(
+        CACHE_KEYS.CATEGORIES.actions.getAllNested.key(),
+        CACHE_KEYS.CATEGORIES.actions.getHomeRoot.key(),
+        CACHE_KEYS.PRODUCTS.actions.getDefaultList.key(),
+      ),
+      this.redis.deleteByPattern('products:v1:home:featured:*'),
+      this.redis.deleteByPattern('products:v1:detail:*'),
+      this.redis.deleteByPattern('products:v1:search-suggest:*'),
+    ]);
   }
 
   /**

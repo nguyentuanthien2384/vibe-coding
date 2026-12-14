@@ -52,8 +52,11 @@ const PaymentResultModal: React.FC<PaymentResultModalProps> = ({
 
   const handleConfirm = useCallback(async () => {
     if (paymentMethod === 'QR_CODE') {
+      if (isExpired) return;
       try {
-        await fetch(`${process.env.NEXT_PUBLIC_API_URL}/orders/${orderCode}/notify-payment`, {
+        const apiBase =
+          process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api/v1';
+        await fetch(`${apiBase}/orders/${orderCode}/notify-payment`, {
           method: 'POST',
         });
       } catch (err) {
@@ -62,7 +65,7 @@ const PaymentResultModal: React.FC<PaymentResultModalProps> = ({
     }
     onClose();
     router.push(`/checkout/success?orderCode=${orderCode}`);
-  }, [onClose, router, orderCode, paymentMethod]);
+  }, [onClose, router, orderCode, paymentMethod, isExpired]);
 
   const handleDownloadQR = useCallback(async () => {
     if (!paymentUrl) return;
@@ -194,7 +197,7 @@ const PaymentResultModal: React.FC<PaymentResultModalProps> = ({
             {/* Amount hint */}
             <div className="bg-surface-container rounded-2xl p-4 mb-6 text-sm text-on-surface-variant leading-relaxed text-left">
               <span className="material-symbols-outlined text-secondary align-middle mr-1" style={{fontSize:'16px'}}>info</span>
-              Sử dụng app ngân hàng hoặc ví điện tử để quét mã. Đơn hàng sẽ được <strong>tự động xác nhận</strong> sau khi thanh toán thành công.
+              Sử dụng app ngân hàng hoặc ví điện tử để quét mã. Sau khi chuyển khoản, bấm <strong>&ldquo;Đã thanh toán&rdquo;</strong> để hệ thống đối soát và xác nhận đơn hàng.
             </div>
 
             {/* Action Buttons */}
@@ -212,7 +215,8 @@ const PaymentResultModal: React.FC<PaymentResultModalProps> = ({
               <button
                 id="qr-confirm-paid-btn"
                 onClick={handleConfirm}
-                className="flex-1 py-3 rounded-full bg-[#ff8c42] hover:bg-[#c04400] text-white font-bold text-sm transition-colors shadow-lg shadow-orange-200/50"
+                disabled={isExpired}
+                className="flex-1 py-3 rounded-full bg-[#ff8c42] hover:bg-[#c04400] text-white font-bold text-sm transition-colors shadow-lg shadow-orange-200/50 disabled:bg-gray-400 disabled:cursor-not-allowed"
               >
                 Đã thanh toán
               </button>
