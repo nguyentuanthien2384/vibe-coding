@@ -13,6 +13,7 @@ import {
 } from '../../types/blog.types';
 import { TipTapDoc } from '../../types/tiptap.types';
 import { blogApi } from '../../../../lib/blog-api';
+import { useToast } from '../../../../components/ui/toast';
 import BlogFormHeader from './blog-form-header';
 import BlogFormLayout from './blog-form-layout';
 import BlogGeneralSection from './sections/blog-general-section';
@@ -28,14 +29,6 @@ interface BlogFormContainerProps {
   postId?: number;
   initialData?: Partial<BlogPostFormData>;
 }
-
-const MOCK_TAGS: PostTag[] = [
-  { id: 1, name: 'ăn vặt', slug: 'an-vat' },
-  { id: 2, name: 'coder', slug: 'coder' },
-  { id: 3, name: 'nước tăng lực', slug: 'nuoc-tang-luc' },
-  { id: 4, name: 'năng lượng', slug: 'nang-luong' },
-  { id: 5, name: 'review', slug: 'review' },
-];
 
 const EMPTY_DOC: TipTapDoc = { type: 'doc', content: [] };
 
@@ -58,29 +51,34 @@ const DEFAULT_FORM: BlogPostFormData = {
 
 export default function BlogFormContainer({ mode, postId, initialData }: BlogFormContainerProps) {
   const router = useRouter();
+  const { showToast } = useToast();
   const [form, setForm] = useState<BlogPostFormData>({ ...DEFAULT_FORM, ...initialData });
   const [attachedProducts, setAttachedProducts] = useState<AttachedProduct[]>([]);
   const [categories, setCategories] = useState<PostCategory[]>([]);
+  const [availableTags, setAvailableTags] = useState<PostTag[]>([]);
   const [isLoadingPost, setIsLoadingPost] = useState(mode === 'edit' && !!postId);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Load categories
+  // Load categories & tags
   useEffect(() => {
     let isMounted = true;
-    async function loadCategories() {
+    async function loadMeta() {
       try {
-        const res = await blogApi.getCategories();
-        if (isMounted && res.data) {
-          setCategories(res.data);
-          if (mode === 'create' && res.data.length > 0 && form.categoryId === 0) {
-            setForm((prev) => ({ ...prev, categoryId: res.data[0].id }));
+        const [catRes, tagRes] = await Promise.all([blogApi.getCategories(), blogApi.getTags()]);
+        if (isMounted && catRes.data) {
+          setCategories(catRes.data);
+          if (mode === 'create' && catRes.data.length > 0 && form.categoryId === 0) {
+            setForm((prev) => ({ ...prev, categoryId: catRes.data[0].id }));
           }
         }
+        if (isMounted && tagRes.data) {
+          setAvailableTags(tagRes.data);
+        }
       } catch (err) {
-        console.warn('Could not load categories:', err);
+        console.warn('Could not load categories/tags:', err);
       }
     }
-    loadCategories();
+    loadMeta();
     return () => {
       isMounted = false;
     };
@@ -187,11 +185,11 @@ export default function BlogFormContainer({ mode, postId, initialData }: BlogFor
 
   const handleSaveDraft = async () => {
     if (!form.title.trim()) {
-      alert('Vui lòng nhập tiêu đề bài viết');
+      showToast('warning', 'Vui lòng nhập tiêu đề bài viết');
       return;
     }
     if (!form.categoryId) {
-      alert('Vui lòng chọn chuyên mục');
+      showToast('warning', 'Vui lòng chọn chuyên mục');
       return;
     }
 
@@ -203,9 +201,10 @@ export default function BlogFormContainer({ mode, postId, initialData }: BlogFor
       } else {
         await blogApi.createPost(payload);
       }
+      showToast('success', 'Đã lưu bản nháp');
       router.push('/blog');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Lưu bản nháp thất bại');
+      showToast('error', err instanceof Error ? err.message : 'Lưu bản nháp thất bại');
     } finally {
       setIsSubmitting(false);
     }
@@ -213,15 +212,15 @@ export default function BlogFormContainer({ mode, postId, initialData }: BlogFor
 
   const handlePublish = async () => {
     if (!form.title.trim()) {
-      alert('Vui lòng nhập tiêu đề bài viết');
+      showToast('warning', 'Vui lòng nhập tiêu đề bài viết');
       return;
     }
     if (!form.categoryId) {
-      alert('Vui lòng chọn chuyên mục');
+      showToast('warning', 'Vui lòng chọn chuyên mục');
       return;
     }
     if (!form.thumbnail) {
-      alert('Vui lòng tải lên ảnh đại diện bài viết');
+      showToast('warning', 'Vui lòng tải lên ảnh đại diện bài viết');
       return;
     }
 
@@ -235,9 +234,10 @@ export default function BlogFormContainer({ mode, postId, initialData }: BlogFor
       } else {
         await blogApi.createPost(payload);
       }
+      showToast('success', targetStatus === 'SCHEDULED' ? 'Đã lên lịch xuất bản' : 'Đã xuất bản bài viết');
       router.push('/blog');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Xuất bản bài viết thất bại');
+      showToast('error', err instanceof Error ? err.message : 'Xuất bản bài viết thất bại');
     } finally {
       setIsSubmitting(false);
     }
@@ -298,7 +298,7 @@ export default function BlogFormContainer({ mode, postId, initialData }: BlogFor
               categoryId={form.categoryId}
               selectedTagIds={form.tagIds}
               categories={categories}
-              availableTags={MOCK_TAGS}
+              availableTags={availableTags}
               onCategoryChange={(id) => updateForm('categoryId', id)}
               onTagToggle={handleTagToggle}
             />

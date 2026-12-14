@@ -10,8 +10,19 @@ import {
   BlogPostFormData,
   PostCategory,
   PostStatus,
+  PostTag,
   AttachedProductDetail,
 } from '../features/blog/types/blog.types';
+
+function toKebabSlug(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
 
 export const blogApi = {
   /**
@@ -131,6 +142,13 @@ export const blogApi = {
   },
 
   /**
+   * GET /api/v1/admin/blog/tags
+   */
+  getTags: (): Promise<AdminApiResponse<PostTag[]>> => {
+    return adminFetch<AdminApiResponse<PostTag[]>>('/admin/blog/tags');
+  },
+
+  /**
    * GET /api/v1/admin/blog/categories
    */
   getCategories: (): Promise<AdminApiResponse<PostCategory[]>> => {
@@ -148,9 +166,13 @@ export const blogApi = {
     orderIndex?: number;
     isActive?: boolean;
   }): Promise<AdminApiResponse<PostCategory>> => {
+    const resolvedSlug = data.slug?.trim() ? toKebabSlug(data.slug) : toKebabSlug(data.name);
     return adminFetch<AdminApiResponse<PostCategory>>('/admin/blog/categories', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify({
+        ...data,
+        slug: resolvedSlug || `category-${Date.now()}`,
+      }),
     });
   },
 

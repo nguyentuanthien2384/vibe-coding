@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { ImageIcon, Link as LinkIcon, X, Upload, Loader2 } from 'lucide-react';
 import { blogApi } from '../../../../../lib/blog-api';
 import { getImageUrl } from '../../../../../lib/image-url';
+import { useToast } from '../../../../../components/ui/toast';
 
 interface BlogMediaSectionProps {
   thumbnail: string;
@@ -12,6 +13,7 @@ interface BlogMediaSectionProps {
 }
 
 export default function BlogMediaSection({ thumbnail, onChange }: BlogMediaSectionProps) {
+  const { showToast } = useToast();
   const [urlMode, setUrlMode] = useState(false);
   const [urlInput, setUrlInput] = useState('');
   const [isUploading, setIsUploading] = useState(false);
@@ -36,7 +38,7 @@ export default function BlogMediaSection({ thumbnail, onChange }: BlogMediaSecti
         onChange(data.url);
       }
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Tải ảnh lên thất bại');
+      showToast('error', err instanceof Error ? err.message : 'Tải ảnh lên thất bại');
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';

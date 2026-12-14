@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 import { PostCategory } from '../../types/blog.types';
 import { blogApi } from '../../../../lib/blog-api';
+import { useToast } from '../../../../components/ui/toast';
 import BlogCategoryPageHeader from './blog-category-page-header';
 import BlogCategoryTable from './blog-category-table';
 import CategoryFormModal from './category-form-modal';
@@ -19,6 +20,7 @@ interface CategoryFormData {
 }
 
 export default function BlogCategoriesPageClient() {
+  const { showToast } = useToast();
   const [categories, setCategories] = useState<PostCategory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -75,7 +77,7 @@ export default function BlogCategoriesPageClient() {
       await fetchCategories();
       setFormModalOpen(false);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Lưu chuyên mục thất bại');
+      showToast('error', err instanceof Error ? err.message : 'Lưu chuyên mục thất bại');
       throw err;
     }
   };
@@ -89,7 +91,7 @@ export default function BlogCategoriesPageClient() {
       setDeletingCategory(null);
       await fetchCategories();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Xóa chuyên mục thất bại');
+      showToast('error', err instanceof Error ? err.message : 'Xóa chuyên mục thất bại');
     } finally {
       setIsDeleting(false);
     }
@@ -102,7 +104,7 @@ export default function BlogCategoriesPageClient() {
         prev.map((c) => (c.id === categoryId ? { ...c, isActive: !currentActive } : c)),
       );
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Cập nhật trạng thái thất bại');
+      showToast('error', err instanceof Error ? err.message : 'Cập nhật trạng thái thất bại');
     }
   };
 

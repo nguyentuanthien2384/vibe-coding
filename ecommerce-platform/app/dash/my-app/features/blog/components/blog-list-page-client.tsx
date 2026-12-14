@@ -5,6 +5,7 @@ import { AlertCircle, Loader2, RefreshCw } from 'lucide-react';
 import { BlogPostListItem, PostCategory, PostStatus } from '../types/blog.types';
 import { useDebounce } from '../../../hooks/use-debounce';
 import { blogApi } from '../../../lib/blog-api';
+import { useToast } from '../../../components/ui/toast';
 import BlogPageHeader from './blog-page-header';
 import BlogFilterBar from './blog-filter-bar';
 import BlogTable from './blog-table';
@@ -14,6 +15,7 @@ import DeletePostConfirmModal from './modals/delete-post-confirm-modal';
 const PAGE_SIZE = 10;
 
 export default function BlogListPageClient() {
+  const { showToast } = useToast();
   // Data state
   const [posts, setPosts] = useState<BlogPostListItem[]>([]);
   const [categories, setCategories] = useState<PostCategory[]>([]);
@@ -106,9 +108,10 @@ export default function BlogListPageClient() {
     try {
       await blogApi.deletePost(postToDelete.id);
       setPostToDelete(null);
+      showToast('success', 'Đã xóa bài viết');
       await fetchPosts();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Xóa bài viết thất bại');
+      showToast('error', err instanceof Error ? err.message : 'Xóa bài viết thất bại');
     } finally {
       setIsDeleting(false);
     }

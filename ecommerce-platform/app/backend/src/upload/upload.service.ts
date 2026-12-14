@@ -226,6 +226,10 @@ export class UploadService {
     try {
       // Loại bỏ query params nếu có
       const cleanUrl = trimmed.split('?')[0];
+      if (cleanUrl.includes('..') || cleanUrl.includes('\\')) {
+        return null;
+      }
+
       const filename = basename(cleanUrl);
 
       // Chống Path Traversal (chỉ cho phép tên file hợp lệ)
@@ -381,10 +385,11 @@ export class UploadService {
       throw new BadRequestException('Định dạng file không hợp lệ');
     }
 
-    let safeName = newFilenameRaw.trim().replace(/[^a-zA-Z0-9_-]/g, '-');
-    if (!safeName || safeName === '-') {
+    const safeNameRaw = newFilenameRaw.trim().replace(/[^a-zA-Z0-9_-]/g, '-');
+    if (!safeNameRaw || !/[a-zA-Z0-9]/.test(safeNameRaw)) {
       throw new BadRequestException('Tên file mới không hợp lệ');
     }
+    let safeName = safeNameRaw;
     if (!safeName.endsWith(ext)) {
       safeName += ext;
     }

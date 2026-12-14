@@ -399,3 +399,6 @@
 ## [2026-08-27] Hoàn thành Thiết lập Skill Registry & Ánh xạ Extension Skills vào Workflows
 - Tổng hợp toàn bộ 8 Extension Skills vào [`.agent/skill-registry.md`](file:///d:/vibe_coding/ecommerce-platform/.agent/skill-registry.md) kèm ma trận vai trò, quy chuẩn và điều kiện kích hoạt.
 - Tích hợp tham chiếu đường dẫn `skill-registry.md` vào 2 workflows cốt lõi: [`execute-ui.md`](file:///d:/vibe_coding/ecommerce-platform/.agent/workflows/execute-ui.md) và [`execute-backend.md`](file:///d:/vibe_coding/ecommerce-platform/.agent/workflows/execute-backend.md).
+
+## [2026-12-14] Rà soát bảo mật, đồng bộ API & Unit Tests toàn hệ thống
+Kiểm tra đồng bộ Backend NestJS, Storefront và Admin Dashboard: vá lỗ hổng IDOR/SSRF/XSS/Path Traversal, đồng bộ Checkout/Cart/Blog Tags/RBAC/Logout BFF, bổ sung 3 bộ unit test bảo mật (23/23 tests PASS, `tsc --noEmit` 0 lỗi cả 3 app).
