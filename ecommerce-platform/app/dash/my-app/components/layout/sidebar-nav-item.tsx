@@ -1,10 +1,33 @@
 'use client';
 
 import Link from 'next/link';
-import * as LucideIcons from 'lucide-react';
+import {
+  Box,
+  FolderTree,
+  Image as ImageIcon,
+  LayoutGrid,
+  ListOrdered,
+  NotebookPen,
+  Settings,
+  ShieldCheck,
+  UserCheck,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { NavItem } from '../../types/nav.types';
-import { LucideProps } from 'lucide-react';
-import type { ForwardRefExoticComponent, RefAttributes } from 'react';
+
+const SIDEBAR_ICONS: Record<string, LucideIcon> = {
+  LayoutGrid,
+  ListOrdered,
+  Box,
+  FolderTree,
+  Image: ImageIcon,
+  NotebookPen,
+  Users,
+  ShieldCheck,
+  Settings,
+  UserCheck,
+};
 
 export interface SidebarNavItemProps {
   item: NavItem;
@@ -14,7 +37,7 @@ export interface SidebarNavItemProps {
 }
 
 const SidebarNavItem = ({ item, isActive, isCollapsed, onNavigate }: SidebarNavItemProps) => {
-  const IconComponent = (LucideIcons as unknown as Record<string, ForwardRefExoticComponent<LucideProps & RefAttributes<SVGSVGElement>>>)[item.iconName];
+  const IconComponent = SIDEBAR_ICONS[item.iconName] ?? LayoutGrid;
 
   return (
     <Link
@@ -22,7 +45,7 @@ const SidebarNavItem = ({ item, isActive, isCollapsed, onNavigate }: SidebarNavI
       onClick={onNavigate}
       title={isCollapsed ? (item.badgeCount ? `${item.label} (${item.badgeCount} đơn chưa xử lý)` : item.label) : undefined}
       className={`
-        relative flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer transition-all duration-200
+        relative flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer transition-colors duration-150
         ${isActive
           ? 'bg-[#4880FF] text-white shadow-sm shadow-blue-500/20'
           : 'text-[#202224] opacity-70 hover:bg-[#F1F4F9] hover:opacity-100'
@@ -30,17 +53,13 @@ const SidebarNavItem = ({ item, isActive, isCollapsed, onNavigate }: SidebarNavI
         ${isCollapsed ? 'justify-center px-0 mx-auto w-10' : ''}
       `}
     >
-      {IconComponent && (
-        <IconComponent
-          className={`w-5 h-5 flex-shrink-0 ${isActive ? 'text-white' : ''}`}
-        />
-      )}
+      <IconComponent className={`w-5 h-5 flex-shrink-0 ${isActive ? 'text-white' : ''}`} />
       {!isCollapsed && (
         <span className="text-sm font-semibold truncate">{item.label}</span>
       )}
       {!isCollapsed && item.badgeCount !== undefined && item.badgeCount > 0 && (
         <span
-          className={`ml-auto flex-shrink-0 min-w-[20px] h-5 px-1.5 text-[11px] font-extrabold rounded-full inline-flex items-center justify-center transition-all ${
+          className={`ml-auto flex-shrink-0 min-w-[20px] h-5 px-1.5 text-[11px] font-extrabold rounded-full inline-flex items-center justify-center transition-colors ${
             isActive
               ? 'bg-white text-[#4880FF] shadow-xs'
               : 'bg-amber-500 text-white shadow-xs'

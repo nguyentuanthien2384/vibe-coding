@@ -8,7 +8,8 @@ import {
 } from '../api/notifications-api';
 import { AdminNotification } from '../../../types/notification.types';
 
-const POLL_INTERVAL_MS = 10_000;
+const POLL_INTERVAL_MS = 30_000;
+const VISIBILITY_STALE_MS = 15_000;
 
 export function useAdminNotifications() {
   const [notifications, setNotifications] = useState<AdminNotification[]>([]);
@@ -17,8 +18,12 @@ export function useAdminNotifications() {
   const [error, setError] = useState<string | null>(null);
 
   const prevUnreadCountRef = useRef<number>(0);
+  const inFlightRef = useRef<boolean>(false);
+  const lastFetchedAtRef = useRef<number>(0);
 
   const fetchNotifications = useCallback(async (silent = false) => {
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
     if (!silent) setIsLoading(true);
     try {
       const data = await getAdminNotificationsApi({ limit: 20 });
@@ -26,6 +31,7 @@ export function useAdminNotifications() {
       setUnreadCount(data.unreadCount);
       setError(null);
       prevUnreadCountRef.current = data.unreadCount;
+      lastFetchedAtRef.current = Date.now();
     } catch (err: unknown) {
       if (!silent) {
         setError(
@@ -33,20 +39,26 @@ export function useAdminNotifications() {
         );
       }
     } finally {
+      inFlightRef.current = false;
       if (!silent) setIsLoading(false);
     }
   }, []);
 
-  // Periodic polling & visibility re-fetch
+  // Periodic polling & visibility re-fetch (only when tab is visible)
   useEffect(() => {
     void fetchNotifications();
 
     const intervalId = window.setInterval(() => {
-      void fetchNotifications(true);
+      if (document.visibilityState === 'visible') {
+        void fetchNotifications(true);
+      }
     }, POLL_INTERVAL_MS);
 
     const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
+      if (
+        document.visibilityState === 'visible' &&
+        Date.now() - lastFetchedAtRef.current > VISIBILITY_STALE_MS
+      ) {
         void fetchNotifications(true);
       }
     };

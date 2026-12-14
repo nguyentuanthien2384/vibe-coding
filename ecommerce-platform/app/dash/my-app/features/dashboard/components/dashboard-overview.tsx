@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
@@ -52,6 +52,7 @@ export default function DashboardOverview() {
   const [overview, setOverview] = useState<DashboardOverviewType | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const lastFetchedAtRef = useRef<number>(0);
 
   const refresh = useCallback(async () => {
     setIsRefreshing(true);
@@ -59,6 +60,7 @@ export default function DashboardOverview() {
       const data = await getDashboardOverview();
       setOverview(data);
       setError(null);
+      lastFetchedAtRef.current = Date.now();
     } catch (cause: unknown) {
       setError(cause instanceof Error ? cause.message : 'Không thể tải dữ liệu dashboard.');
     } finally {
@@ -68,9 +70,18 @@ export default function DashboardOverview() {
 
   useEffect(() => {
     void refresh();
-    const intervalId = window.setInterval(() => void refresh(), REFRESH_INTERVAL_MS);
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void refresh();
+      }
+    }, REFRESH_INTERVAL_MS);
     const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') void refresh();
+      if (
+        document.visibilityState === 'visible' &&
+        Date.now() - lastFetchedAtRef.current > 15_000
+      ) {
+        void refresh();
+      }
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
 

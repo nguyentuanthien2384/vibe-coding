@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { usePathname } from 'next/navigation';
 import { NavGroup, NavItem } from '../../types/nav.types';
 import { AdminRole } from '../../types/admin-user.types';
@@ -41,61 +41,52 @@ interface SidebarNavProps {
 const SidebarNav = ({ isCollapsed }: SidebarNavProps) => {
   const pathname = usePathname();
   const user = useAdminAuthStore((s) => s.user);
+  const userId = user?.id;
   const userRole = user?.role;
-  const userPermissions = user?.permissions || [];
+  const userPermissions = user?.permissions;
 
   const { pendingCount, fetchPendingCount } = useOrderStatsStore();
 
-  // Tự động tải số lượng đơn hàng chờ xử lý và làm mới định kỳ mỗi 30s
+  // Tự động tải số lượng đơn hàng chờ xử lý và làm mới định kỳ mỗi 30s (chỉ khi tab đang hiển thị)
   useEffect(() => {
-    if (user) {
-      fetchPendingCount();
-      const timer = setInterval(() => {
+    if (!userId) return;
+    fetchPendingCount();
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
         fetchPendingCount();
-      }, 30000);
-      return () => clearInterval(timer);
-    }
-  }, [user, fetchPendingCount]);
+      }
+    }, 30000);
+    return () => clearInterval(timer);
+  }, [userId, fetchPendingCount]);
 
-  const isItemAllowed = (item: NavItem): boolean => {
-    // 1. Quản trị viên (ADMIN) luôn luôn có toàn quyền truy cập tất cả chức năng
-    if (userRole === 'ADMIN') return true;
+  const filteredGroups = useMemo(() => {
+    const perms = userPermissions ?? [];
+    const isItemAllowed = (item: NavItem): boolean => {
+      if (userRole === 'ADMIN') return true;
+      if (item.rolesAllowed && (!userRole || !item.rolesAllowed.includes(userRole))) {
+        return false;
+      }
+      if (item.permissionsRequired && item.permissionsRequired.length > 0) {
+        const hasAny = item.permissionsRequired.some(
+          (p) => perms.includes(p) || perms.includes('*'),
+        );
+        if (!hasAny) return false;
+      }
+      if (item.permissionRequired) {
+        return perms.includes(item.permissionRequired) || perms.includes('*');
+      }
+      return true;
+    };
 
-    // 2. Kiểm tra nếu Menu giới hạn cứng theo Role (VD: rolesAllowed: ['ADMIN'])
-    if (item.rolesAllowed && (!userRole || !item.rolesAllowed.includes(userRole))) {
-      return false;
-    }
-
-    // 3. Kiểm tra Phân quyền chi tiết (Fine-grained Permissions) đối với STAFF
-    if (item.permissionsRequired && item.permissionsRequired.length > 0) {
-      const hasAny = item.permissionsRequired.some(
-        (p) => userPermissions.includes(p) || userPermissions.includes('*'),
-      );
-      if (!hasAny) return false;
-    }
-
-    if (item.permissionRequired) {
-      return userPermissions.includes(item.permissionRequired) || userPermissions.includes('*');
-    }
-
-    return true;
-  };
-
-  const filteredGroups = NAV_GROUPS.map((group) => ({
-    ...group,
-    items: group.items
-      .filter(isItemAllowed)
-      .map((item) => {
-        // Gắn số lượng đơn hàng chưa xử lý động vào menu "Đơn hàng"
-        if (item.id === 'orders') {
-          return {
-            ...item,
-            badgeCount: pendingCount,
-          };
-        }
-        return item;
-      }),
-  })).filter((group) => group.items.length > 0);
+    return NAV_GROUPS.map((group) => ({
+      ...group,
+      items: group.items
+        .filter(isItemAllowed)
+        .map((item) =>
+          item.id === 'orders' ? { ...item, badgeCount: pendingCount } : item,
+        ),
+    })).filter((group) => group.items.length > 0);
+  }, [userRole, userPermissions, pendingCount]);
 
   return (
     <nav className="flex-1 overflow-y-auto px-4 py-3 space-y-0.5 scrollbar-thin scrollbar-thumb-slate-200">
