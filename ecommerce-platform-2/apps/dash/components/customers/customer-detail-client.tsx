@@ -17,7 +17,8 @@ import {
   CheckCircle2,
   Phone,
   FileText,
-  X
+  X,
+  Star
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -35,23 +36,44 @@ import { Modal } from "@/components/ui/modal";
 import { toast } from "sonner";
 import { CustomerForm } from "./customer-form";
 import { Input } from "@/components/ui/input";
+import { useAuth } from "@/hooks/use-auth";
 
-import { useCustomer, useUpdateCustomerStatus, useUpdateCustomer, useAddAddress } from "@/hooks/use-customers";
+import {
+  useCustomer,
+  useUpdateCustomerStatus,
+  useUpdateCustomer,
+  useAddAddress,
+  useAdjustCustomerPoints,
+} from "@/hooks/use-customers";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Loader2, AlertCircle } from "lucide-react";
+
+interface PointTransaction {
+  id: number;
+  type: "EARN" | "SPEND" | "REFUND" | "ADMIN_ADJ";
+  points: number;
+  balance: number;
+  description: string;
+  createdAt: string;
+}
 
 interface CustomerDetailClientProps {
   customerId: string;
 }
 
 export function CustomerDetailClient({ customerId }: CustomerDetailClientProps) {
+  const { checkPermission } = useAuth();
   const { data, isLoading, isError } = useCustomer(customerId);
   const statusMutation = useUpdateCustomerStatus();
+  const adjustPointsMutation = useAdjustCustomerPoints();
 
   const customer = data;
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isPointsModalOpen, setIsPointsModalOpen] = useState(false);
+  const [pointsDelta, setPointsDelta] = useState("");
+  const [pointsReason, setPointsReason] = useState("");
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -125,8 +147,8 @@ export function CustomerDetailClient({ customerId }: CustomerDetailClientProps) 
       });
       toast.success("Cập nhật thông tin thành công");
       setIsModalOpen(false);
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || "Cập nhật thất bại");
+    } catch {
+      // Error toast is handled by mutation onError
     }
   };
 
@@ -147,8 +169,8 @@ export function CustomerDetailClient({ customerId }: CustomerDetailClientProps) 
         addressDetail: "",
         isDefault: false,
       });
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || "Thêm địa chỉ thất bại");
+    } catch {
+      // Error toast is handled by mutation onError
     }
   };
 
@@ -157,9 +179,33 @@ export function CustomerDetailClient({ customerId }: CustomerDetailClientProps) 
     try {
       const newStatus = !customer.profile.isActive;
       await statusMutation.mutateAsync({ id: customer.profile.id, isActive: newStatus });
-      toast.success(newStatus ? "Đã mở khóa tài khoản" : "Đã khóa tài khoản");
-    } catch (error) {
-      toast.error("Thao tác thất bại");
+    } catch {
+      // Error toast is handled by mutation onError
+    }
+  };
+
+  const handleAdjustPoints = async () => {
+    if (!customer) return;
+    const parsedPoints = parseInt(pointsDelta, 10);
+    if (!Number.isInteger(parsedPoints) || parsedPoints === 0) {
+      toast.error("Vui lòng nhập số điểm nguyên khác 0 (ví dụ: 500 hoặc -200)");
+      return;
+    }
+    if (!pointsReason.trim()) {
+      toast.error("Vui lòng nhập lý do điều chỉnh điểm");
+      return;
+    }
+    try {
+      await adjustPointsMutation.mutateAsync({
+        userId: Number(customer.profile.id),
+        points: parsedPoints,
+        description: pointsReason.trim(),
+      });
+      setIsPointsModalOpen(false);
+      setPointsDelta("");
+      setPointsReason("");
+    } catch {
+      // Error toast is handled by mutation onError
     }
   };
 
@@ -214,18 +260,16 @@ export function CustomerDetailClient({ customerId }: CustomerDetailClientProps) 
             <p className="text-sm text-gray-500 font-semibold mt-1">ID Khách hàng: #{customer.profile.id}</p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-            {customer.profile.role !== "GUEST" && (
-              <Button
-                variant="outline"
-                className="rounded-xl border-[#F1F4F9] hover:bg-[#4880FF0D] hover:text-[#4880FF] transition-all font-bold gap-2"
-                onClick={() => setIsModalOpen(true)}
-              >
-                <Edit2 className="w-4 h-4" />
-                Chỉnh sửa
-              </Button>
-            )}
-            {customer.profile.role !== 'GUEST' && (
+        {checkPermission("MANAGE_CUSTOMERS") && customer.profile.role !== "GUEST" && (
+          <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              className="rounded-xl border-[#F1F4F9] hover:bg-[#4880FF0D] hover:text-[#4880FF] transition-all font-bold gap-2"
+              onClick={() => setIsModalOpen(true)}
+            >
+              <Edit2 className="w-4 h-4" />
+              Chỉnh sửa
+            </Button>
             <Button 
               className={cn(
                 "rounded-xl gap-2",
@@ -243,8 +287,8 @@ export function CustomerDetailClient({ customerId }: CustomerDetailClientProps) 
               )}
               {customer.profile.isActive ? "Khóa tài khoản" : "Mở khóa tài khoản"}
             </Button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -257,7 +301,7 @@ export function CustomerDetailClient({ customerId }: CustomerDetailClientProps) 
                 <MapPin className="w-5 h-5 text-[#4880FF]" />
                 <h3 className="text-lg font-bold text-[#202224]">Sổ địa chỉ</h3>
               </div>
-              {customer.profile.role !== "GUEST" && (
+              {checkPermission("MANAGE_CUSTOMERS") && customer.profile.role !== "GUEST" && (
                 <Button 
                   variant="ghost" 
                   className="text-[#4880FF] font-bold hover:bg-[#4880FF0D]"
@@ -350,7 +394,9 @@ export function CustomerDetailClient({ customerId }: CustomerDetailClientProps) 
               </Table>
             </div>
             <div className="p-6 bg-[#F9F9FB]/30 border-t border-[#F1F4F9] flex items-center justify-between">
-              <p className="text-xs text-gray-400 font-bold tracking-wide">Hiển thị 3 đơn hàng gần nhất</p>
+              <p className="text-xs text-gray-400 font-bold tracking-wide">
+                Hiển thị {customer.orders.data.length} trên {customer.orders.meta.total} đơn hàng
+              </p>
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="icon" className="rounded-lg w-8 h-8 disabled:opacity-30" disabled>
                   <ChevronLeft className="w-4 h-4" />
@@ -369,15 +415,26 @@ export function CustomerDetailClient({ customerId }: CustomerDetailClientProps) 
           <div className="bg-white rounded-[24px] border border-[#F1F4F9] shadow-sm overflow-hidden">
             <div className="p-8 flex flex-col items-center text-center border-b border-[#F1F4F9]">
               <div className="relative mb-4">
-                <img
-                  src={customer.avatar}
-                  alt={customer.name}
-                  className="w-24 h-24 rounded-full border-4 border-white shadow-lg"
-                />
-                <div className="absolute bottom-1 right-1 w-6 h-6 bg-[#4AD991] border-4 border-white rounded-full"></div>
+                <div className="w-24 h-24 rounded-full border-4 border-white shadow-lg bg-gradient-to-br from-[#4880FF] to-[#00B69B] flex items-center justify-center text-white text-2xl font-black">
+                  {(customer.profile.fullName || "KH")
+                    .split(" ")
+                    .map((n: string) => n[0])
+                    .join("")
+                    .substring(0, 2)
+                    .toUpperCase()}
+                </div>
+                <div
+                  className={cn(
+                    "absolute bottom-1 right-1 w-6 h-6 border-4 border-white rounded-full",
+                    customer.profile.isActive ? "bg-[#4AD991]" : "bg-[#F93C65]"
+                  )}
+                ></div>
               </div>
-              <h3 className="text-xl font-black text-[#202224]">{customer.name}</h3>
-              <p className="text-sm text-gray-400 font-bold mt-1 uppercase tracking-wider">{customer.memberRank} Member</p>
+              <h3 className="text-xl font-black text-[#202224]">{customer.profile.fullName}</h3>
+              <p className="text-xs text-gray-500 font-semibold mt-1">{customer.profile.email}</p>
+              <p className="text-xs text-gray-400 font-bold mt-1 uppercase tracking-wider">
+                {customer.profile.role === "CUSTOMER" ? "Khách hàng thành viên" : "Khách vãng lai"}
+              </p>
             </div>
             <div className="p-6 space-y-6">
               <div className="flex items-center justify-between p-4 bg-[#F1F4F9]/50 rounded-2xl">
@@ -414,6 +471,72 @@ export function CustomerDetailClient({ customerId }: CustomerDetailClientProps) 
               </div>
             </div>
           </div>
+
+          {/* Points Card */}
+          {customer.profile.role !== "GUEST" && (
+            <div className="bg-white rounded-[24px] border border-[#F1F4F9] shadow-sm overflow-hidden">
+              <div className="p-6 border-b border-[#F1F4F9] flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Star className="w-5 h-5 text-[#FEC53D]" />
+                  <h3 className="text-lg font-bold text-[#202224]">Điểm thưởng</h3>
+                </div>
+                {checkPermission("MANAGE_POINTS") && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-[#4880FF] font-bold hover:bg-[#4880FF0D]"
+                    onClick={() => setIsPointsModalOpen(true)}
+                  >
+                    Điều chỉnh điểm
+                  </Button>
+                )}
+              </div>
+              <div className="p-6 space-y-4">
+                <div className="p-4 bg-[#FFF9EE] border border-[#FEC53D33] rounded-2xl flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#856404]">
+                    Số dư hiện tại
+                  </span>
+                  <span className="text-2xl font-black text-[#202224]">
+                    {(customer.profile.points ?? 0).toLocaleString("vi-VN")} điểm
+                  </span>
+                </div>
+                {Array.isArray(customer.pointTransactions) && customer.pointTransactions.length > 0 ? (
+                  <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    {(customer.pointTransactions as PointTransaction[]).map((tx) => {
+                      const isPositive =
+                        tx.type === "EARN" || tx.type === "REFUND" || (tx.type === "ADMIN_ADJ" && tx.points > 0);
+                      return (
+                        <div
+                          key={tx.id}
+                          className="flex items-start justify-between gap-3 p-3 rounded-xl bg-[#F9FAFB] border border-[#F1F4F9]"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-[#202224] truncate">{tx.description}</p>
+                            <p className="text-[11px] text-gray-400">
+                              {new Date(tx.createdAt).toLocaleDateString("vi-VN")}
+                            </p>
+                          </div>
+                          <span
+                            className={cn(
+                              "text-xs font-extrabold whitespace-nowrap",
+                              isPositive ? "text-[#00B69B]" : "text-[#F93C65]"
+                            )}
+                          >
+                            {isPositive ? "+" : "-"}
+                            {Math.abs(tx.points).toLocaleString("vi-VN")}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-center py-2 text-xs text-gray-400 font-semibold italic">
+                    Chưa có giao dịch điểm thưởng.
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Internal Notes Card */}
           {customer.profile.role !== "GUEST" && (
@@ -537,6 +660,55 @@ export function CustomerDetailClient({ customerId }: CustomerDetailClientProps) 
             <Button onClick={handleAddAddress} disabled={addressMutation.isPending}>
               {addressMutation.isPending ? "Đang lưu..." : "Lưu địa chỉ"}
             </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Adjust Points Modal */}
+      <Modal
+        isOpen={isPointsModalOpen}
+        onClose={() => setIsPointsModalOpen(false)}
+        title="Điều chỉnh điểm thưởng"
+        footer={
+          <div className="flex gap-3 justify-end">
+            <Button variant="outline" onClick={() => setIsPointsModalOpen(false)} className="rounded-xl">
+              Hủy
+            </Button>
+            <Button
+              onClick={handleAdjustPoints}
+              disabled={adjustPointsMutation.isPending}
+              className="rounded-xl px-8"
+            >
+              {adjustPointsMutation.isPending ? "Đang xử lý..." : "Xác nhận"}
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          <div className="p-4 bg-[#F1F4F9] rounded-2xl flex items-center justify-between">
+            <span className="text-sm font-bold text-gray-600">Điểm hiện có của {customer.profile.fullName}</span>
+            <span className="text-lg font-black text-[#4880FF]">
+              {(customer.profile.points ?? 0).toLocaleString("vi-VN")} điểm
+            </span>
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-bold text-[#202224]">
+              Số điểm điều chỉnh (dương để cộng, âm để trừ)
+            </label>
+            <Input
+              type="number"
+              placeholder="VD: 500 hoặc -200"
+              value={pointsDelta}
+              onChange={(e) => setPointsDelta(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-bold text-[#202224]">Lý do điều chỉnh</label>
+            <Input
+              placeholder="VD: Bù điểm đơn hàng, thưởng CSKH..."
+              value={pointsReason}
+              onChange={(e) => setPointsReason(e.target.value)}
+            />
           </div>
         </div>
       </Modal>

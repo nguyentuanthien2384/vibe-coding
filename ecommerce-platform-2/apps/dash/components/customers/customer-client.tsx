@@ -183,7 +183,10 @@ export function CustomerClient() {
                 placeholder="Tìm tên, email, số điện thoại..."
                 className="w-full pl-10"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setPage(1);
+                }}
               />
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 group-focus-within:text-[#4880FF] transition-colors" />
             </div>
@@ -192,11 +195,13 @@ export function CustomerClient() {
               <select
                 className="flex h-11 w-full rounded-xl border border-[#D5D5D5] bg-white pl-11 pr-4 py-2 text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#4880FF] focus:border-transparent appearance-none"
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value);
+                  setPage(1);
+                }}
               >
                 <option value="all">Tất cả trạng thái</option>
                 <option value="ACTIVE">Hoạt động</option>
-                <option value="SUSPENDED">Tạm khóa</option>
                 <option value="INACTIVE">Ngừng hoạt động</option>
               </select>
             </div>
@@ -205,7 +210,10 @@ export function CustomerClient() {
               <select
                 className="flex h-11 w-full rounded-xl border border-[#D5D5D5] bg-white pl-11 pr-4 py-2 text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#4880FF] focus:border-transparent appearance-none"
                 value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value)}
+                onChange={(e) => {
+                  setRoleFilter(e.target.value);
+                  setPage(1);
+                }}
               >
                 <option value="all">Tất cả vai trò</option>
                 <option value="CUSTOMER">Khách hàng</option>

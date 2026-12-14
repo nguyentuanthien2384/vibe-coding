@@ -6,9 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
-import { ArrowLeft, Save, Upload, X } from "lucide-react";
+import { ImageUpload } from "@/components/ui/image-upload";
+import { ArrowLeft, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCreateTag } from "@/hooks/use-tags";
+import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/utils";
 
 interface Category {
   id: number;
@@ -20,21 +23,31 @@ interface Tag {
   name: string;
 }
 
-interface PostFormData {
+export interface PostFormSubmitData {
+  title: string;
+  slug: string;
+  content: Record<string, unknown>;
+  thumbnail?: string;
+  categoryId?: number | null;
+  tagIds: number[];
+  isPublished: boolean;
+}
+
+export interface PostFormInitialData {
   title: string;
   slug: string;
   content: string;
   thumbnail?: string;
-  categoryId?: number;
+  categoryId?: number | null;
   tagIds: number[];
   isPublished: boolean;
 }
 
 interface PostFormProps {
-  initialData?: PostFormData;
+  initialData?: PostFormInitialData;
   categories: Category[];
   tags: Tag[];
-  onSubmit: (data: PostFormData) => void;
+  onSubmit: (data: PostFormSubmitData) => void;
   isSubmitting?: boolean;
 }
 
@@ -48,10 +61,11 @@ export function PostForm({
   const router = useRouter();
   const [title, setTitle] = useState(initialData?.title || "");
   const [slug, setSlug] = useState(initialData?.slug || "");
+  const [isSlugManual, setIsSlugManual] = useState(Boolean(initialData?.slug));
   const [content, setContent] = useState(initialData?.content || "");
   const [thumbnail, setThumbnail] = useState(initialData?.thumbnail || "");
-  const [categoryId, setCategoryId] = useState<number | undefined>(
-    initialData?.categoryId
+  const [categoryId, setCategoryId] = useState<number | null>(
+    initialData?.categoryId ?? null
   );
   const [selectedTagIds, setSelectedTagIds] = useState<number[]>(
     initialData?.tagIds || []
@@ -63,47 +77,59 @@ export function PostForm({
   const [newTagName, setNewTagName] = useState("");
   const createTagMutation = useCreateTag();
 
+  useEffect(() => {
+    setLocalTags(tags);
+  }, [tags]);
+
   const handleAddTag = async (e: React.MouseEvent) => {
     e.preventDefault();
-    if (!newTagName.trim()) return;
+    const trimmedName = newTagName.trim();
+    if (!trimmedName) return;
 
     const existingTag = localTags.find(
-      (t) => t.name.toLowerCase() === newTagName.trim().toLowerCase()
+      (t) => t.name.toLowerCase() === trimmedName.toLowerCase()
     );
 
     if (existingTag) {
       if (!selectedTagIds.includes(existingTag.id)) {
         setSelectedTagIds((prev) => [...prev, existingTag.id]);
       }
-    } else {
-      try {
-        const slug = newTagName.trim()
-          .toLowerCase()
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .replace(/[đĐ]/g, "d")
-          .replace(/([^0-9a-z-\s])/g, "")
-          .replace(/(\s+)/g, "-")
-          .replace(/-+/g, "-")
-          .replace(/^-+|-+$/g, "");
-
-        const newTagObj = await createTagMutation.mutateAsync({
-          name: newTagName.trim(),
-          slug,
-        });
-
-        setLocalTags((prev) => [...prev, newTagObj]);
-        setSelectedTagIds((prev) => [...prev, newTagObj.id]);
-      } catch (error) {
-        console.error("Failed to create tag:", error);
-      }
+      setNewTagName("");
+      return;
     }
-    setNewTagName("");
+
+    const generatedTagSlug = trimmedName
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[đĐ]/g, "d")
+      .replace(/([^0-9a-z-\s])/g, "")
+      .replace(/(\s+)/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-+|-+$/g, "");
+
+    if (!generatedTagSlug) {
+      toast.error("Tên thẻ không hợp lệ (cần chứa chữ cái hoặc số)");
+      return;
+    }
+
+    try {
+      const newTagObj = await createTagMutation.mutateAsync({
+        name: trimmedName,
+        slug: generatedTagSlug,
+      });
+
+      setLocalTags((prev) => [...prev, newTagObj]);
+      setSelectedTagIds((prev) => [...prev, newTagObj.id]);
+      setNewTagName("");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Không thể tạo thẻ mới"));
+    }
   };
 
-  // Auto-generate slug from title
+  // Auto-generate slug from title only when user has not manually edited slug
   useEffect(() => {
-    if (!initialData?.slug && title) {
+    if (!isSlugManual && title) {
       const generatedSlug = title
         .toLowerCase()
         .normalize("NFD")
@@ -114,8 +140,10 @@ export function PostForm({
         .replace(/-+/g, "-")
         .replace(/^-+|-+$/g, "");
       setSlug(generatedSlug);
+    } else if (!isSlugManual && !title) {
+      setSlug("");
     }
-  }, [title, initialData]);
+  }, [title, isSlugManual]);
 
   const handleTagToggle = (tagId: number) => {
     setSelectedTagIds((prev) =>
@@ -125,24 +153,42 @@ export function PostForm({
     );
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setThumbnail(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!title.trim() || !slug.trim()) {
+      toast.error("Vui lòng nhập tiêu đề và slug cho bài viết");
+      return;
+    }
+    if (!content.trim()) {
+      toast.error("Vui lòng nhập nội dung bài viết");
+      return;
+    }
+
+    let parsedContent: Record<string, unknown>;
+    try {
+      const parsed = JSON.parse(content);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        parsedContent = parsed as Record<string, unknown>;
+      } else {
+        throw new Error("Invalid JSON object");
+      }
+    } catch {
+      parsedContent = {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [{ type: "text", text: content }],
+          },
+        ],
+      };
+    }
+
     onSubmit({
-      title,
-      slug,
-      content,
-      thumbnail,
+      title: title.trim(),
+      slug: slug.trim(),
+      content: parsedContent,
+      thumbnail: thumbnail.trim() || undefined,
       categoryId,
       tagIds: selectedTagIds,
       isPublished,
@@ -210,7 +256,10 @@ export function PostForm({
               <Input
                 placeholder="auto-generated-slug"
                 value={slug}
-                onChange={(e) => setSlug(e.target.value)}
+                onChange={(e) => {
+                  setIsSlugManual(true);
+                  setSlug(e.target.value);
+                }}
                 required
               />
             </div>
@@ -260,10 +309,10 @@ export function PostForm({
           <div className="bg-white p-6 rounded-2xl border border-[#D5D5D5]">
             <Select
               label="Danh mục"
-              value={categoryId || ""}
+              value={categoryId ?? ""}
               onChange={(e) =>
                 setCategoryId(
-                  e.target.value ? Number(e.target.value) : undefined
+                  e.target.value ? Number(e.target.value) : null
                 )
               }
             >
@@ -320,38 +369,11 @@ export function PostForm({
 
           {/* Thumbnail */}
           <div className="bg-white p-6 rounded-2xl border border-[#D5D5D5]">
-            <label className="block text-sm font-bold text-[#202224] mb-2">
-              Ảnh đại diện (Thumbnail)
-            </label>
-            {thumbnail ? (
-              <div className="relative rounded-xl overflow-hidden border border-[#D5D5D5]">
-                <img
-                  src={thumbnail}
-                  alt="Thumbnail"
-                  className="w-full h-40 object-cover"
-                />
-                <button
-                  type="button"
-                  onClick={() => setThumbnail("")}
-                  className="absolute top-2 right-2 bg-[#F93C65] text-white p-1 rounded-full shadow-lg"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            ) : (
-              <div className="border-2 border-dashed border-[#D5D5D5] rounded-xl p-4 flex flex-col items-center justify-center bg-[#F9F9FB] hover:border-[#4880FF] transition-colors cursor-pointer relative">
-                <Upload className="w-8 h-8 text-gray-400 mb-2" />
-                <span className="text-xs font-bold text-gray-500">
-                  Tải ảnh lên
-                </span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileChange}
-                  className="absolute inset-0 opacity-0 cursor-pointer"
-                />
-              </div>
-            )}
+            <ImageUpload
+              label="Ảnh đại diện (Thumbnail)"
+              value={thumbnail}
+              onChange={(url) => setThumbnail(url)}
+            />
           </div>
         </div>
       </div>

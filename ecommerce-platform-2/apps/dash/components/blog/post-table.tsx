@@ -17,6 +17,7 @@ import Image from "next/image";
 
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
+import { getFullImageUrl } from "@/lib/utils";
 
 interface Post {
   id: number;
@@ -39,7 +40,7 @@ export function PostTable({ posts, onDelete }: PostTableProps) {
   const router = useRouter();
   const { checkPermission } = useAuth();
   const canManage = checkPermission("MANAGE_POSTS");
-  const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL || "http://localhost:3001";
+  const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL || "http://localhost:4000";
 
   return (
     <div className="bg-white rounded-2xl border border-[#D5D5D5] overflow-hidden">
@@ -69,11 +70,12 @@ export function PostTable({ posts, onDelete }: PostTableProps) {
                   <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-gray-100 border border-[#D5D5D5]">
                     {post.thumbnail ? (
                       <Image
-                        src={post.thumbnail}
+                        src={getFullImageUrl(post.thumbnail)}
                         alt={post.title}
                         fill
                         className="object-cover"
                         sizes="48px"
+                        unoptimized
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">

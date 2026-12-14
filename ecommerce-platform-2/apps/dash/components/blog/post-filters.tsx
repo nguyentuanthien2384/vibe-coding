@@ -22,6 +22,8 @@ interface PostFiltersProps {
   onCategoryChange: (value: string) => void;
   tagId: string;
   onTagChange: (value: string) => void;
+  isPublished: string;
+  onIsPublishedChange: (value: string) => void;
   categories: Category[];
   tags: Tag[];
 }
@@ -33,6 +35,8 @@ export function PostFilters({
   onCategoryChange,
   tagId,
   onTagChange,
+  isPublished,
+  onIsPublishedChange,
   categories,
   tags,
 }: PostFiltersProps) {
@@ -50,7 +54,19 @@ export function PostFilters({
         />
       </div>
 
-      <div className="w-full md:w-64">
+      <div className="w-full md:w-52">
+        <Select
+          label="Trạng thái"
+          value={isPublished}
+          onChange={(e) => onIsPublishedChange(e.target.value)}
+        >
+          <option value="all">Tất cả trạng thái</option>
+          <option value="true">Đã xuất bản</option>
+          <option value="false">Bản nháp</option>
+        </Select>
+      </div>
+
+      <div className="w-full md:w-56">
         <Select
           label="Danh mục"
           value={categoryId}
@@ -65,7 +81,7 @@ export function PostFilters({
         </Select>
       </div>
 
-      <div className="w-full md:w-64">
+      <div className="w-full md:w-56">
         <Select
           label="Thẻ (Tags)"
           value={tagId}

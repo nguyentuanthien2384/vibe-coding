@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/utils";
 
 export interface Author {
   id: number;
@@ -43,6 +44,7 @@ export interface GetPostsParams {
   search?: string;
   categoryId?: number;
   tagId?: number;
+  isPublished?: boolean;
 }
 
 export const useAdminPosts = (params: GetPostsParams) => {
@@ -77,8 +79,8 @@ export const useCreatePost = () => {
       queryClient.invalidateQueries({ queryKey: ["admin-posts"] });
       toast.success("Tạo bài viết thành công");
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || "Có lỗi xảy ra khi tạo bài viết");
+    onError: (error: unknown) => {
+      toast.error(getErrorMessage(error, "Có lỗi xảy ra khi tạo bài viết"));
     },
   });
 };
@@ -86,7 +88,7 @@ export const useCreatePost = () => {
 export const useUpdatePost = (id: number | string) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (data: any) => {
+    mutationFn: async (data: Record<string, unknown>) => {
       const { data: response } = await api.put(`/admin/posts/${id}`, data);
       return response;
     },
@@ -95,8 +97,8 @@ export const useUpdatePost = (id: number | string) => {
       queryClient.invalidateQueries({ queryKey: ["admin-posts"] });
       toast.success("Cập nhật bài viết thành công");
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || "Có lỗi xảy ra khi cập nhật bài viết");
+    onError: (error: unknown) => {
+      toast.error(getErrorMessage(error, "Có lỗi xảy ra khi cập nhật bài viết"));
     },
   });
 };
@@ -111,8 +113,8 @@ export const useDeletePost = () => {
       queryClient.invalidateQueries({ queryKey: ["admin-posts"] });
       toast.success("Xóa bài viết thành công");
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || "Có lỗi xảy ra khi xóa bài viết");
+    onError: (error: unknown) => {
+      toast.error(getErrorMessage(error, "Có lỗi xảy ra khi xóa bài viết"));
     },
   });
 };
