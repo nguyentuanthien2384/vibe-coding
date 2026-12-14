@@ -1,0 +1,68 @@
+'use client';
+
+import React from 'react';
+import CustomerInfoForm from './CustomerInfoForm';
+import ShippingMethodSelector from './ShippingMethodSelector';
+import OrderNotesInput from './OrderNotesInput';
+import TermsAgreement from './TermsAgreement';
+import OrderSummaryMiniCart from './OrderSummaryMiniCart';
+import CouponSection from './CouponSection';
+import PricingBreakdown from './PricingBreakdown';
+import PaymentMethodSelector from './PaymentMethodSelector';
+import PointsRedemptionSection from './PointsRedemptionSection';
+import Button from '@/components/ui/Button';
+import { CheckoutProvider, useCheckout } from '@/components/providers/CheckoutProvider';
+
+const CheckoutContent = () => {
+  const { placeOrder, isSubmitting, pricing } = useCheckout();
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+      {/* Left Column: Information Cards */}
+      <div className="lg:col-span-8 space-y-8">
+        <CustomerInfoForm />
+        <ShippingMethodSelector />
+        <OrderNotesInput />
+        <TermsAgreement />
+      </div>
+
+      {/* Right Column: Summary & Payment */}
+      <aside className="lg:col-span-4 sticky top-28 space-y-8">
+        {/* Points Redemption */}
+        <PointsRedemptionSection />
+
+        {/* Order Summary Card */}
+        <section className="bg-surface-container-lowest p-8 rounded-3xl shadow-sm">
+          <h2 className="text-xl font-bold mb-8">Order Summary</h2>
+          <OrderSummaryMiniCart />
+          <CouponSection />
+          <PricingBreakdown />
+        </section>
+
+        <PaymentMethodSelector />
+
+        <div className="space-y-6">
+          <Button 
+            variant="primary" 
+            className="w-full bg-[#ff8c42] hover:bg-[#c04400] text-white py-5 rounded-full text-lg font-bold shadow-lg shadow-orange-200/50 disabled:opacity-50"
+            onClick={placeOrder}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? 'Processing...' : 'Place Order'}
+          </Button>
+          <p className="text-center text-[10px] text-on-surface-variant px-4 leading-relaxed opacity-70">
+            Secured with 256-bit SSL encryption.
+          </p>
+        </div>
+      </aside>
+    </div>
+  );
+};
+
+export default function CheckoutView() {
+  return (
+    <CheckoutProvider>
+      <CheckoutContent />
+    </CheckoutProvider>
+  );
+}

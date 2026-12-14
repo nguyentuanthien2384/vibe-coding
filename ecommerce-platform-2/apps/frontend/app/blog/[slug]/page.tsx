@@ -1,0 +1,121 @@
+import { Metadata } from 'next';
+import Image from 'next/image';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { format } from 'date-fns';
+import { RichTextDisplay } from '@/components/ui/RichTextDisplay';
+import { fetchPostDetail } from '@/lib/api';
+
+interface PageProps {
+  params: {
+    slug: string;
+  };
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  try {
+    const post = await fetchPostDetail(params.slug);
+    return {
+      title: `${post.title} | Blog`,
+      description: post.title,
+    };
+  } catch (error) {
+    return {
+      title: 'Post Not Found | Blog',
+    };
+  }
+}
+
+export default async function BlogDetailPage({ params }: PageProps) {
+  let post;
+  try {
+    post = await fetchPostDetail(params.slug);
+  } catch (error) {
+    notFound();
+  }
+
+  const contentStr = typeof post.content === 'string' 
+    ? post.content 
+    : JSON.stringify(post.content);
+
+  return (
+    <div className="bg-white min-h-screen pb-20">
+      <article className="container mx-auto px-4 max-w-4xl pt-10">
+        {/* Breadcrumbs */}
+        <div className="flex items-center space-x-2 text-sm text-slate-500 mb-8">
+          <Link href="/" className="hover:text-orange-600 transition-colors">Home</Link>
+          <span>/</span>
+          <Link href="/blog" className="hover:text-orange-600 transition-colors">Blog</Link>
+          <span>/</span>
+          {post.category && (
+            <>
+              <Link href={`/blog?category=${post.category.slug}`} className="hover:text-orange-600 transition-colors">
+                {post.category.name}
+              </Link>
+              <span>/</span>
+            </>
+          )}
+          <span className="text-slate-400 truncate max-w-[200px]">{post.title}</span>
+        </div>
+
+        {/* Post Header */}
+        <header className="mb-10">
+          <div className="flex items-center space-x-2 text-sm text-slate-500 mb-4">
+            {post.category && (
+              <span className="bg-slate-100 px-3 py-1 text-slate-700 rounded-full font-medium">
+                {post.category.name}
+              </span>
+            )}
+            {post.category && <span>•</span>}
+            <span>{post.publishedAt ? format(new Date(post.publishedAt), 'MMMM dd, yyyy') : 'Draft'}</span>
+            <span>•</span>
+            <span>By <span className="font-medium text-slate-800">{post.author?.fullName || 'Anonymous'}</span></span>
+          </div>
+          
+          <h1 className="text-4xl md:text-5xl font-bold text-slate-900 tracking-tight leading-tight mb-8">
+            {post.title}
+          </h1>
+
+          <div className="relative aspect-[21/9] w-full rounded-2xl overflow-hidden bg-slate-100 shadow-sm">
+            {post.thumbnail ? (
+              <Image
+                src={post.thumbnail}
+                alt={post.title}
+                fill
+                priority
+                className="object-cover"
+                sizes="(max-width: 1024px) 100vw, 1024px"
+              />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center text-slate-300">
+                No image
+              </div>
+            )}
+          </div>
+        </header>
+
+        {/* Post Content */}
+        <div className="prose prose-lg prose-slate prose-a:text-orange-600 hover:prose-a:text-orange-700 max-w-none mx-auto">
+          <RichTextDisplay content={contentStr} />
+        </div>
+
+        {/* Post Footer (Tags) */}
+        {post.tags && post.tags.length > 0 && (
+          <div className="mt-12 pt-8 border-t border-slate-100">
+            <h3 className="text-sm font-semibold text-slate-900 mb-3 uppercase tracking-wider">Tags</h3>
+            <div className="flex flex-wrap gap-2">
+              {post.tags.map((tag: any) => (
+                <span 
+                  key={tag.slug} 
+                  className="px-3 py-1 bg-slate-50 text-slate-600 text-sm rounded-md border border-slate-200"
+                >
+                  #{tag.name}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+      </article>
+    </div>
+  );
+}

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 40px auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .header { padding: 32px; text-align: center; }
+        .logo { font-size: 24px; font-weight: bold; color: #ff8c42; text-decoration: none; }
+        .content { padding: 0 32px 32px; color: #333333; line-height: 1.6; }
+        .greeting { font-size: 20px; font-weight: 600; margin-bottom: 16px; color: #A63D40; }
+        .message-box { background-color: #fff5f5; border: 1px solid #feb2b2; border-radius: 12px; padding: 24px; margin: 24px 0; }
+        .footer { padding: 32px; background-color: #f9fafb; text-align: center; font-size: 14px; color: #6b7280; }
+        .alert-badge { background-color: #A63D40; color: #ffffff; padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="#" class="logo">TechBite</a>
+        </div>
+        <div class="content">
+            <div class="greeting">CẢNH BÁO BẢO MẬT QUAN TRỌNG</div>
+            <div class="message-box">
+                <span class="alert-badge">SECURITY ALERT</span>
+                <p style="margin-top: 16px;">Hệ thống phát hiện một nỗ lực truy cập bất thường vào tài khoản của bạn liên quan đến Token đăng nhập.</p>
+                <p>Vì lý do bảo mật, <strong>tất cả các thiết bị hiện đang đăng nhập đã bị buộc đăng xuất</strong>.</p>
+                <p>Vui lòng đăng nhập lại và thực hiện đổi mật khẩu ngay nếu bạn không nhận ra hành động này.</p>
+                <a href="<%= locals.frontendUrl || '#' %>/profile" style="display: inline-block; background-color: #ff8c42; color: #ffffff; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; margin-top: 16px;">Kiểm tra tài khoản</a>
+            </div>
+        </div>
+        <div class="footer">
+            &copy; 2026 TechBite. All rights reserved.<br>
+            An toàn của bạn là ưu tiên hàng đầu của chúng tôi.
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,139 @@
+'use client';
+
+import React from 'react';
+
+interface TrackingStep {
+  status: string;
+  label: string;
+  description: string;
+  icon: string;
+  isCompleted: boolean;
+  isCurrent: boolean;
+  date?: string;
+}
+
+interface OrderTrackingTimelineProps {
+  currentStatus: string;
+  updatedAt: string;
+}
+
+const OrderTrackingTimeline: React.FC<OrderTrackingTimelineProps> = ({ currentStatus, updatedAt }) => {
+  const steps: TrackingStep[] = [
+    {
+      status: 'PENDING',
+      label: 'Đơn hàng đã đặt',
+      description: 'Chúng tôi đã nhận được đơn hàng của bạn.',
+      icon: 'receipt_long',
+      isCompleted: true,
+      isCurrent: currentStatus === 'PENDING',
+    },
+    {
+      status: 'CONFIRMED',
+      label: 'Đã xác nhận',
+      description: 'Đơn hàng đã được kiểm tra và xác nhận.',
+      icon: 'task_alt',
+      isCompleted: ['CONFIRMED', 'SHIPPING', 'DELIVERED'].includes(currentStatus),
+      isCurrent: currentStatus === 'CONFIRMED',
+    },
+    {
+      status: 'SHIPPING',
+      label: 'Đang giao hàng',
+      description: 'Đơn hàng đang trên đường đến với bạn.',
+      icon: 'local_shipping',
+      isCompleted: ['SHIPPING', 'DELIVERED'].includes(currentStatus),
+      isCurrent: currentStatus === 'SHIPPING',
+    },
+    {
+      status: 'DELIVERED',
+      label: 'Đã giao thành công',
+      description: 'Bạn đã nhận được đơn hàng.',
+      icon: 'package_2',
+      isCompleted: currentStatus === 'DELIVERED',
+      isCurrent: currentStatus === 'DELIVERED',
+    },
+  ];
+
+  // If cancelled, show a different view or handle it
+  if (currentStatus === 'CANCELLED') {
+    return (
+      <div className="bg-red-50 dark:bg-red-900/10 rounded-2xl p-6 border border-red-100 dark:border-red-900/20 flex items-center gap-4">
+        <div className="w-12 h-12 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center text-red-600">
+          <span className="material-symbols-outlined text-2xl">cancel</span>
+        </div>
+        <div>
+          <h3 className="font-bold text-red-700 dark:text-red-400">Đơn hàng đã bị hủy</h3>
+          <p className="text-sm text-red-600/80">Đơn hàng này đã được hủy vào lúc {new Date(updatedAt).toLocaleString('vi-VN')}.</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-surface-container-lowest rounded-3xl p-8 border border-outline-variant/10">
+      <h3 className="font-bold text-xl mb-8 flex items-center gap-2">
+        <span className="material-symbols-outlined text-primary">analytics</span>
+        Theo dõi hành trình
+      </h3>
+
+      <div className="relative">
+        {/* Progress Line */}
+        <div className="absolute left-[23px] top-0 bottom-0 w-0.5 bg-surface-container-high hidden md:block"></div>
+
+        <div className="flex flex-col gap-10">
+          {steps.map((step, index) => (
+            <div key={step.status} className="relative flex gap-6 items-start">
+              {/* Step Icon */}
+              <div 
+                className={`z-10 w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 shadow-sm ${
+                  step.isCurrent 
+                    ? 'bg-primary text-white scale-110 shadow-lg shadow-primary/30 ring-4 ring-primary/10' 
+                    : step.isCompleted 
+                      ? 'bg-primary-container text-primary' 
+                      : 'bg-surface-container text-outline/30'
+                }`}
+              >
+                <span className="material-symbols-outlined text-2xl">
+                  {step.isCurrent ? step.icon : (step.isCompleted ? 'check' : step.icon)}
+                </span>
+              </div>
+
+              {/* Step Content */}
+              <div className="flex-1 pt-1">
+                <div className="flex justify-between items-start mb-1">
+                  <h4 className={`font-bold text-lg leading-tight ${
+                    step.isCurrent ? 'text-on-surface' : step.isCompleted ? 'text-on-surface/80' : 'text-outline/50'
+                  }`}>
+                    {step.label}
+                  </h4>
+                  {step.isCurrent && (
+                    <span className="px-3 py-1 bg-primary/10 text-primary text-[10px] font-black uppercase tracking-widest rounded-full animate-pulse">
+                      Hiện tại
+                    </span>
+                  )}
+                  {step.isCompleted && !step.isCurrent && (
+                    <span className="text-[10px] font-bold text-primary/60 uppercase tracking-widest">
+                      Hoàn tất
+                    </span>
+                  )}
+                </div>
+                <p className={`text-sm ${
+                  step.isCurrent ? 'text-on-surface/70' : 'text-outline/40'
+                }`}>
+                  {step.description}
+                </p>
+                {step.isCurrent && (
+                  <p className="text-[11px] font-medium text-outline/60 mt-2 flex items-center gap-1">
+                    <span className="material-symbols-outlined text-xs">schedule</span>
+                    Cập nhật lúc: {new Date(updatedAt).toLocaleString('vi-VN')}
+                  </p>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default OrderTrackingTimeline;

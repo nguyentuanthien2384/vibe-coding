@@ -1,0 +1,71 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+
+@theme {
+  --font-nunito: var(--font-nunito-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-[#F5F6FA] text-[#202224];
+  }
+}
+
+@media print {
+  @page {
+    margin: 15mm; /* Standard margin for printing */
+  }
+
+  /* Hide Dashboard UI */
+  .no-print,
+  aside,
+  header,
+  nav {
+    display: none !important;
+  }
+  
+  /* Reset layout for print */
+  body, 
+  html,
+  main,
+  .min-h-screen,
+  .flex-1,
+  .print-content {
+    background: white !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+    position: static !important;
+  }
+
+  /* Specific reset for the main content wrapper */
+  .lg\:ml-\[240px\],
+  .print-content {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+  }
+
+  .invoice-container {
+    padding: 10mm !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    width: 100% !important;
+    overflow: visible !important; /* Fix cutting issue */
+  }
+
+  /* Force display of print-only elements */
+  .print-only,
+  .print\:block {
+    display: block !important;
+  }
+  
+  /* Remove scrollbars and extra spacing */
+  ::-webkit-scrollbar {
+    display: none;
+  }
+}

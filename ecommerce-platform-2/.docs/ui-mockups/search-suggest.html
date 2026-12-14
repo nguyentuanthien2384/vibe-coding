@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-fixed": "#ffdbce",
+                        "tertiary-fixed-dim": "#ffb4ab",
+                        "surface-container-low": "#f3f4f5",
+                        "on-tertiary": "#ffffff",
+                        "inverse-primary": "#ffb599",
+                        "surface-container": "#edeeef",
+                        "on-tertiary-fixed-variant": "#93000b",
+                        "primary-fixed-dim": "#ffb599",
+                        "inverse-on-surface": "#f0f1f2",
+                        "on-secondary": "#ffffff",
+                        "secondary-fixed-dim": "#b4c5ff",
+                        "tertiary-container": "#d52022",
+                        "secondary-container": "#316bf3",
+                        "secondary-fixed": "#dbe1ff",
+                        "on-tertiary-container": "#ffecea",
+                        "surface-tint": "#a73a00",
+                        "outline": "#737686",
+                        "on-secondary-container": "#fefcff",
+                        "tertiary": "#ae0010",
+                        "on-error-container": "#93000a",
+                        "background": "#f8f9fa",
+                        "secondary": "#0051d5",
+                        "on-tertiary-fixed": "#410002",
+                        "inverse-surface": "#2e3132",
+                        "on-secondary-fixed": "#00174b",
+                        "surface-variant": "#e1e3e4",
+                        "surface-dim": "#d9dadb",
+                        "on-primary-container": "#ffede7",
+                        "on-surface-variant": "#434655",
+                        "on-background": "#191c1d",
+                        "on-surface": "#191c1d",
+                        "outline-variant": "#c3c6d7",
+                        "tertiary-fixed": "#ffdad6",
+                        "on-secondary-fixed-variant": "#003ea8",
+                        "surface-bright": "#f8f9fa",
+                        "on-primary-fixed-variant": "#7f2b00",
+                        "surface-container-highest": "#e1e3e4",
+                        "on-primary-fixed": "#370e00",
+                        "on-error": "#ffffff",
+                        "error": "#ba1a1a",
+                        "on-primary": "#ffffff",
+                        "surface-container-high": "#e7e8e9",
+                        "error-container": "#ffdad6",
+                        "surface": "#f8f9fa",
+                        "surface-container-lowest": "#ffffff",
+                        "primary-container": "#c04400",
+                        "primary": "#973400"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "2xl": "1rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Plus Jakarta Sans"],
+                        "label": ["Plus Jakarta Sans"]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-surface text-on-surface antialiased overflow-hidden">
+    <!-- Blurred Background Content -->
+    <div class="fixed inset-0 blur-md grayscale-[0.2] brightness-75 pointer-events-none z-0">
+        <!-- TopNavBar Shell -->
+        <header
+            class="bg-[#f8f9fa]/80 backdrop-blur-xl shadow-[0_40px_40px_-15px_rgba(0,0,0,0.04)] fixed top-0 w-full z-40">
+            <div class="flex justify-between items-center px-8 py-4 w-full max-w-[1440px] mx-auto">
+                <div class="text-2xl font-black text-[#0051d5]">TechBite</div>
+                <nav class="hidden md:flex gap-8">
+                    <a class="text-[#973400] font-bold border-b-2 border-[#973400] pb-1" href="#">Home</a>
+                    <a class="text-slate-600" href="#">Categories</a>
+                    <a class="text-slate-600" href="#">Deals</a>
+                    <a class="text-slate-600" href="#">Orders</a>
+                </nav>
+                <div class="flex items-center gap-4">
+                    <span class="material-symbols-outlined text-on-surface-variant">shopping_cart</span>
+                    <span class="material-symbols-outlined text-on-surface-variant">person</span>
+                </div>
+            </div>
+        </header>
+        <!-- Main Content Dummy -->
+        <main class="pt-24 px-8 max-w-[1440px] mx-auto grid grid-cols-12 gap-6">
+            <section class="col-span-12 rounded-xl h-96 bg-surface-container-high flex items-center justify-center">
+                <h1 class="text-6xl font-extrabold tracking-tight">Summer Snack Collection</h1>
+            </section>
+            <div class="col-span-4 h-64 bg-surface-container-lowest rounded-xl"></div>
+            <div class="col-span-4 h-64 bg-surface-container-lowest rounded-xl"></div>
+            <div class="col-span-4 h-64 bg-surface-container-lowest rounded-xl"></div>
+        </main>
+    </div>
+    <!-- Active UI Overlay Layer -->
+    <div class="relative z-50 min-h-screen">
+        <!-- Header with Active Search Bar -->
+        <header class="bg-transparent w-full">
+            <div class="flex justify-between items-center px-8 py-4 w-full max-w-[1440px] mx-auto">
+                <!-- Brand Anchor -->
+                <div class="flex items-center gap-12">
+                    <div class="text-2xl font-black text-[#0051d5] font-headline">TechBite</div>
+                    <nav class="hidden lg:flex items-center gap-6">
+                        <a class="text-sm font-bold text-on-surface/70 hover:text-primary transition-colors"
+                            href="#">Contact</a>
+                        <a class="text-sm font-bold text-on-surface/70 hover:text-primary transition-colors"
+                            href="#">Policies</a>
+                    </nav>
+                </div>
+                <!-- Active Search Context -->
+                <div class="relative flex-1 max-w-xl mx-8">
+                    <div class="relative group">
+                        <input
+                            class="w-full bg-white border-2 border-[#ff8c42] rounded-full py-3 pl-12 pr-6 shadow-lg text-on-surface font-medium focus:outline-none focus:ring-0 transition-all"
+                            placeholder="Search snacks..." type="text" value="Khô" />
+                        <span
+                            class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#ff8c42]">search</span>
+                    </div>
+                    <!-- Search Suggest Dropdown -->
+                    <div
+                        class="absolute top-[calc(100%+12px)] left-0 w-full bg-surface-container-lowest rounded-2xl shadow-2xl border border-outline-variant/10 overflow-hidden py-2">
+                        <div class="px-4 py-2 border-b border-surface-container">
+                            <p class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+                                Recommended Results</p>
+                        </div>
+                        <div class="flex flex-col">
+                            <!-- Item 1 -->
+                            <div
+                                class="flex items-center gap-4 px-4 py-3 hover:bg-surface-container-low cursor-pointer transition-colors group">
+                                <div class="w-12 h-12 rounded-lg bg-surface-variant flex-shrink-0 overflow-hidden">
+                                    <img class="w-full h-full object-cover"
+                                        data-alt="Close up of spicy dried chicken jerky with lime leaves on a rustic plate with warm lighting"
+                                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuBFp6c2UWzb07DKRCHlCaIRo9Q_C5ItdcMNMeJA6TMKogMjdatTD7YZoaFHQMjMS0bmCJH6AEmpZbjXpNBsiOFRCjXY-F5_mm5qCCg2rK4CF1fXe9czRbr7z44d_lbfmmLvDz4lLhGD5fWqxLo4CflDvfYrF5m7RlHqRbNva-exBgzV3NEXkh6UOvFEnRssTT1gbUQtLHMjYo7z8PviddqnqfNVWjmhoJxH45heURaH_JWRJrt4cBD8ZfBStf2kCaTMcH5FfMr2xwc" />
+                                </div>
+                                <div class="flex-1">
+                                    <h4
+                                        class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors">
+                                        Khô Gà Lá Chanh Xé Cay</h4>
+                                    <p class="text-xs text-on-surface-variant">Best Seller</p>
+                                </div>
+                                <div class="text-sm font-extrabold text-tertiary">45.000đ</div>
+                            </div>
+                            <!-- Item 2 -->
+                            <div
+                                class="flex items-center gap-4 px-4 py-3 hover:bg-surface-container-low cursor-pointer transition-colors group">
+                                <div class="w-12 h-12 rounded-lg bg-surface-variant flex-shrink-0 overflow-hidden">
+                                    <img class="w-full h-full object-cover"
+                                        data-alt="Traditional Vietnamese beef jerky strips on a wooden platter with herbs and spices"
+                                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuAB2MERxiizRAZd6LaBB8eCghbLGoUE4VgfiAlWLo7JDqHWiKaMiuhIc9cFI_9nVjg8J6bDoi1WjjD8_1ehVYLewboBGzYpDKMW5wODpzJUxMvlXzKTp38wQUvKXRofVqhkMEMlgsXtw4XcnJo6bKc7a0RDJ20qOXp4QJbH2IVM70yQ0RI60otRL1shEHU0J_dmPuqdbX6vXCGxGqvWAN612KFsHPbcwQD6QRiaB0-RSQQm6ZP3_SjHv8EbMseDO_WZ20o-pP6fLoo" />
+                                </div>
+                                <div class="flex-1">
+                                    <h4
+                                        class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors">
+                                        Khô Bò Miền Tây Sợi Mềm</h4>
+                                    <p class="text-xs text-on-surface-variant">Authentic Recipe</p>
+                                </div>
+                                <div class="text-sm font-extrabold text-tertiary">85.000đ</div>
+                            </div>
+                            <!-- Item 3 -->
+                            <div
+                                class="flex items-center gap-4 px-4 py-3 hover:bg-surface-container-low cursor-pointer transition-colors group">
+                                <div class="w-12 h-12 rounded-lg bg-surface-variant flex-shrink-0 overflow-hidden">
+                                    <img class="w-full h-full object-cover"
+                                        data-alt="Crispy rice crackers topped with savory dried pork floss, golden brown texture"
+                                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDb8Q3txNubQsAg98DOpbgq1dbb2XOUP3LvoTlGjUCFH7sIZfu_5H1vKUAK2oX3ohgjrFPOqn48thw8TNXbaPaes247A6ie9KselG5Lj0pH22phPg0dw2fp1Jok2VpXQc5sQvbAk8n8zzN-YkmK0ttSim6E9gm4I41HAw6s5qxgX_vFIWB_cd8GAmYvJn0zIh7nmjkkgAhh3q_VoX7whMlFcybLxTl90hETuNr3EOP1ueseX5SQ_Ft7e5_9oiU1SGsTVpWmjnDpB_U" />
+                                </div>
+                                <div class="flex-1">
+                                    <h4
+                                        class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors">
+                                        Cơm Cháy Siêu Chà Bông</h4>
+                                    <p class="text-xs text-on-surface-variant">Top Rated Snack</p>
+                                </div>
+                                <div class="text-sm font-extrabold text-tertiary">25.000đ</div>
+                            </div>
+                            <!-- Item 4 -->
+                            <div
+                                class="flex items-center gap-4 px-4 py-3 hover:bg-surface-container-low cursor-pointer transition-colors group">
+                                <div class="w-12 h-12 rounded-lg bg-surface-variant flex-shrink-0 overflow-hidden">
+                                    <img class="w-full h-full object-cover"
+                                        data-alt="Shredded steamed squid marinated in coconut water, light and airy texture"
+                                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMwOjqnLdDtztQPUJHr3ry2y4pNdoqjZLFLoWanaeIiOF_6XAdbEbxxMy8Ep7FsKZ75z7QmCjILzmlgcEmiughXYiJ8afDlcqPMyjacLRe_x3T2qU7MiFbKnhixV-i0hP_HvQAze3LRoal0EW5ErGVoJntQn10oHr3d-bVt_0E-sV7SX6L4PMqhZ8ppnIkHTi90n-hwmZ_B5_G-Nspecfxg3g0sr_3qKCOziGhqdg_T0SSbr42WA_2Evgu_ZzdA6Mc4KGYXkk7N74" />
+                                </div>
+                                <div class="flex-1">
+                                    <h4
+                                        class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors">
+                                        Mực Hấp Nước Dừa Xé Sợi</h4>
+                                    <p class="text-xs text-on-surface-variant">Seafood Special</p>
+                                </div>
+                                <div class="text-sm font-extrabold text-tertiary">65.000đ</div>
+                            </div>
+                            <!-- Item 5 -->
+                            <div
+                                class="flex items-center gap-4 px-4 py-3 hover:bg-surface-container-low cursor-pointer transition-colors group">
+                                <div class="w-12 h-12 rounded-lg bg-surface-variant flex-shrink-0 overflow-hidden">
+                                    <img class="w-full h-full object-cover"
+                                        data-alt="Golden crispy French fries dusted with yellow cheese powder in a modern container"
+                                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuClFwAJGnu7x55d12ZbrmPHq62k1uoiArKphEzKvwEOY8Q_sWTvlzG0ZThbT5xNNaOjbdjMQ8cxQSKdR4hZ8JZsnGaa59BEuEZBUzy4pFa5BGQAymKQXZtkUZhOBXnWJzdyvciCqsRd_PZyAEx_M4Oe2KKScaLvTLfGu_yffYU9EaoQ0QyRGkZGSmhemUQ9cxcHVwHk_AfSHGI6WcxCHjl6LMqt1PS1zKv9JG3JetNvfTM3KxhgJzCssE9Uw2G1nxAUgw6p7exSvFY" />
+                                </div>
+                                <div class="flex-1">
+                                    <h4
+                                        class="text-sm font-bold text-on-surface group-hover:text-primary transition-colors">
+                                        Khoai Tây Chiên Vị Phô Mai</h4>
+                                    <p class="text-xs text-on-surface-variant">Popular Quick Bite</p>
+                                </div>
+                                <div class="text-sm font-extrabold text-tertiary">20.000đ</div>
+                            </div>
+                        </div>
+                        <div class="px-4 py-3 bg-surface-container-low flex justify-center">
+                            <button
+                                class="text-xs font-bold text-secondary uppercase tracking-widest flex items-center gap-1 hover:gap-2 transition-all">
+                                See all results
+                                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Secondary Actions -->
+                <div class="flex items-center gap-4">
+                    <button
+                        class="bg-secondary text-white px-6 py-2.5 rounded-full font-bold text-sm shadow-lg shadow-secondary/20 hover:scale-105 active:scale-95 transition-all">
+                        Login
+                    </button>
+                    <div
+                        class="relative p-2.5 bg-surface-container-highest rounded-full text-on-surface cursor-pointer hover:bg-surface-variant transition-colors">
+                        <span class="material-symbols-outlined">shopping_bag</span>
+                        <span
+                            class="absolute -top-1 -right-1 bg-tertiary text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-black">2</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <!-- Dimming Layer for Body Content -->
+        <div class="fixed inset-x-0 bottom-0 top-[88px] bg-black/10 backdrop-blur-[2px] z-[-1]"></div>
+    </div>
+    <!-- Bottom Nav Bar (Hidden on Desktop but following schema) -->
+    <nav
+        class="md:hidden fixed bottom-0 left-0 w-full z-50 bg-white/90 backdrop-blur-lg flex justify-around items-center px-4 pb-6 pt-2 rounded-t-[24px] shadow-[0_-10px_30px_rgba(0,0,0,0.03)]">
+        <div class="flex flex-col items-center justify-center text-slate-400 p-2">
+            <span class="material-symbols-outlined">home</span>
+            <span class="text-[10px] font-bold uppercase tracking-widest mt-1">Home</span>
+        </div>
+        <div
+            class="flex flex-col items-center justify-center bg-[#973400] text-white rounded-full p-3 mb-2 scale-110 shadow-lg shadow-[#973400]/20">
+            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">search</span>
+            <span class="text-[10px] font-bold uppercase tracking-widest mt-0.5">Search</span>
+        </div>
+        <div class="flex flex-col items-center justify-center text-slate-400 p-2">
+            <span class="material-symbols-outlined">shopping_bag</span>
+            <span class="text-[10px] font-bold uppercase tracking-widest mt-1">Cart</span>
+        </div>
+        <div class="flex flex-col items-center justify-center text-slate-400 p-2">
+            <span class="material-symbols-outlined">person</span>
+            <span class="text-[10px] font-bold uppercase tracking-widest mt-1">Profile</span>
+        </div>
+    </nav>
+</body>
+
+</html>

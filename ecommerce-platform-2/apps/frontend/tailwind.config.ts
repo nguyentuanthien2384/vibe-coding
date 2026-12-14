@@ -1,0 +1,72 @@
+import type { Config } from "tailwindcss";
+
+const config: Config = {
+  content: [
+    "./app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./components/**/*.{js,ts,jsx,tsx,mdx}",
+  ],
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "secondary-fixed": "#dbe1ff",
+        "surface-container": "#edeeef",
+        "primary-fixed": "#ffdbce",
+        "surface-container-lowest": "#ffffff",
+        "primary-container": "#c04400",
+        "error": "#ba1a1a",
+        "surface": "#f8f9fa",
+        "inverse-on-surface": "#f0f1f2",
+        "outline": "#737686",
+        "tertiary": "#ae0010",
+        "inverse-primary": "#ffb599",
+        "on-secondary-fixed-variant": "#003ea8",
+        "tertiary-container": "#d52022",
+        "secondary": "#0051d5",
+        "on-error-container": "#93000a",
+        "on-primary-fixed-variant": "#7f2b00",
+        "surface-bright": "#f8f9fa",
+        "on-background": "#191c1d",
+        "on-surface": "#191c1d",
+        "secondary-container": "#316bf3",
+        "on-error": "#ffffff",
+        "on-tertiary-fixed": "#410002",
+        "primary": "#973400",
+        "on-primary-container": "#ffede7",
+        "primary-fixed-dim": "#ffb599",
+        "outline-variant": "#c3c6d7",
+        "on-secondary-fixed": "#00174b",
+        "surface-dim": "#d9dadb",
+        "on-tertiary-container": "#ffecea",
+        "on-tertiary": "#ffffff",
+        "secondary-fixed-dim": "#b4c5ff",
+        "surface-variant": "#e1e3e4",
+        "error-container": "#ffdad6",
+        "surface-tint": "#a73a00",
+        "on-primary": "#ffffff",
+        "on-secondary": "#ffffff",
+        "on-tertiary-fixed-variant": "#93000b",
+        "on-secondary-container": "#fefcff",
+        "tertiary-fixed": "#ffdad6",
+        "surface-container-highest": "#e1e3e4",
+        "surface-container-high": "#e7e8e9",
+        "surface-container-low": "#f3f4f5",
+        "inverse-surface": "#2e3132",
+        "background": "#f8f9fa",
+        "tertiary-fixed-dim": "#ffb4ab",
+        "on-surface-variant": "#434655",
+        "on-primary-fixed": "#370e00"
+      },
+      fontFamily: {
+        headline: ["var(--font-plus-jakarta)"],
+        body: ["var(--font-plus-jakarta)"],
+        label: ["var(--font-plus-jakarta)"],
+      },
+    },
+  },
+  plugins: [
+    require('@tailwindcss/typography'),
+  ],
+};
+
+export default config;

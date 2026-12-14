@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 40px auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .header { padding: 32px; text-align: center; }
+        .logo { font-size: 24px; font-weight: bold; color: #ff8c42; text-decoration: none; }
+        .content { padding: 0 32px 32px; color: #333333; line-height: 1.6; }
+        .greeting { font-size: 20px; font-weight: 600; margin-bottom: 16px; }
+        .message-box { background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; margin: 24px 0; }
+        .btn { display: inline-block; background-color: #ff8c42; color: #ffffff; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; margin-top: 16px; }
+        .footer { padding: 32px; background-color: #f9fafb; text-align: center; font-size: 14px; color: #6b7280; }
+        .order-info { margin-top: 16px; border-top: 1px dashed #e5e7eb; padding-top: 16px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="#" class="logo">TechBite</a>
+        </div>
+        <div class="content">
+            <div class="greeting">Cập nhật trạng thái thanh toán</div>
+            <div class="message-box">
+                <p>Thông tin thanh toán cho đơn hàng của bạn đã có sự thay đổi:</p>
+                <div class="order-info">
+                    <strong>Thông tin đơn hàng:</strong><br>
+                    Mã đơn hàng: <strong><%= locals.orderCode || 'N/A' %></strong><br>
+                    Số tiền: <strong><%= Number(locals.totalAmount).toLocaleString('vi-VN') %> đ</strong><br>
+                    Trạng thái hiện tại: <span style="color: #ff8c42; font-weight: 600; text-transform: uppercase;"><%= locals.paymentStatus || 'ĐANG XỬ LÝ' %></span>
+                </div>
+                <a href="<%= locals.frontendUrl || '#' %>/profile/orders" class="btn">Chi tiết đơn hàng</a>
+            </div>
+        </div>
+        <div class="footer">
+            &copy; 2026 TechBite. All rights reserved.<br>
+            Nếu bạn có bất kỳ thắc mắc nào, vui lòng liên hệ bộ phận hỗ trợ.
+        </div>
+    </div>
+</body>
+</html>

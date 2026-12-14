@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+
+<html class="light" lang="vi">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-bright": "#f8f9fa",
+                        "background": "#f8f9fa",
+                        "tertiary-container": "#d52022",
+                        "secondary-fixed": "#dbe1ff",
+                        "tertiary-fixed": "#ffdad6",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed-variant": "#93000b",
+                        "outline": "#737686",
+                        "inverse-primary": "#ffb599",
+                        "surface-dim": "#d9dadb",
+                        "tertiary": "#ae0010",
+                        "inverse-on-surface": "#f0f1f2",
+                        "error-container": "#ffdad6",
+                        "primary-fixed-dim": "#ffb599",
+                        "primary-fixed": "#ffdbce",
+                        "surface-tint": "#a73a00",
+                        "primary": "#973400",
+                        "inverse-surface": "#2e3132",
+                        "secondary-container": "#316bf3",
+                        "on-secondary-fixed": "#00174b",
+                        "surface-variant": "#e1e3e4",
+                        "secondary": "#0051d5",
+                        "on-tertiary-fixed": "#410002",
+                        "surface-container-low": "#f3f4f5",
+                        "on-tertiary": "#ffffff",
+                        "outline-variant": "#c3c6d7",
+                        "on-tertiary-container": "#ffecea",
+                        "on-surface-variant": "#434655",
+                        "on-error": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary-container": "#fefcff",
+                        "on-secondary": "#ffffff",
+                        "on-surface": "#191c1d",
+                        "on-background": "#191c1d",
+                        "on-secondary-fixed-variant": "#003ea8",
+                        "surface-container-high": "#e7e8e9",
+                        "surface": "#f8f9fa",
+                        "primary-container": "#c04400",
+                        "on-primary-fixed": "#370e00",
+                        "on-primary-container": "#ffede7",
+                        "surface-container": "#edeeef",
+                        "tertiary-fixed-dim": "#ffb4ab",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed-dim": "#b4c5ff",
+                        "surface-container-highest": "#e1e3e4",
+                        "on-primary-fixed-variant": "#7f2b00"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Plus Jakarta Sans"],
+                        "label": ["Plus Jakarta Sans"]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .ghost-border {
+            border: 1px solid rgba(195, 198, 215, 0.15);
+        }
+    </style>
+</head>
+
+<body class="bg-surface text-on-surface min-h-screen flex flex-col">
+    <!-- HEADER (TopNavBar) from SCREEN_4 -->
+    <nav class="sticky top-0 w-full z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-sm dark:shadow-none">
+        <div class="flex justify-between items-center px-6 py-4 max-w-7xl mx-auto gap-4">
+            <!-- Brand Logo -->
+            <div class="flex items-center">
+                <span class="text-2xl font-black tracking-tight text-blue-600 dark:text-blue-400">TechBite</span>
+            </div>
+            <!-- Search Bar -->
+            <div class="flex-1 max-w-xl hidden md:flex relative group">
+                <span
+                    class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">search</span>
+                <input
+                    class="w-full rounded-full border-none bg-surface-container-high px-12 py-2.5 shadow-inner focus:bg-surface-container-lowest focus:ring-2 focus:ring-secondary/20 transition-all outline-none text-sm"
+                    placeholder="Nhập tên laptop, điện thoại cần tìm..." type="text" />
+            </div>
+            <!-- Trailing Actions -->
+            <div class="flex items-center gap-4">
+                <a class="hidden lg:block text-slate-600 dark:text-slate-400 font-medium hover:text-blue-600 dark:hover:text-blue-400 transition-all"
+                    href="#">Contact</a>
+                <a class="hidden lg:block text-slate-600 dark:text-slate-400 font-medium hover:text-blue-600 dark:hover:text-blue-400 transition-all"
+                    href="#">Policies</a>
+                <button
+                    class="px-6 py-2 bg-secondary text-on-secondary rounded-full font-bold text-sm hover:bg-secondary-container transition-all active:scale-95 duration-200">
+                    Login
+                </button>
+                <div class="relative group">
+                    <button
+                        class="p-2.5 bg-surface-container-low rounded-full hover:bg-surface-container-high transition-all active:scale-90 duration-200">
+                        <span class="material-symbols-outlined text-on-surface-variant"
+                            data-icon="shopping_cart">shopping_cart</span>
+                    </button>
+                    <span
+                        class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-tertiary text-on-tertiary rounded-full text-[10px] font-bold flex items-center justify-center">3</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <main class="flex-grow flex items-center justify-center px-4 py-12 relative overflow-hidden">
+        <!-- Visual Decoration (Asymmetric Editorial Style) -->
+        <div class="fixed top-20 right-0 -z-10 opacity-10 pointer-events-none hidden lg:block">
+            <div class="text-[20rem] font-extrabold tracking-tighter text-secondary leading-none select-none">BITE</div>
+        </div>
+        <div class="fixed bottom-0 left-0 -z-10 opacity-5 pointer-events-none hidden lg:block">
+            <div class="w-96 h-96 bg-primary-container rounded-full blur-[120px]"></div>
+        </div>
+        <div
+            class="w-full max-w-[480px] bg-surface-container-lowest rounded-xl p-8 md:p-10 shadow-[0_40px_40px_-15px_rgba(25,28,29,0.04)] relative z-10">
+            <div class="mb-10 text-center">
+                <h1 class="text-3xl font-bold tracking-tight text-on-surface mb-2">Tạo tài khoản</h1>
+                <p class="text-on-surface-variant body-md">Tham gia cộng đồng công nghệ TechBite ngay hôm nay.</p>
+            </div>
+            <form class="space-y-5">
+                <!-- Full Name -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-on-surface-variant tracking-wide ml-1">Họ và
+                        tên</label>
+                    <input
+                        class="w-full px-5 py-4 rounded-xl bg-surface-container-high border-none focus:ring-2 focus:ring-secondary/20 focus:bg-surface-container-lowest transition-all placeholder:text-outline/50 outline-none"
+                        placeholder="Nguyễn Văn A" type="text" />
+                </div>
+                <!-- Email -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-on-surface-variant tracking-wide ml-1">Email</label>
+                    <input
+                        class="w-full px-5 py-4 rounded-xl bg-surface-container-high border-none focus:ring-2 focus:ring-secondary/20 focus:bg-surface-container-lowest transition-all placeholder:text-outline/50 outline-none"
+                        placeholder="example@techbite.vn" type="email" />
+                </div>
+                <!-- Phone Number -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-on-surface-variant tracking-wide ml-1">Số điện
+                        thoại</label>
+                    <input
+                        class="w-full px-5 py-4 rounded-xl bg-surface-container-high border-none focus:ring-2 focus:ring-secondary/20 focus:bg-surface-container-lowest transition-all placeholder:text-outline/50 outline-none"
+                        placeholder="090 123 4567" type="tel" />
+                </div>
+                <!-- Password -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-on-surface-variant tracking-wide ml-1">Mật
+                        khẩu</label>
+                    <div class="relative">
+                        <input
+                            class="w-full px-5 py-4 rounded-xl bg-surface-container-high border-none focus:ring-2 focus:ring-secondary/20 focus:bg-surface-container-lowest transition-all placeholder:text-outline/50 outline-none"
+                            placeholder="••••••••" type="password" />
+                        <span
+                            class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant cursor-pointer select-none">visibility</span>
+                    </div>
+                </div>
+                <!-- Confirm Password -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-semibold text-on-surface-variant tracking-wide ml-1">Xác nhận mật
+                        khẩu</label>
+                    <input
+                        class="w-full px-5 py-4 rounded-xl bg-surface-container-high border-none focus:ring-2 focus:ring-secondary/20 focus:bg-surface-container-lowest transition-all placeholder:text-outline/50 outline-none"
+                        placeholder="••••••••" type="password" />
+                </div>
+                <!-- Terms -->
+                <div class="flex items-start gap-3 py-2">
+                    <input class="mt-1 rounded border-outline-variant text-primary focus:ring-primary" id="terms"
+                        type="checkbox" />
+                    <label class="text-sm text-on-surface-variant leading-relaxed" for="terms">
+                        Tôi đồng ý với các <span class="text-secondary font-medium cursor-pointer">Điều khoản dịch
+                            vụ</span> và <span class="text-secondary font-medium cursor-pointer">Chính sách bảo
+                            mật</span> của TechBite.
+                    </label>
+                </div>
+                <!-- Submit Button -->
+                <button
+                    class="w-full py-4 px-6 rounded-full bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold text-lg shadow-[0_12px_24px_-6px_rgba(151,52,0,0.3)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 mt-4"
+                    type="submit">
+                    Đăng ký
+                </button>
+            </form>
+            <div class="mt-8 text-center">
+                <p class="text-on-surface-variant body-md">
+                    Đã có tài khoản?
+                    <a class="text-secondary font-bold hover:underline ml-1" href="#">Đăng nhập ngay</a>
+                </p>
+            </div>
+        </div>
+    </main>
+    <!-- FOOTER from SCREEN_4 -->
+    <footer class="w-full bg-slate-50 dark:bg-slate-950 mt-16">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-12 px-8 py-16 max-w-7xl mx-auto">
+            <!-- Contact -->
+            <div class="flex flex-col gap-6">
+                <h4 class="font-headline font-bold text-gray-900 dark:text-white uppercase text-sm tracking-widest">
+                    THÔNG TIN LIÊN HỆ</h4>
+                <div class="flex flex-col gap-4 text-gray-600 dark:text-gray-400 font-body">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-secondary" style="font-size: 20px;">call</span>
+                        <span class="font-medium">Hotline: 1900 6789</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-secondary" style="font-size: 20px;">mail</span>
+                        <span class="font-medium">Email: cskh@techbite.vn</span>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-secondary"
+                            style="font-size: 20px;">location_on</span>
+                        <span class="font-medium leading-relaxed">Toà nhà Bitexco, Q.1, TP.HCM</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Policies -->
+            <div class="flex flex-col gap-6">
+                <h4 class="font-headline font-bold text-gray-900 dark:text-white uppercase text-sm tracking-widest">
+                    CHÍNH SÁCH</h4>
+                <ul class="flex flex-col gap-4 text-gray-600 dark:text-gray-400">
+                    <li><a class="hover:text-blue-600 transition-colors font-medium" href="#">Chính sách bảo hành</a>
+                    </li>
+                    <li><a class="hover:text-blue-600 transition-colors font-medium" href="#">Điều khoản dịch vụ</a>
+                    </li>
+                    <li><a class="hover:text-blue-600 transition-colors font-medium" href="#">Chính sách bảo mật thông
+                            tin</a></li>
+                </ul>
+            </div>
+            <!-- App Links -->
+            <div class="flex flex-col gap-6">
+                <h4 class="font-headline font-bold text-gray-900 dark:text-white uppercase text-sm tracking-widest">TẢI
+                    ỨNG DỤNG</h4>
+                <div class="flex flex-col gap-4">
+                    <button
+                        class="flex items-center justify-center gap-3 bg-inverse-surface text-inverse-on-surface px-6 py-3 rounded-xl hover:opacity-90 transition-all border border-outline/20">
+                        <span class="material-symbols-outlined">ios</span>
+                        <div class="text-left">
+                            <p class="text-[10px] uppercase opacity-70">Download on the</p>
+                            <p class="text-sm font-bold">App Store</p>
+                        </div>
+                    </button>
+                    <button
+                        class="flex items-center justify-center gap-3 bg-inverse-surface text-inverse-on-surface px-6 py-3 rounded-xl hover:opacity-90 transition-all border border-outline/20">
+                        <span class="material-symbols-outlined">play_arrow</span>
+                        <div class="text-left">
+                            <p class="text-[10px] uppercase opacity-70">Get it on</p>
+                            <p class="text-sm font-bold">Google Play</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="w-full py-8 border-t border-surface-variant/20 flex flex-col items-center justify-center gap-4">
+            <span class="text-lg font-bold text-blue-600">TechBite</span>
+            <p class="text-gray-600 dark:text-gray-400 uppercase font-bold text-xs tracking-widest">© 2024 TechBite. All
+                rights reserved.</p>
+        </div>
+    </footer>
+</body>
+
+</html>

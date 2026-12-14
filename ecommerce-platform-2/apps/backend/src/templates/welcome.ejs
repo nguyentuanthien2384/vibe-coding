@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 40px auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .header { padding: 32px; text-align: center; }
+        .logo { font-size: 24px; font-weight: bold; color: #ff8c42; text-decoration: none; }
+        .content { padding: 0 32px 32px; color: #333333; line-height: 1.6; }
+        .greeting { font-size: 20px; font-weight: 600; margin-bottom: 16px; }
+        .message-box { background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; margin: 24px 0; }
+        .btn { display: inline-block; background-color: #ff8c42; color: #ffffff; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; margin-top: 16px; }
+        .footer { padding: 32px; background-color: #f9fafb; text-align: center; font-size: 14px; color: #6b7280; }
+        .badge { display: inline-block; background-color: #A63D40; color: #ffffff; padding: 4px 12px; border-radius: 9999px; font-size: 12px; margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="#" class="logo">TechBite</a>
+        </div>
+        <div class="content">
+            <div class="greeting">Chào mừng bạn đến với TechBite!</div>
+            <div class="message-box">
+                <p>Cảm ơn bạn đã đăng ký tài khoản tại TechBite. Chúng tôi rất vui mừng khi có bạn trong cộng đồng công nghệ của mình.</p>
+                <p>Hãy bắt đầu khám phá những sản phẩm công nghệ mới nhất ngay hôm nay!</p>
+                <a href="<%= locals.frontendUrl || '#' %>/products" class="btn">Bắt đầu mua sắm</a>
+            </div>
+        </div>
+        <div class="footer">
+            &copy; 2026 TechBite. All rights reserved.<br>
+            Bạn nhận được email này vì đã đăng ký tài khoản tại TechBite.
+        </div>
+    </div>
+</body>
+</html>

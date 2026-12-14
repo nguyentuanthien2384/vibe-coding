@@ -1,0 +1,207 @@
+"use client";
+
+import Link from 'next/link';
+import { useState, useEffect } from 'react';
+import { usePathname, useSearchParams, useRouter } from 'next/navigation';
+
+import { CartDrawer, CartItemModel } from '@/components/cart/CartDrawer';
+import { SearchSuggest } from '@/components/search/SearchSuggest';
+import { useAuth } from '../providers/AuthProvider';
+import { useCart } from '../providers/CartProvider';
+import { getImageUrl } from '@/lib/utils';
+import { NotificationCenter } from './NotificationCenter';
+import { Suspense } from 'react';
+
+interface HeaderProps {
+  siteName?: string;
+  logo?: string;
+  menu?: Array<{ label: string; url: string }>;
+}
+
+export const Header = ({ siteName = "TechBite", logo, menu = [] }: HeaderProps) => {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const router = useRouter();
+  const { user, logout, isLoading: isAuthLoading } = useAuth();
+  const { 
+    items: cartItems, 
+    totalItems, 
+    isOpen: isCartOpen, 
+    openCart, 
+    closeCart,
+    updateQuantity,
+    removeItem
+  } = useCart();
+
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  // Đóng mobile menu khi chuyển trang hoặc thay đổi query search
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [pathname, searchParams]);
+
+  return (
+    <>
+      <nav className="sticky top-0 w-full z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-sm dark:shadow-none">
+        <div className="flex justify-between items-center px-6 py-4 max-w-7xl mx-auto gap-4">
+          {/* Brand Logo & Mobile Toggle */}
+          <div className="flex items-center gap-2">
+            <button
+              className="md:hidden p-2 -ml-2 text-on-surface-variant hover:bg-surface-container-high rounded-full transition-colors pt-4"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            >
+              <span className="material-symbols-outlined">{isMobileMenuOpen ? 'close' : 'menu'}</span>
+            </button>
+            <Link href="/" className="flex items-center gap-2">
+              {logo ? (
+                <img src={getImageUrl(logo)} alt={siteName} className="h-10 w-auto object-contain" />
+              ) : (
+                <span className="text-2xl font-black tracking-tight text-blue-600 dark:text-blue-400">
+                  {siteName}
+                </span>
+              )}
+            </Link>
+          </div>
+
+          {/* Search Bar (Desktop) */}
+          <div className="flex-1 max-w-xl hidden md:flex">
+            <SearchSuggest />
+          </div>
+
+          {/* Trailing Actions */}
+          <div className="flex items-center gap-3 md:gap-4">
+            {/* Desktop Menu */}
+            <div className="hidden lg:flex items-center gap-6 mr-4">
+              {menu.map((item, index) => (
+                <Link 
+                  key={index}
+                  className="text-slate-600 dark:text-slate-400 font-medium hover:text-blue-600 dark:hover:text-blue-400 transition-all" 
+                  href={item.url}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+
+            {isAuthLoading ? (
+              <div className="w-24 h-9 bg-surface-container-high animate-pulse rounded-full"></div>
+            ) : user ? (
+              <div className="flex items-center gap-4">
+                <Link 
+                  href="/profile" 
+                  className="hidden sm:flex items-center gap-2 px-4 py-2 hover:bg-surface-container-low rounded-full transition-all group"
+                >
+                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary transition-all">
+                    <span className="material-symbols-outlined text-primary text-lg group-hover:text-white transition-all">person</span>
+                  </div>
+                  <span className="text-sm font-bold text-on-surface">
+                    {user.fullName}
+                  </span>
+                </Link>
+                <button
+                  onClick={logout}
+                  className="px-6 py-2 bg-outline-variant text-on-surface rounded-full font-bold text-sm hover:bg-surface-container-high transition-all active:scale-95 duration-200"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <Link href="/login" className="px-6 py-2 bg-secondary text-on-secondary rounded-full font-bold text-sm hover:bg-secondary-container transition-all active:scale-95 duration-200 text-center">
+                Login
+              </Link>
+            )}
+
+            {user && (
+              <Suspense fallback={<div className="w-10 h-10 bg-surface-container-low rounded-full animate-pulse" />}>
+                <NotificationCenter />
+              </Suspense>
+            )}
+
+            <div className="relative group">
+              <button
+                onClick={openCart}
+                className="p-2 sm:p-2.5 bg-surface-container-low rounded-full hover:bg-surface-container-high transition-all active:scale-90 duration-200"
+              >
+                <span className="material-symbols-outlined text-on-surface-variant">shopping_cart</span>
+              </button>
+              {totalItems > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-tertiary text-on-tertiary rounded-full text-[10px] font-bold flex items-center justify-center animate-in zoom-in duration-300">
+                  {totalItems}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Menu Dropdown */}
+        {isMobileMenuOpen && (
+          <div className="absolute top-full left-0 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-surface-variant/20 shadow-lg md:hidden flex flex-col p-4 gap-4">
+            <div className="w-full">
+              <SearchSuggest />
+            </div>
+            <div className="flex flex-col gap-2 mt-2">
+              {menu.map((item, index) => (
+                <Link 
+                  key={index}
+                  className="px-4 py-3 font-medium hover:bg-surface-container-low rounded-lg transition-colors border-b border-surface-variant/10" 
+                  href={item.url}
+                >
+                  {item.label}
+                </Link>
+              ))}
+              
+              {user ? (
+                <div className="flex flex-col gap-2">
+                  <Link 
+                    href="/profile" 
+                    className="px-4 py-3 font-bold text-primary hover:bg-primary/5 rounded-lg transition-colors border-b border-surface-variant/10 flex items-center gap-3"
+                  >
+                    <span className="material-symbols-outlined">account_circle</span>
+                    Hồ sơ của tôi ({user.fullName})
+                  </Link>
+                  <button
+                    onClick={logout}
+                    className="mt-4 w-full py-3 bg-outline-variant text-on-surface rounded-xl font-bold text-sm hover:bg-surface-container-high transition-all active:scale-95 duration-200"
+                  >
+                    Đăng xuất
+                  </button>
+                </div>
+              ) : (
+                <Link
+                  href="/login"
+                  className="mt-4 w-full py-3 bg-secondary text-on-secondary rounded-xl font-bold text-sm hover:bg-secondary-container transition-all active:scale-95 duration-200 text-center"
+                >
+                  Login
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
+      </nav>
+
+      {/* Tích hợp Cart Drawer */}
+      <CartDrawer
+        isOpen={isCartOpen}
+        onClose={closeCart}
+        items={cartItems.map(item => ({
+          id: item.id.toString(),
+          productId: item.productId.toString(),
+          name: item.name,
+          price: item.salePrice || item.price,
+          quantity: item.quantity,
+          thumbnail: {
+            url: getImageUrl(item.imageUrl),
+            altText: item.name
+          }
+        }))}
+        onUpdateQuantity={(id, newQuantity) => updateQuantity(id, newQuantity)}
+        onRemove={(id) => removeItem(id)}
+        onCheckout={() => {
+          closeCart();
+          router.push('/checkout');
+        }}
+      />
+    </>
+  );
+};
+

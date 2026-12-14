@@ -1,0 +1,86 @@
+"use client";
+
+import { useState, useEffect, useRef } from "react";
+import { SearchSuggestDropdown } from "./SearchSuggestDropdown";
+import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { fetchSearchSuggest } from "@/lib/api";
+import debounce from "lodash/debounce";
+
+export const SearchSuggest = () => {
+  const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+
+  // Xử lý debounce query
+  const debouncedSetQuery = useRef(
+    debounce((value: string) => {
+      setDebouncedQuery(value);
+    }, 500)
+  ).current;
+
+  useEffect(() => {
+    debouncedSetQuery(query);
+  }, [query, debouncedSetQuery]);
+
+  // Fetch dữ liệu bằng Tanstack Query
+  const { data: results = [], isLoading } = useQuery({
+    queryKey: ["search-suggest", debouncedQuery],
+    queryFn: () => fetchSearchSuggest(debouncedQuery),
+    enabled: debouncedQuery.trim().length > 0,
+  });
+
+  // Xử lý click outside để đóng dropdown
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Điều khiển hiển thị dropdown
+  useEffect(() => {
+    if (query.trim().length > 0) {
+      setIsOpen(true);
+    } else {
+      setIsOpen(false);
+    }
+  }, [query]);
+
+  const handleSeeAll = () => {
+    router.push(`/search?q=${encodeURIComponent(query)}`);
+    setIsOpen(false);
+  };
+
+  return (
+    <div ref={containerRef} className="flex-1 max-w-xl relative group">
+      <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant z-10">
+        search
+      </span>
+      <input
+        type="text"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        onFocus={() => query.trim().length > 0 && setIsOpen(true)}
+        placeholder="Nhập món bạn đang thèm..."
+        className={`w-full rounded-full bg-surface-container-high px-12 py-2.5 transition-all outline-none text-sm border-2 ${
+          isOpen ? "bg-white border-primary ring-4 ring-primary/10 shadow-sm" : "border-transparent focus:bg-white focus:border-primary/20"
+        }`}
+      />
+      
+      {isOpen && (
+        <SearchSuggestDropdown
+          items={results}
+          isLoading={isLoading}
+          onSeeAll={handleSeeAll}
+          onItemClick={() => setIsOpen(false)}
+        />
+      )}
+    </div>
+  );
+};

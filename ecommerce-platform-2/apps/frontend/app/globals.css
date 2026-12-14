@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-surface text-on-surface font-body min-h-screen flex flex-col;
+  }
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+}
+
+.editorial-spacing {
+  letter-spacing: -0.04em;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Editor Styles */
+.editor-content {
+  color: var(--on-surface);
+  line-height: 1.7;
+}
+.editor-content h1,
+.editor-content h2,
+.editor-content h3,
+.editor-content h4 {
+  color: var(--on-surface);
+  font-weight: 800;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+}
+.editor-content h1 { font-size: 2.25rem; line-height: 2.5rem; }
+.editor-content h2 { font-size: 1.875rem; line-height: 2.25rem; }
+.editor-content h3 { font-size: 1.5rem; line-height: 2rem; }
+.editor-content h4 { font-size: 1.25rem; line-height: 1.75rem; }
+
+.editor-content p {
+  margin-top: 1em;
+  margin-bottom: 1em;
+}
+
+.editor-content strong,
+.editor-content b {
+  font-weight: 700;
+  color: var(--on-surface);
+}
+
+.editor-content em,
+.editor-content i {
+  font-style: italic;
+}
+
+.editor-content ul {
+  list-style-type: disc;
+  padding-left: 1.5em;
+  margin-top: 1em;
+  margin-bottom: 1em;
+}
+
+.editor-content ol {
+  list-style-type: decimal;
+  padding-left: 1.5em;
+  margin-top: 1em;
+  margin-bottom: 1em;
+}
+
+.editor-content li {
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+.editor-content blockquote {
+  border-left: 4px solid var(--secondary);
+  padding-left: 1em;
+  margin-left: 0;
+  font-style: italic;
+  color: var(--outline);
+  background-color: var(--surface-container-low);
+  padding-top: 0.5em;
+  padding-bottom: 0.5em;
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.editor-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  margin: 1.5em 0;
+}
+
+.editor-content a {
+  color: var(--secondary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.editor-content a:hover {
+  opacity: 0.8;
+}

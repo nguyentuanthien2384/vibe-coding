@@ -1,0 +1,67 @@
+# Nhật Ký Hoàn Thành
+
+- **[2026-04-11 11:33]**: Đã hoàn thành khởi tạo Next.js App Router và code UI trang chủ Techbite (Header responsive, Hero, Danh mục, Sản phẩm) dựa trên bản vẽ Stitch.
+- **[2026-04-11 12:07]**: Đã hoàn thành UI Cart Drawer (Stitch), thêm slide animation, tích hợp click mở Drawer và đồng bộ số lượng sản phẩm lên Header.
+- **[2026-04-13 15:59]**: Đã khắc phục triệt để lỗi PrismaClient bằng cách dùng bản v6.x kết nối trực tiếp DB thật, cấu hình DATABASE_URL và seed dữ liệu cho Banner, Category, Product.
+- **[2026-04-13 16:00]**: Đã hoàn thành các API Endpoints trang Home: Lấy danh sách thành công Banners, Categories và Featured Products từ Live Database.
+- **[2026-04-13 16:19]**: Đã hoàn thành các APIs cho cụm Product List (Products, Categories, Banners). Hoàn tất cấu hình Schema DB, caching và gieo mầm dữ liệu (seed) thành công.
+- **[2026-04-15 08:22]**: Đã hoàn thành refactor UI trang Product List sang Server Component, đồng bộ State với URL Search Params và sử dụng React useTransition để điều hướng mượt mà không load lại trang.
+- **[2026-04-15 08:44]**: Đã tích hợp API Banner cho trang Product List. Banner được fetch từ Backend theo vị trí `PRODUCT_LIST_TOP` và hiển thị động trên giao diện thay cho dữ liệu hardcode.
+- **[2026-04-18 09:15]**: Đã hoàn thành bản quy hoạch Back-end (`product-detail-plan.md`) và cập nhật Schema Prisma để hỗ trợ đầy đủ thông tin chi tiết sản phẩm (gallery, mô tả).
+- **[2026-04-18 09:16]**: Đã triển khai API `GET /api/v1/products/:identifier` hỗ trợ Slug/ID, tích hợp Redis Caching. Hoàn tất seeding dữ liệu sản phẩm đầy đủ.
+- **[2026-04-18 09:17]**: Đã xây dựng hoàn tất UI Chi tiết sản phẩm theo mockup cao cấp, bao gồm ProductGallery tương tác, ProductInfo chuẩn SEO và Story Section. Đã fix lỗi TypeScript toàn hệ thống.
+- **[2026-04-20 17:58]**: Đã hoàn tất Module Profile & Auth: Tích hợp API lấy thông tin user, xây dựng chức năng cập nhật hồ sơ và đổi mật khẩu. Triển khai cơ chế Token Versioning giúp thu hồi toàn bộ phiên đăng nhập cũ trên mọi thiết bị ngay lập tức khi đổi mật khẩu thành công.
+- **[2026-04-20 18:03]**: Đã thực thi cập nhật Schema Prisma và đồng bộ Database thành công. Thêm model `Cart`, `CartItem` và thiết lập các quan hệ logic với `User`, `Product`.
+- **[2026-04-20 18:05]**: Đã hoàn tất triển khai cụm API Giỏ hàng (`CartController`, `CartService`) với đầy đủ các tính năng: Lấy giỏ hàng, Thêm/Sửa/Xóa sản phẩm. Tích hợp sẵn cơ chế Inventory Guard và Redis Caching để tối ưu hiệu năng.
+- **[2026-04-20 18:08]**: Đã hoàn tất tích hợp Giỏ hàng trên Frontend. Hỗ trợ đầy đủ: Lưu trữ Local Storage cho khách (Guest), tự động đồng bộ (Sync) giỏ hàng khi đăng nhập, tích hợp API Backend khi đã có tài khoản. Đã kết nối nút "Thêm vào giỏ" ở tất cả các màn hình.
+- **[2026-04-20 18:09]**: Đã khắc phục lỗi `useCart is not a function` bằng cách thêm chỉ thị `"use client";` vào `ProductCard.tsx`, chuyển đổi thành Client Component hợp lệ.
+- **[2026-04-20 18:12]**: Đã khắc phục lỗi `401 Unauthorized` cho các API giỏ hàng bằng cách: (1) Cập nhật `AuthGuard` ở Backend hỗ trợ lấy token từ Cookie; (2) Cấu hình `clientFetch` ở Frontend tự động gửi kèm thông tin xác thực (`credentials: 'include'`).
+- **[2026-04-20 18:14]**: Đã khắc phục lỗi trống giỏ hàng ở Frontend bằng cách bọc dữ liệu trả về của API `GET /cart` vào trường `data` cho đồng nhất với các API khác và đúng mong đợi của `CartProvider`.
+- **[2026-04-20 18:16]**: Đã triển khai cơ chế "Đồng bộ ngược" (Reverse Sync): Khi người dùng đăng xuất, toàn bộ sản phẩm trong giỏ hàng từ tài khoản sẽ được lưu xuống `LocalStorage` để họ có thể tiếp tục mua sắm dưới tư cách khách mà không bị mất dữ liệu.
+- **[2026-04-20 18:18]**: Đã sửa lỗi không thể cập nhật/xóa sản phẩm trong giỏ hàng khách (LocalStorage) bằng cách chuyển cơ chế so sánh ID sang dạng chuỗi (String), đảm bảo khớp kiểu dữ liệu giữa Provider và UI.
+- **[2026-04-21 12:40]**: Đã hoàn thành bản quy hoạch Frontend (`07-checkout-plan.md`) dựa trên Ý tưởng Checkout Page.
+- **[2026-04-21 12:42]**: Đã thiết lập Đặc tả Thiết kế (Machine-to-Machine Brief) cho trang Thanh toán, bao gồm hệ thống lưới, thông số component, bảng màu và dữ liệu mẫu (mock data).
+- **[2026-04-21 14:55]**: Đã gắn nút "Thanh Toán" trong Cart Drawer điều hướng thực tế đến `/checkout` thay vì hiển thị `alert()` placeholder.
+- **[2026-04-21 15:00]**: Đã tạo `PaymentResultModal` hỗ trợ 2 chế độ: COD (thông báo giao hàng) và QR Code (hiển thị mã QR + đồng hồ đếm ngược 5 phút + nút tải ảnh). Modal được render trực tiếp trong `CheckoutProvider`.
+- **[2026-04-21 15:03]**: Tích hợp **VietQR API** thật vào backend (`orders.service.ts`). Sau khi đặt hàng QR, hệ thống tự động tạo URL QR chuyển khoản ngân hàng chuẩn NAPAS với đúng số tiền và mã đơn hàng.
+- **[2026-04-21 15:05]**: Sửa lỗi race condition: Sau khi đặt hàng, `clearCart()` làm giỏ trống gây redirect về `/products`. Đã dùng `isOrderPlacedRef` flag để chặn redirect khi đơn hàng vừa được đặt thành công.
+- **[2026-04-21 15:08]**: Sửa nút tải QR Code bị redirect thay vì tải file — chuyển sang fetch-to-Blob approach để vượt qua giới hạn CORS của cross-origin URL.
+- **[2026-04-21 15:10]**: Thêm chức năng "Mua Ngay" vào trang Chi tiết sản phẩm: tự động thêm vào giỏ hàng rồi chuyển hướng thẳng đến `/checkout`, kèm loading state và guard chống double-click.
+- **[2026-04-21 15:47]**: Đã hoàn tất tích hợp Lịch sử đơn hàng: Xây dựng API lấy danh sách đơn hàng (hỗ trợ phân trang), trang xem tất cả đơn hàng tại `/profile/orders` và trang Chi tiết đơn hàng chuyên sâu. Toàn bộ trạng thái Đơn hàng và Thanh toán đã được đồng bộ chuẩn xác với cơ sở dữ liệu.
+- **[2026-04-21 21:52]**: Hoàn thành chức năng Theo dõi đơn hàng (Timeline vận chuyển) và Mua lại (Reorder) tại trang cá nhân. Cập nhật UI Order History với nút tương tác thông minh, tự động thêm lại sản phẩm vào giỏ và đồng bộ trạng thái thời gian thực.
+- **[2026-04-21 21:58]**: Đã hoàn thành hệ thống Quản lý địa chỉ nhận hàng: (1) Backend CRUD với logic "Địa chỉ mặc định" thông minh; (2) UI Profile Address Management cao cấp; (3) Tích hợp Address Selector vào Checkout, hỗ trợ tự động điền từ địa chỉ đã lưu hoặc nhập mới linh hoạt.
+- **[2026-04-21 22:27]**: Đã hoàn thành trang danh sách sản phẩm theo danh mục (`/category/[slug]`). Cập nhật Backend hỗ trợ lọc theo slug. Đồng bộ logic highlight danh mục, hỗ trợ chuyển hướng linh hoạt giữa `/products` và trang danh mục, và cập nhật liên kết trên toàn bộ UI (Home & Breadcrumbs).
+- **[2026-04-22 00:41]**: Đã hoàn thành hệ thống Email Notification (BullMQ/Redis): Tự động gửi mail chào mừng, xác nhận đơn hàng và cảnh báo bảo mật. Triển khai giao diện Lịch sử thông báo tại UI Profile với thiết kế Premium, hỗ trợ phân trang và theo dõi trạng thái gửi mail thời gian thực.
+- **[2026-04-22 08:48]**: Hoàn thiện bảo mật hệ thống thông báo: Tích hợp AuthGuard và lọc dữ liệu chính xác theo User ID của người dùng đăng nhập. Sửa lỗi SMTP Gmail, cập nhật nút bấm trong email template dẫn về Frontend. Khắc phục các lỗi logic, type và đồng bộ thư viện date-fns.
+- **[2026-04-22 09:39]**: Đã hoàn thành Dashboard Master Layout (Sidebar, Header responsive) cho ứng dụng `apps/dash`. Tích hợp font Nunito Sans, cấu hình Tailwind v4 theme và xây dựng demo Dashboard Home với các Stats Cards chuẩn thiết kế Premium.
+- **[2026-04-22 10:10]**: Đã hoàn thành UI Quản lý chuyên mục trong `apps/dash`. Xây dựng bộ UI Library chuẩn DashStack (Button, Badge, Input, Table, Modal) và triển khai trang danh sách chuyên mục với đầy đủ chức năng Thêm/Sửa/Xóa thông qua Modal tương tác cao cấp.
+- [2026-04-22 10:56:00] Hoàn thành tích hợp API Chuyên mục với ưu tiên Server-side Fetching, triển khai tính năng Upload ảnh (Backend + Frontend), tích hợp Sonner toast và sửa lỗi vòng lặp URL.
+- **[2026-04-22 12:00]**: Đã hoàn thành UI quản lý sản phẩm (List, Add, Edit). Tích hợp TipTap Editor hỗ trợ lưu dữ liệu JSON, bộ lọc chuyên mục thông minh và cấu hình Tailwind Typography cho dashboard.
+- **2026-04-22 13:41:28**: Hoàn thành tích hợp API Sản phẩm, sửa lỗi đồng bộ dữ liệu (checkbox, category), nâng cấp Gallery Manager và bộ lọc trạng thái.
+- **2026-04-23 15:11:00**: Hoàn thành cơ chế Refresh Token cho Dashboard, đồng bộ Cookie Access Token từ Backend, bảo vệ Dashboard Layout bằng Auth Guard, hỗ trợ chuyển hướng Callback URL sau Login và cập nhật giao diện Header với thông tin User & Logout.
+- [2026-04-23 15:58] Đã sửa logic đếm sản phẩm đệ quy, đồng bộ link ảnh Categories/Avatar trên Dashboard, và cập nhật bộ lọc giá theo giá khuyến mãi thực tế (Sale Price).
+- [2026-04-23 16:26:02] Đã hoàn thành UI Quản lý đơn hàng và Chi tiết đơn hàng, tích hợp cập nhật trạng thái đơn hàng/thanh toán qua Modal, hỗ trợ hiển thị ghi chú từ database.
+- [2026-04-23 16:42:00] Hoàn tất tích hợp End-to-End API Quản lý đơn hàng: đồng bộ Database schema, API CRUD, xử lý trạng thái & thanh toán (note, tracking), việt hóa 100% giao diện Dashboard.
+- **[2026-04-25 14:21]**: Đã hoàn thành hệ thống thông báo đa kênh (Email & In-app). Xây dựng Notification Center (chuông báo), API Backend, tích hợp trigger tự động khi Admin cập nhật đơn hàng/thanh toán, xử lý đồng bộ trạng thái và fix lỗi Mail Template/Prisma Typing.
+- **[2026-04-25 14:51]**: Đã hoàn thành chức năng In hóa đơn (PDF/Print) với bố cục chuẩn, và nâng cấp chức năng Xuất báo cáo đơn hàng sang định dạng Excel (.xlsx) hỗ trợ Tiếng Việt và định dạng tiền tệ chuyên nghiệp.
+- **[2026-04-25 15:29]**: Hoàn thành Module Quản lý khách hàng: Trang danh sách, trang chi tiết, Modal thêm/sửa thông tin và Component Form tái sử dụng (DashStack style).
+
+- **2026-04-25 21:44:17**: Hoàn thiện quản lý khách hàng: Sửa lỗi 404/async params, thêm ghi chú nội bộ, cập nhật thông tin, thêm địa chỉ, tối ưu hóa giao diện cho khách vãng lai và áp dụng quy tắc mật khẩu an toàn.
+- **[2026-04-25 22:11]**: Đã hoàn thành kế hoạch frontend và triển khai toàn bộ giao diện trang Cấu hình (Settings) cho Dashboard, bao gồm quản lý Banner đa loại (Home/Product), Menu điều hướng, Thông tin liên hệ và SMTP. Tích hợp custom icons và bộ Repeater linh hoạt.
+- **[2026-04-25 23:27]**: Đã hoàn thành Backend Settings/Banners (API, Cache), tích hợp UI Dashboard quản lý Banner (CRUD, Kéo thả sắp xếp) và sửa lỗi hiển thị Banner trên Storefront.
+- **[2026-04-26 00:20]**: Đã hoàn thành tích hợp toàn diện Settings ra Frontend (SEO Metadata, Logo, Menus, Contact Info) và đồng bộ hóa SMTP real-time. Triển khai kéo thả sắp xếp Menu trong Dashboard và fix triệt để lỗi khớp Key/Group cấu hình email.
+
+- **[2026-04-26 00:33]**: Đã hoàn thành bản kế hoạch frontend (`06-staff-plan.md`) cho module Quản lý nhân viên, bao gồm phân rã component, quản lý trạng thái và đặc tả API phân quyền.
+- **[2026-04-26 00:46]**: Đã hoàn thành giao diện Quản lý Nhân sự & Phân quyền (RBAC): Triển khai trang danh sách nhân viên, trang quản lý Nhóm quyền (Roles), và cơ chế Cấp quyền bổ sung (Permission Overrides) chuyên sâu. Đã hoàn tất bản quy hoạch Backend (`staff-rbac-plan.md`) chuẩn Enterprise.
+- [2026-04-26 01:53:21] Hoàn thành thắt chặt RBAC toàn hệ thống, xử lý khóa tài khoản tức thì, sửa lỗi chi tiết nhân viên, và phân tách quyền Cấu hình hệ thống (Banner, Menu, SEO, SMTP) chi tiết cho Dashboard.
+- **[2026-04-26 02:18:46]**: Đã hoàn thành Dashboard Overview: Cập nhật UI (Stats Card, Sales Chart với Recharts), xây dựng Backend API tính toán xu hướng dữ liệu thực tế và tích hợp hoàn chỉnh.
+- **[2026-04-26 08:48:11]**: Đã hoàn thành hệ thống Thông báo (App Notifications) cho Admin khi có Đơn hàng mới, Khách đăng ký và Xác nhận thanh toán QR Code. Tích hợp chuông báo realtime và điều hướng chính xác trên Dashboard.
+- **[2026-04-26 09:16:09]**: Đã hoàn thành tính năng Global Search Dashboard: Tích hợp API tìm kiếm đa luồng (Orders, Products, Users) và sửa lỗi hiển thị ảnh sản phẩm trên UI bằng thẻ img tiêu chuẩn.
+- **[2026-04-26 10:18:34]**: Đã hoàn thành hiển thị nội dung RichText (JSON sang HTML) ở Frontend với CSS tùy chỉnh (`.editor-content`). Tối giản Sidebar, thêm đăng xuất và đồng bộ real-time số lượng đơn hàng chờ xử lý.
+- **[2026-04-26 10:35]**: Đã tích hợp thành công chức năng chèn ảnh vào Tiptap Editor cho phần quản lý sản phẩm và xây dựng Module Quản lý Media cho Dashboard giúp lựa chọn và upload ảnh mượt mà.
+
+- **[2026-04-26 11:32]**: Hoàn thiện Media Manager trong Editor: Hỗ trợ xóa ảnh, sửa lỗi chuyển hướng link, mở modal tùy chỉnh ảnh bằng Double Click và chặn lỗi tự động lưu Form khi upload.
+- **[2026-04-26 16:35]**: Đã sửa lỗi TypeScript Nullable UserId, hiển thị chi tiết khấu trừ điểm thưởng/phí ship trên Dashboard và Profile, khắc phục lỗi giá NaN và link 404 khi ấn Thông báo.
+- **[2026-04-26 18:12]**: Đã hoàn thiện UI Cấu hình TK Ngân hàng, cập nhật API tạo mã VietQR theo số tiền thực tế và thêm thông báo Admin khi cập nhật trạng thái đơn hàng.
+- **[2026-04-27 01:16]**: Đã chốt thiết kế kiến trúc và hoàn thành UI tĩnh (Mockup Data) cho chức năng Blog (trang danh sách và chi tiết).
+- **[2026-04-27 11:26]**: Hoàn thành Full-stack Blog Feature: Tích hợp API Prisma/NestJS vào UI Dashboard; Sửa lỗi tạo Tag nhanh & Frontend fetch; Thiết lập Menu & Phân quyền chi tiết.

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface": "#f8f9fa",
+                        "primary-fixed-dim": "#ffb599",
+                        "on-background": "#191c1d",
+                        "inverse-surface": "#2e3132",
+                        "tertiary-fixed-dim": "#ffb4ab",
+                        "tertiary": "#ae0010",
+                        "on-primary-container": "#ffede7",
+                        "secondary-fixed-dim": "#b4c5ff",
+                        "on-secondary": "#ffffff",
+                        "surface-container-low": "#f3f4f5",
+                        "primary-container": "#c04400",
+                        "surface-container-highest": "#e1e3e4",
+                        "inverse-primary": "#ffb599",
+                        "on-secondary-container": "#fefcff",
+                        "tertiary-fixed": "#ffdad6",
+                        "inverse-on-surface": "#f0f1f2",
+                        "on-primary-fixed": "#370e00",
+                        "on-tertiary": "#ffffff",
+                        "surface-tint": "#a73a00",
+                        "surface-dim": "#d9dadb",
+                        "on-primary-fixed-variant": "#7f2b00",
+                        "on-tertiary-container": "#ffecea",
+                        "primary-fixed": "#ffdbce",
+                        "on-primary": "#ffffff",
+                        "on-surface": "#191c1d",
+                        "on-error-container": "#93000a",
+                        "secondary-container": "#316bf3",
+                        "error": "#ba1a1a",
+                        "secondary-fixed": "#dbe1ff",
+                        "primary": "#973400",
+                        "on-tertiary-fixed": "#410002",
+                        "surface-container": "#edeeef",
+                        "outline": "#737686",
+                        "on-surface-variant": "#434655",
+                        "on-error": "#ffffff",
+                        "on-tertiary-fixed-variant": "#93000b",
+                        "surface-variant": "#e1e3e4",
+                        "error-container": "#ffdad6",
+                        "outline-variant": "#c3c6d7",
+                        "on-secondary-fixed": "#00174b",
+                        "background": "#f8f9fa",
+                        "secondary": "#0051d5",
+                        "tertiary-container": "#d52022",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-bright": "#f8f9fa",
+                        "on-secondary-fixed-variant": "#003ea8",
+                        "surface-container-high": "#e7e8e9"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "2xl": "1rem",
+                        "3xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Plus Jakarta Sans"],
+                        "label": ["Plus Jakarta Sans"]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-surface text-on-surface selection:bg-primary-fixed selection:text-on-primary-fixed min-h-screen flex flex-col">
+    <!-- HEADER (Replaced with Header from SCREEN_4) -->
+    <nav class="sticky top-0 w-full z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-sm dark:shadow-none">
+        <div class="flex justify-between items-center px-6 py-4 max-w-7xl mx-auto gap-4">
+            <!-- Brand Logo -->
+            <div class="flex items-center">
+                <span class="text-2xl font-black tracking-tight text-blue-600 dark:text-blue-400">TechBite</span>
+            </div>
+            <!-- Search Bar -->
+            <div class="flex-1 max-w-xl hidden md:flex relative group">
+                <span
+                    class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">search</span>
+                <input
+                    class="w-full rounded-full border-none bg-surface-container-high px-12 py-2.5 shadow-inner focus:bg-surface-container-lowest focus:ring-2 focus:ring-secondary/20 transition-all outline-none text-sm"
+                    placeholder="Nhập tên laptop, điện thoại cần tìm..." type="text" />
+            </div>
+            <!-- Trailing Actions -->
+            <div class="flex items-center gap-4">
+                <a class="hidden lg:block text-slate-600 dark:text-slate-400 font-medium hover:text-blue-600 dark:hover:text-blue-400 transition-all"
+                    href="#">Contact</a>
+                <a class="hidden lg:block text-slate-600 dark:text-slate-400 font-medium hover:text-blue-600 dark:hover:text-blue-400 transition-all"
+                    href="#">Policies</a>
+                <button
+                    class="px-6 py-2 bg-secondary text-on-secondary rounded-full font-bold text-sm hover:bg-secondary-container transition-all active:scale-95 duration-200">
+                    Login
+                </button>
+                <div class="relative group">
+                    <button
+                        class="p-2.5 bg-surface-container-low rounded-full hover:bg-surface-container-high transition-all active:scale-90 duration-200">
+                        <span class="material-symbols-outlined text-on-surface-variant"
+                            data-icon="shopping_cart">shopping_cart</span>
+                    </button>
+                    <span
+                        class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-tertiary text-on-tertiary rounded-full text-[10px] font-bold flex items-center justify-center">3</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <main class="flex-1 max-w-[1440px] mx-auto px-8 py-12 flex gap-8">
+        <!-- Sidebar - 25% (Maintained from original) -->
+        <aside class="w-1/4 hidden md:block">
+            <div
+                class="bg-surface-container-lowest rounded-2xl shadow-xl shadow-black/5 p-6 h-fit sticky top-28 border border-outline-variant/10">
+                <div class="flex items-center gap-4 mb-10 pb-6 border-b border-surface-container">
+                    <div
+                        class="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white font-bold text-lg">
+                        ND
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-on-surface">Nguyễn Văn Dev</h3>
+                        <p class="text-xs text-outline font-medium tracking-wide">Premium Member</p>
+                    </div>
+                </div>
+                <nav class="flex flex-col gap-2">
+                    <!-- Active Item -->
+                    <a class="flex items-center gap-3 px-4 py-3.5 text-[#973400] bg-primary-fixed rounded-xl font-bold transition-all duration-200"
+                        href="#">
+                        <span class="material-symbols-outlined" data-icon="person">person</span>
+                        <span>Thông tin cá nhân</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-4 py-3.5 text-slate-500 hover:bg-surface-container-low hover:text-secondary transition-all duration-200 rounded-xl group"
+                        href="#">
+                        <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform"
+                            data-icon="inventory_2">inventory_2</span>
+                        <span>Lịch sử đơn hàng</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-4 py-3.5 text-slate-500 hover:bg-surface-container-low hover:text-secondary transition-all duration-200 rounded-xl group"
+                        href="#">
+                        <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform"
+                            data-icon="location_on">location_on</span>
+                        <span>Địa chỉ nhận hàng</span>
+                    </a>
+                    <div class="my-4 border-t border-surface-container"></div>
+                    <a class="flex items-center gap-3 px-4 py-3.5 text-tertiary hover:bg-tertiary/5 transition-all duration-200 rounded-xl group font-semibold"
+                        href="#">
+                        <span class="material-symbols-outlined group-hover:-translate-x-1 transition-transform"
+                            data-icon="logout">logout</span>
+                        <span>Đăng xuất</span>
+                    </a>
+                </nav>
+                <div class="mt-12 bg-secondary/5 rounded-2xl p-5 border border-secondary/10">
+                    <p class="text-sm font-medium text-secondary mb-3">Sẵn sàng nâng cấp?</p>
+                    <button
+                        class="w-full bg-secondary text-white py-2.5 rounded-xl font-bold text-sm hover:bg-on-secondary-fixed-variant transition-colors">
+                        Upgrade Plan
+                    </button>
+                </div>
+            </div>
+        </aside>
+        <!-- Main Content - 75% (Maintained from original) -->
+        <div class="w-full md:w-3/4 flex flex-col gap-8">
+            <!-- UserInfoCard -->
+            <section
+                class="bg-surface-container-lowest rounded-3xl p-10 shadow-xl shadow-black/5 flex flex-col md:flex-row justify-between items-start md:items-center gap-8 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full -mr-32 -mt-32"></div>
+                <div class="flex flex-col md:flex-row items-center gap-8 relative z-10">
+                    <div
+                        class="w-32 h-32 rounded-full bg-primary flex items-center justify-center text-white text-4xl font-extrabold shadow-2xl shadow-primary/20">
+                        ND
+                    </div>
+                    <div class="text-center md:text-left">
+                        <h1 class="text-3xl font-extrabold text-on-surface mb-2 tracking-tight">Nguyễn Văn Dev</h1>
+                        <div class="space-y-1">
+                            <p class="flex items-center justify-center md:justify-start gap-2 text-outline font-medium">
+                                <span class="material-symbols-outlined text-sm" data-icon="mail">mail</span>
+                                dev.nguyen@techbite.vn
+                            </p>
+                            <p class="flex items-center justify-center md:justify-start gap-2 text-outline font-medium">
+                                <span class="material-symbols-outlined text-sm" data-icon="call">call</span>
+                                0901 234 567
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <button
+                    class="px-8 py-3 rounded-full border-2 border-primary text-primary font-bold hover:bg-primary hover:text-white transition-all duration-300 z-10 scale-100 hover:scale-105 active:scale-95">
+                    Chỉnh sửa thông tin
+                </button>
+            </section>
+            <!-- Lịch sử đơn hàng gần đây -->
+            <section class="flex flex-col gap-6">
+                <div class="flex justify-between items-end px-2">
+                    <h2 class="text-2xl font-extrabold text-on-surface tracking-tight">Lịch sử đơn hàng gần đây</h2>
+                    <a class="text-secondary font-bold text-sm hover:underline" href="#">Xem tất cả</a>
+                </div>
+                <!-- Order Grid -->
+                <div class="grid grid-cols-1 gap-4">
+                    <!-- Order Card 1 -->
+                    <div
+                        class="bg-surface-container-lowest rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 hover:shadow-lg hover:shadow-black/5 transition-all group border border-transparent hover:border-outline-variant/10">
+                        <div class="flex items-center gap-6">
+                            <div
+                                class="w-16 h-16 rounded-xl bg-surface-container flex items-center justify-center group-hover:bg-primary/10 transition-colors">
+                                <span class="material-symbols-outlined text-primary text-3xl"
+                                    data-icon="shopping_bag">shopping_bag</span>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-on-surface">#TB12345</h4>
+                                <p class="text-sm text-outline font-medium">15/04/2026</p>
+                            </div>
+                        </div>
+                        <div
+                            class="flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center gap-2">
+                            <span class="text-xl font-extrabold text-on-surface">250.000 đ</span>
+                            <span
+                                class="px-4 py-1.5 rounded-full bg-green-50 text-green-600 text-xs font-extrabold uppercase tracking-widest">Đã
+                                giao</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button
+                                class="p-3 rounded-xl bg-surface-container hover:bg-secondary hover:text-white transition-all text-slate-500">
+                                <span class="material-symbols-outlined" data-icon="visibility">visibility</span>
+                            </button>
+                            <button
+                                class="px-6 py-3 rounded-xl bg-secondary text-white font-bold text-sm transition-all hover:shadow-lg hover:shadow-secondary/20">
+                                Mua lại
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Order Card 2 -->
+                    <div
+                        class="bg-surface-container-lowest rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 hover:shadow-lg hover:shadow-black/5 transition-all group border border-transparent hover:border-outline-variant/10">
+                        <div class="flex items-center gap-6">
+                            <div
+                                class="w-16 h-16 rounded-xl bg-surface-container flex items-center justify-center group-hover:bg-primary/10 transition-colors">
+                                <span class="material-symbols-outlined text-primary text-3xl"
+                                    data-icon="local_shipping">local_shipping</span>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-on-surface">#TB12346</h4>
+                                <p class="text-sm text-outline font-medium">18/04/2026</p>
+                            </div>
+                        </div>
+                        <div
+                            class="flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center gap-2">
+                            <span class="text-xl font-extrabold text-on-surface">1.420.000 đ</span>
+                            <span
+                                class="px-4 py-1.5 rounded-full bg-yellow-50 text-yellow-600 text-xs font-extrabold uppercase tracking-widest">Đang
+                                xử lý</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button
+                                class="p-3 rounded-xl bg-surface-container hover:bg-secondary hover:text-white transition-all text-slate-500">
+                                <span class="material-symbols-outlined" data-icon="visibility">visibility</span>
+                            </button>
+                            <button
+                                class="px-6 py-3 rounded-xl border border-outline-variant text-outline font-bold text-sm transition-all hover:bg-surface-container">
+                                Theo dõi
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Order Card 3 -->
+                    <div
+                        class="bg-surface-container-lowest rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 hover:shadow-lg hover:shadow-black/5 transition-all group border border-transparent hover:border-outline-variant/10">
+                        <div class="flex items-center gap-6">
+                            <div
+                                class="w-16 h-16 rounded-xl bg-surface-container flex items-center justify-center group-hover:bg-primary/10 transition-colors">
+                                <span class="material-symbols-outlined text-primary text-3xl"
+                                    data-icon="box_edit">box_edit</span>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-on-surface">#TB12347</h4>
+                                <p class="text-sm text-outline font-medium">12/04/2026</p>
+                            </div>
+                        </div>
+                        <div
+                            class="flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center gap-2">
+                            <span class="text-xl font-extrabold text-on-surface">780.000 đ</span>
+                            <span
+                                class="px-4 py-1.5 rounded-full bg-green-50 text-green-600 text-xs font-extrabold uppercase tracking-widest">Đã
+                                giao</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button
+                                class="p-3 rounded-xl bg-surface-container hover:bg-secondary hover:text-white transition-all text-slate-500">
+                                <span class="material-symbols-outlined" data-icon="visibility">visibility</span>
+                            </button>
+                            <button
+                                class="px-6 py-3 rounded-xl bg-secondary text-white font-bold text-sm transition-all hover:shadow-lg hover:shadow-secondary/20">
+                                Mua lại
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- Quick Stats Section -->
+            <section class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                <div
+                    class="bg-primary/5 rounded-3xl p-6 border border-primary/10 flex flex-col items-center text-center">
+                    <span class="text-3xl font-extrabold text-primary mb-1">12</span>
+                    <span class="text-sm font-bold text-outline uppercase tracking-wider">Đơn hàng</span>
+                </div>
+                <div
+                    class="bg-secondary/5 rounded-3xl p-6 border border-secondary/10 flex flex-col items-center text-center">
+                    <span class="text-3xl font-extrabold text-secondary mb-1">2.4k</span>
+                    <span class="text-sm font-bold text-outline uppercase tracking-wider">Điểm tích lũy</span>
+                </div>
+                <div
+                    class="bg-tertiary/5 rounded-3xl p-6 border border-tertiary/10 flex flex-col items-center text-center">
+                    <span class="text-3xl font-extrabold text-tertiary mb-1">04</span>
+                    <span class="text-sm font-bold text-outline uppercase tracking-wider">Voucher</span>
+                </div>
+            </section>
+        </div>
+    </main>
+    <!-- FOOTER (Replaced with Footer from SCREEN_4) -->
+    <footer class="w-full bg-slate-50 dark:bg-slate-950 mt-16">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-12 px-8 py-16 max-w-7xl mx-auto">
+            <!-- Contact -->
+            <div class="flex flex-col gap-6">
+                <h4 class="font-headline font-bold text-gray-900 dark:text-white uppercase text-sm tracking-widest">
+                    THÔNG TIN LIÊN HỆ</h4>
+                <div class="flex flex-col gap-4 text-gray-600 dark:text-gray-400 font-body">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-secondary" style="font-size: 20px;">call</span>
+                        <span class="font-medium">Hotline: 1900 6789</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-secondary" style="font-size: 20px;">mail</span>
+                        <span class="font-medium">Email: cskh@techbite.vn</span>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-secondary"
+                            style="font-size: 20px;">location_on</span>
+                        <span class="font-medium leading-relaxed">Toà nhà Bitexco, Q.1, TP.HCM</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Policies -->
+            <div class="flex flex-col gap-6">
+                <h4 class="font-headline font-bold text-gray-900 dark:text-white uppercase text-sm tracking-widest">
+                    CHÍNH SÁCH</h4>
+                <ul class="flex flex-col gap-4 text-gray-600 dark:text-gray-400">
+                    <li><a class="hover:text-blue-600 transition-colors font-medium" href="#">Chính sách bảo hành</a>
+                    </li>
+                    <li><a class="hover:text-blue-600 transition-colors font-medium" href="#">Điều khoản dịch vụ</a>
+                    </li>
+                    <li><a class="hover:text-blue-600 transition-colors font-medium" href="#">Chính sách bảo mật thông
+                            tin</a></li>
+                </ul>
+            </div>
+            <!-- App Links -->
+            <div class="flex flex-col gap-6">
+                <h4 class="font-headline font-bold text-gray-900 dark:text-white uppercase text-sm tracking-widest">TẢI
+                    ỨNG DỤNG</h4>
+                <div class="flex flex-col gap-4">
+                    <button
+                        class="flex items-center justify-center gap-3 bg-inverse-surface text-inverse-on-surface px-6 py-3 rounded-xl hover:opacity-90 transition-all border border-outline/20">
+                        <span class="material-symbols-outlined">ios</span>
+                        <div class="text-left">
+                            <p class="text-[10px] uppercase opacity-70">Download on the</p>
+                            <p class="text-sm font-bold">App Store</p>
+                        </div>
+                    </button>
+                    <button
+                        class="flex items-center justify-center gap-3 bg-inverse-surface text-inverse-on-surface px-6 py-3 rounded-xl hover:opacity-90 transition-all border border-outline/20">
+                        <span class="material-symbols-outlined">play_arrow</span>
+                        <div class="text-left">
+                            <p class="text-[10px] uppercase opacity-70">Get it on</p>
+                            <p class="text-sm font-bold">Google Play</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="w-full py-8 border-t border-surface-variant/20 flex flex-col items-center justify-center gap-4">
+            <span class="text-lg font-bold text-blue-600">TechBite</span>
+            <p class="text-gray-600 dark:text-gray-400 uppercase font-bold text-xs tracking-widest">© 2024 TechBite. All
+                rights reserved.</p>
+        </div>
+    </footer>
+</body>
+
+</html>
