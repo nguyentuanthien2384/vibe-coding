@@ -402,3 +402,6 @@
 
 ## [2026-12-14] Rà soát bảo mật, đồng bộ API & Unit Tests toàn hệ thống
 Kiểm tra đồng bộ Backend NestJS, Storefront và Admin Dashboard: vá lỗ hổng IDOR/SSRF/XSS/Path Traversal, đồng bộ Checkout/Cart/Blog Tags/RBAC/Logout BFF, bổ sung 3 bộ unit test bảo mật (23/23 tests PASS, `tsc --noEmit` 0 lỗi cả 3 app).
+
+## [2026-12-14] Tối ưu tốc độ tải trang & chống giật chuyển trang toàn hệ thống
+Tối ưu hiệu năng 3 tầng: cache Redis `dashboard:overview` 20s; bỏ wildcard import `lucide-react`, thêm `RouteProgressBar`, `loading.tsx`, lazy-load tab/editor và keep-previous-data cho bảng Dashboard; đưa `Header`/`Footer`/`CartDrawer`/`useAuthInit` Storefront lên root cố định, thêm `loading.tsx`, `Promise.all` + `cache()` + `scrollbar-gutter: stable`.
