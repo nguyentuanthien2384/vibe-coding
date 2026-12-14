@@ -1,10 +1,6 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-
-const rawApiBase = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
-const API_BASE = rawApiBase.startsWith('http://') || rawApiBase.startsWith('https://')
-  ? rawApiBase
-  : `https://${rawApiBase}`;
+import { getServerApiBaseUrl } from '@/lib/env';
 
 /**
  * POST /api/auth/refresh
@@ -28,7 +24,8 @@ export async function POST() {
       return errorRes;
     }
 
-    const backendRes = await fetch(`${API_BASE}/api/v1/auth/refresh-token`, {
+    const apiBase = getServerApiBaseUrl();
+    const backendRes = await fetch(`${apiBase}/api/v1/auth/refresh-token`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

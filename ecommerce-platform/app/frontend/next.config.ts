@@ -1,11 +1,13 @@
 import type { NextConfig } from "next";
 
-const remotePatterns: Array<{
+type RemotePattern = {
   protocol?: 'http' | 'https';
   hostname: string;
   port?: string;
   pathname?: string;
-}> = [
+};
+
+const remotePatterns: RemotePattern[] = [
   {
     protocol: "https",
     hostname: "images.unsplash.com",
@@ -31,14 +33,6 @@ const remotePatterns: Array<{
     hostname: "quickchart.io",
   },
   {
-    protocol: "https",
-    hostname: "*.onrender.com",
-  },
-  {
-    protocol: "https",
-    hostname: "*.vercel.app",
-  },
-  {
     protocol: "http",
     hostname: "localhost",
     port: "3001",
@@ -50,46 +44,36 @@ const remotePatterns: Array<{
   },
 ];
 
-// Tự động thêm hostname từ NEXT_PUBLIC_API_URL nếu có
-if (process.env.NEXT_PUBLIC_API_URL) {
+function appendPatternFromUrl(rawUrl?: string): void {
+  if (!rawUrl) return;
   try {
-    const parsed = new URL(process.env.NEXT_PUBLIC_API_URL);
-    remotePatterns.push({
-      protocol: parsed.protocol.replace(':', '') as 'http' | 'https',
-      hostname: parsed.hostname,
-      port: parsed.port || undefined,
-    });
+    const parsed = new URL(rawUrl);
+    const protocol = parsed.protocol.replace(':', '') as 'http' | 'https';
+    const port = parsed.port || undefined;
+    const exists = remotePatterns.some(
+      (p) => p.protocol === protocol && p.hostname === parsed.hostname && p.port === port,
+    );
+    if (!exists) {
+      remotePatterns.push({
+        protocol,
+        hostname: parsed.hostname,
+        port,
+      });
+    }
   } catch {
     // ignore invalid URL
   }
 }
 
+// Tự động thêm hostname từ biến môi trường nếu có
+appendPatternFromUrl(process.env.NEXT_PUBLIC_API_URL);
+appendPatternFromUrl(process.env.NEXT_PUBLIC_SITE_URL);
+
 const nextConfig: NextConfig = {
+  output: 'standalone',
   images: {
     dangerouslyAllowSVG: true,
     remotePatterns,
-  },
-  async rewrites() {
-    const backendUrl = (
-      process.env.BACKEND_INTERNAL_URL ||
-      process.env.NEXT_PUBLIC_API_URL ||
-      'https://techbite-backend.onrender.com'
-    ).replace(/\/+$/, '');
-    const dashUrl = (
-      process.env.DASH_INTERNAL_URL ||
-      'https://techbite-dash.onrender.com'
-    ).replace(/\/+$/, '');
-
-    return [
-      {
-        source: '/api/:path*',
-        destination: `${backendUrl}/api/:path*`,
-      },
-      {
-        source: '/admin/:path*',
-        destination: `${dashUrl}/admin/:path*`,
-      },
-    ];
   },
 };
 

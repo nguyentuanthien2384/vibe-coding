@@ -1,7 +1,7 @@
 // lib/api.ts
 // Base fetch wrapper cho backend NestJS (http://localhost:3001)
 
-import { API_BASE } from './env';
+import { API_BASE, getServerApiBaseUrl } from './env';
 
 interface ApiResponse<T> {
   statusCode: number;
@@ -22,7 +22,8 @@ async function apiFetch<T>(
   path: string,
   options?: RequestInit,
 ): Promise<T> {
-  const url = `${API_BASE}${path}`;
+  const baseUrl = typeof window === 'undefined' ? getServerApiBaseUrl() : API_BASE;
+  const url = `${baseUrl}${path}`;
   const signal = options?.signal ?? AbortSignal.timeout(4000);
   const res = await fetch(url, {
     next: { revalidate: 60 },

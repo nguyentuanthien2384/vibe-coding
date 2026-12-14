@@ -135,7 +135,7 @@ export default function BlogTableRow({ post, onFilterByCategory, onDeleteClick }
         <div className="inline-flex items-center gap-1">
           {/* Preview link */}
           <a
-            href={`http://localhost:3000/blog/${post.slug}`}
+            href={`${(process.env.NEXT_PUBLIC_FRONTEND_URL || 'http://localhost:3000').replace(/\/+$/, '')}/blog/${post.slug}`}
             target="_blank"
             rel="noopener noreferrer"
             className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"

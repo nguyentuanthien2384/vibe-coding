@@ -4,7 +4,7 @@
 
 import { cookies } from 'next/headers';
 
-import { API_BASE } from './env';
+import { getServerApiBaseUrl } from './env';
 
 /** Keeps the backend HTTP status available to Next.js route handlers. */
 export class ApiRequestError extends Error {
@@ -36,9 +36,10 @@ export async function serverApiFetch<T>(
   let accessToken = cookieStore.get('accessToken')?.value;
   const refreshToken = cookieStore.get('refreshToken')?.value;
 
+  const serverApiBase = getServerApiBaseUrl();
   const url = path.startsWith('http://') || path.startsWith('https://')
     ? path
-    : `${API_BASE}${path}`;
+    : `${serverApiBase}${path}`;
 
   const headers = new Headers(options?.headers);
   headers.set('Content-Type', 'application/json');
@@ -55,7 +56,7 @@ export async function serverApiFetch<T>(
   // 2. Nếu trả về 401 Unauthorized và có refreshToken -> Tiến hành Refresh Token phía Server
   if (res.status === 401 && refreshToken && !path.includes('/api/v1/auth/')) {
     try {
-      const refreshRes = await fetch(`${API_BASE}/api/v1/auth/refresh-token`, {
+      const refreshRes = await fetch(`${serverApiBase}/api/v1/auth/refresh-token`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

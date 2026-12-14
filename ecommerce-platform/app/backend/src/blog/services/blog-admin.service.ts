@@ -64,7 +64,11 @@ export class BlogAdminService {
 
     // Next.js on-demand revalidation trigger
     try {
-      const frontendUrl = this.config.get<string>('FRONTEND_URL');
+      const frontendUrl = (
+        this.config.get<string>('FRONTEND_INTERNAL_URL') ||
+        this.config.get<string>('FRONTEND_URL') ||
+        ''
+      ).replace(/\/+$/, '');
       const secret = this.config.get<string>('REVALIDATE_SECRET');
       if (frontendUrl && secret) {
         await fetch(`${frontendUrl}/api/revalidate?tag=blog-posts&secret=${secret}`, {

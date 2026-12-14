@@ -1,9 +1,5 @@
 import { NextResponse } from 'next/server';
-
-const rawApiBase = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
-const API_BASE = rawApiBase.startsWith('http://') || rawApiBase.startsWith('https://')
-  ? rawApiBase
-  : `https://${rawApiBase}`;
+import { getServerApiBaseUrl } from '@/lib/env';
 
 /**
  * POST /api/auth/register
@@ -15,8 +11,9 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
 
+    const apiBase = getServerApiBaseUrl();
     // 1. Gọi sang NestJS Backend
-    const backendRes = await fetch(`${API_BASE}/api/v1/auth/register`, {
+    const backendRes = await fetch(`${apiBase}/api/v1/auth/register`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

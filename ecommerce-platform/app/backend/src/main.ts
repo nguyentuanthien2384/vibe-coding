@@ -6,7 +6,6 @@ import { join } from 'path';
 import { existsSync, mkdirSync } from 'fs';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
-import { PrismaService } from './prisma/prisma.service';
 import { isOriginAllowed } from './config/cors.constants';
 
 async function bootstrap() {
@@ -18,6 +17,7 @@ async function bootstrap() {
   }
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  app.set('trust proxy', 1);
 
   // Phục vụ static files từ thư mục /uploads
   app.useStaticAssets(uploadsDir, {
@@ -61,35 +61,12 @@ async function bootstrap() {
     });
   });
 
-  app.getHttpAdapter().get('/api/v1/health/init-db', async (_request: Request, response: Response) => {
-    try {
-      const prismaService = app.get(PrismaService);
-      const result = await prismaService.seedDirectly(true);
-      response.status(200).json({
-        status: 'ok',
-        message: 'Database tables seeded successfully',
-        data: result,
-      });
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      response.status(500).json({ status: 'error', message: msg, stack: err instanceof Error ? err.stack : undefined });
-    }
-  });
-
-  app.getHttpAdapter().get('/api/v1/health/seed-db', async (request: Request, response: Response) => {
-    try {
-      const prismaService = app.get(PrismaService);
-      const force = (request.query as any)?.force === 'true';
-      const result = await prismaService.seedDirectly(force);
-      response.status(200).json({
-        status: 'ok',
-        message: 'Seed executed successfully',
-        data: result,
-      });
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      response.status(500).json({ status: 'error', message: msg, stack: err instanceof Error ? err.stack : undefined });
-    }
+  app.getHttpAdapter().get('/api/v1/health', (_request: Request, response: Response) => {
+    response.status(200).json({
+      status: 'ok',
+      service: 'techbite-backend',
+      timestamp: new Date().toISOString(),
+    });
   });
 
   const port = process.env.PORT ?? 3001;

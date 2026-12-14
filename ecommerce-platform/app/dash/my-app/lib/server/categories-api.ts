@@ -7,7 +7,7 @@
 import { cookies } from 'next/headers';
 import { AdminCategoriesListResponse } from '../../features/categories/types/category.types';
 
-import { API_BASE as BASE_URL } from '../env';
+import { getServerApiBaseUrl } from '../env';
 
 /**
  * Server-side fetch helper cho Server Components.
@@ -28,7 +28,8 @@ async function serverAdminFetch<T>(path: string, options: RequestInit = {}): Pro
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${BASE_URL}/api/v1${path}`, {
+  const baseUrl = getServerApiBaseUrl();
+  const res = await fetch(`${baseUrl}/api/v1${path}`, {
     ...options,
     headers,
     cache: options.cache ?? 'no-store',

@@ -1,14 +1,11 @@
 import { NextResponse } from 'next/server';
-
-const rawApiBase = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
-const API_BASE = rawApiBase.startsWith('http://') || rawApiBase.startsWith('https://')
-  ? rawApiBase
-  : `https://${rawApiBase}`;
+import { getServerApiBaseUrl } from '@/lib/env';
 
 export async function POST(request: Request) {
   try {
+    const apiBase = getServerApiBaseUrl();
     const body = await request.json();
-    const backendRes = await fetch(`${API_BASE}/api/v1/auth/login`, {
+    const backendRes = await fetch(`${apiBase}/api/v1/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

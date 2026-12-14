@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { API_BASE } from '@/lib/env';
+import { getServerApiBaseUrl } from '@/lib/env';
 
 const FORWARDED_RESPONSE_HEADERS = [
   'content-type',
@@ -20,7 +20,8 @@ async function proxyAdminRequest(request: NextRequest, context: { params: Promis
 
   const method = request.method;
   const body = method === 'GET' || method === 'HEAD' ? undefined : await request.arrayBuffer();
-  const upstream = await fetch(`${API_BASE}/api/v1/${path.join('/')}${request.nextUrl.search}`, {
+  const apiBase = getServerApiBaseUrl();
+  const upstream = await fetch(`${apiBase}/api/v1/${path.join('/')}${request.nextUrl.search}`, {
     method,
     headers,
     body,

@@ -371,6 +371,12 @@ NEXT_PUBLIC_API_URL=http://localhost:3001
 
 ---
 
+## 🌐 Triển Khai Production (VPS + Docker Compose + Custom Domain)
+
+Xem hướng dẫn chi tiết triển khai lên VPS với tên miền riêng, SSL tự động (Caddy), MySQL 8 và Redis 7 tại [DEPLOY.md](file:///d:/vibe_coding/ecommerce-platform/DEPLOY.md).
+
+---
+
 ## 📡 10. Danh Sách API Endpoints Trọng Yếu
 
 ### 🔐 Xác thực & Người dùng (`/api/v1/auth`)
