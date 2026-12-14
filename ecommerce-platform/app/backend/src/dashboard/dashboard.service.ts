@@ -1,6 +1,7 @@
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { OrderStatus, PaymentStatus, Prisma, Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { RedisService } from '../redis/redis.service';
 import type { JwtPayload } from '../auth/interfaces/auth-response.interface';
 import {
   DashboardMetric,
@@ -15,14 +16,27 @@ import {
 
 const VIETNAM_TIME_ZONE = 'Asia/Ho_Chi_Minh';
 const LOW_STOCK_THRESHOLD = 5;
+const DASHBOARD_OVERVIEW_CACHE_KEY = 'cache:v1:dashboard:overview';
+const DASHBOARD_OVERVIEW_CACHE_TTL_SEC = 20;
 
 @Injectable()
 export class DashboardService {
   private readonly logger = new Logger(DashboardService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redis: RedisService,
+  ) {}
 
   async getOverview(): Promise<DashboardOverviewResponse> {
+    try {
+      const cached = await this.redis.get(DASHBOARD_OVERVIEW_CACHE_KEY);
+      if (cached) {
+        return JSON.parse(cached) as DashboardOverviewResponse;
+      }
+    } catch (error) {
+      this.logger.warn(`Failed to read dashboard overview cache: ${error instanceof Error ? error.message : String(error)}`);
+    }
     const now = new Date();
     const todayStart = this.startOfVietnamDay(now);
     const yesterdayStart = this.addDays(todayStart, -1);
@@ -220,7 +234,7 @@ export class DashboardService {
       comparisonLabel: 'so với hôm qua',
     };
 
-    return {
+    const response: DashboardOverviewResponse = {
       statusCode: 200,
       message: 'Lấy dữ liệu tổng quan dashboard thành công',
       data: {
@@ -254,6 +268,18 @@ export class DashboardService {
         generatedAt: now,
       },
     };
+
+    try {
+      await this.redis.setEx(
+        DASHBOARD_OVERVIEW_CACHE_KEY,
+        DASHBOARD_OVERVIEW_CACHE_TTL_SEC,
+        JSON.stringify(response),
+      );
+    } catch (error) {
+      this.logger.warn(`Failed to cache dashboard overview: ${error instanceof Error ? error.message : String(error)}`);
+    }
+
+    return response;
   }
 
   private async sumPaidRevenue(start: Date, end: Date): Promise<number> {
