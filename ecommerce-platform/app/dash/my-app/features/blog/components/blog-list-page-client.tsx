@@ -157,8 +157,11 @@ export default function BlogListPageClient() {
       />
 
       {/* Table Card */}
-      <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-        {isLoading ? (
+      <div className="relative bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+        {isLoading && posts.length > 0 && (
+          <div className="absolute top-0 inset-x-0 h-0.5 bg-[#4880FF]/70 animate-pulse z-10" />
+        )}
+        {isLoading && posts.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 gap-3 text-gray-400">
             <Loader2 className="w-8 h-8 animate-spin text-[#4880FF]" />
             <span className="text-sm font-semibold text-gray-500">Đang tải danh sách bài viết...</span>
@@ -198,7 +201,7 @@ export default function BlogListPageClient() {
             )}
           </div>
         ) : (
-          <>
+          <div className={isLoading ? 'opacity-60 pointer-events-none transition-opacity duration-150' : 'transition-opacity duration-150'}>
             <BlogTable
               posts={posts}
               onFilterByCategory={handleFilterByCategory}
@@ -211,7 +214,7 @@ export default function BlogListPageClient() {
               itemsPerPage={PAGE_SIZE}
               onPageChange={setCurrentPage}
             />
-          </>
+          </div>
         )}
       </div>
 

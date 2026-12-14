@@ -332,24 +332,26 @@ export const OrderListPageClient: React.FC = () => {
       />
 
       {/* Table (handles Loading, Empty & Data states) */}
-      <OrderTable
-        orders={orders}
-        isLoading={isLoading}
-        onUpdateStatus={(id, st) => handleTriggerUpdateStatus(id, st)}
-        onUpdatePaymentStatus={(id, st) => handleTriggerUpdatePaymentStatus(id, st)}
-        onQuickConfirm={handleQuickConfirmOrder}
-      />
-
-      {/* Pagination */}
-      {!isLoading && !error && orders.length > 0 && (
-        <OrderPagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalItems={totalItems}
-          pageSize={pageSize}
-          onPageChange={(pg) => setCurrentPage(pg)}
+      <div className={isLoading && orders.length > 0 ? 'opacity-60 pointer-events-none transition-opacity duration-150' : 'transition-opacity duration-150'}>
+        <OrderTable
+          orders={orders}
+          isLoading={isLoading && orders.length === 0}
+          onUpdateStatus={(id, st) => handleTriggerUpdateStatus(id, st)}
+          onUpdatePaymentStatus={(id, st) => handleTriggerUpdatePaymentStatus(id, st)}
+          onQuickConfirm={handleQuickConfirmOrder}
         />
-      )}
+
+        {/* Pagination */}
+        {!error && orders.length > 0 && (
+          <OrderPagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            pageSize={pageSize}
+            onPageChange={(pg) => setCurrentPage(pg)}
+          />
+        )}
+      </div>
 
       {/* Confirmation Modals */}
       {statusModal && (

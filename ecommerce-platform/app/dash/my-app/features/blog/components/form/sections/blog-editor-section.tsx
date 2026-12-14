@@ -1,7 +1,23 @@
+'use client';
+
+import dynamic from 'next/dynamic';
 import { PenSquare } from 'lucide-react';
 import { JSONEditorContent } from '../../../../products/types/product.types';
-import JSONRichEditor from '../../../../products/components/rich-editor/json-rich-editor';
 import { TipTapDoc } from '../../../types/tiptap.types';
+
+const JSONRichEditor = dynamic(
+  () => import('../../../../products/components/rich-editor/json-rich-editor'),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[420px] rounded-2xl border border-gray-100 bg-slate-50 animate-pulse p-4 space-y-3">
+        <div className="h-9 w-full rounded-xl bg-slate-200/70" />
+        <div className="h-4 w-3/4 rounded bg-slate-200/60" />
+        <div className="h-4 w-2/3 rounded bg-slate-200/60" />
+      </div>
+    ),
+  },
+);
 
 interface BlogEditorSectionProps {
   content: TipTapDoc | null;

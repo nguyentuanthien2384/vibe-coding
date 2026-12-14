@@ -33,6 +33,7 @@ export default function ProductPageClient({ initialData }: ProductPageClientProp
 
   // Categories list for filter bar
   const [categoriesList, setCategoriesList] = useState<CategoryOption[]>([]);
+  const categoriesListRef = useRef<CategoryOption[]>([]);
 
   // UI state (3-States: Loading, Error, Success/Empty)
   const [isLoading, setIsLoading] = useState(initialData === null);
@@ -67,6 +68,7 @@ export default function ProductPageClient({ initialData }: ProductPageClientProp
           slug: c.slug,
         }));
         setCategoriesList(options);
+        categoriesListRef.current = options;
       } catch (err) {
         // Fallback gracefully
         console.warn('Could not load categories for filter', err);
@@ -112,7 +114,7 @@ export default function ProductPageClient({ initialData }: ProductPageClientProp
     }
 
     // Map selected category name to categoryId if found
-    const selectedCatObj = categoriesList.find((c) => c.name === selectedCategory);
+    const selectedCatObj = categoriesListRef.current.find((c) => c.name === selectedCategory);
     const categoryId = selectedCatObj ? selectedCatObj.id : undefined;
 
     fetchProducts({
@@ -123,7 +125,7 @@ export default function ProductPageClient({ initialData }: ProductPageClientProp
       page: currentPage,
       limit: PAGE_SIZE,
     });
-  }, [debouncedSearch, selectedStatus, selectedCategory, stockFilter, currentPage, categoriesList, fetchProducts, initialData]);
+  }, [debouncedSearch, selectedStatus, selectedCategory, stockFilter, currentPage, fetchProducts, initialData]);
 
   // Handlers
   const handleCategoryClick = (catName: string) => {
@@ -209,9 +211,12 @@ export default function ProductPageClient({ initialData }: ProductPageClientProp
       />
 
       {/* Table Box (3 UI States: Loading, Error, Success/Empty) */}
-      <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-        {/* 1. Loading State */}
-        {isLoading ? (
+      <div className="relative bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+        {isLoading && products.length > 0 && (
+          <div className="absolute top-0 inset-x-0 h-0.5 bg-[#4880FF]/70 animate-pulse z-10" />
+        )}
+        {/* 1. Initial Loading State */}
+        {isLoading && products.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 gap-3 text-gray-400">
             <Loader2 className="w-8 h-8 animate-spin text-[#4880FF]" />
             <span className="text-sm font-semibold text-gray-500">Đang kết nối API & tải danh sách sản phẩm...</span>
@@ -262,7 +267,7 @@ export default function ProductPageClient({ initialData }: ProductPageClientProp
           </div>
         ) : (
           /* 4. Success State with Product Table & Pagination */
-          <>
+          <div className={isLoading ? 'opacity-60 pointer-events-none transition-opacity duration-150' : 'transition-opacity duration-150'}>
             <ProductTable
               products={products}
               onDelete={handleOpenDeleteModal}
@@ -275,7 +280,7 @@ export default function ProductPageClient({ initialData }: ProductPageClientProp
               itemsPerPage={PAGE_SIZE}
               onPageChange={setCurrentPage}
             />
-          </>
+          </div>
         )}
       </div>
 

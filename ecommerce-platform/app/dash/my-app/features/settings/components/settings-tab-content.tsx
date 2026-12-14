@@ -1,14 +1,42 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { SettingsTab, SystemSettingsPayload, EmailSettings, PointsConfig } from '../types/settings.types';
 import GeneralSettingsForm from './forms/general-settings-form';
-import PaymentSettingsForm from './forms/payment-settings-form';
-import ShippingSettingsForm from './forms/shipping-settings-form';
-import BannerRepeaterManager from './repeaters/banner-repeater-manager';
-import MenuRepeaterManager from './repeaters/menu-repeater-manager';
-import SeoSocialSettingsForm from './forms/seo-social-settings-form';
-import EmailSettingsForm from './forms/email-settings-form';
-import PointsSettingsForm from './forms/points-settings-form';
+
+const SettingsTabFallback = () => (
+  <div className="bg-white rounded-3xl border border-gray-100 p-8 space-y-5 animate-pulse min-h-[380px]">
+    <div className="h-6 w-48 rounded-lg bg-slate-200/80" />
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="h-12 rounded-xl bg-slate-100" />
+      <div className="h-12 rounded-xl bg-slate-100" />
+    </div>
+    <div className="h-24 rounded-xl bg-slate-100" />
+    <div className="h-24 rounded-xl bg-slate-100" />
+  </div>
+);
+
+const PaymentSettingsForm = dynamic(() => import('./forms/payment-settings-form'), {
+  loading: SettingsTabFallback,
+});
+const ShippingSettingsForm = dynamic(() => import('./forms/shipping-settings-form'), {
+  loading: SettingsTabFallback,
+});
+const BannerRepeaterManager = dynamic(() => import('./repeaters/banner-repeater-manager'), {
+  loading: SettingsTabFallback,
+});
+const MenuRepeaterManager = dynamic(() => import('./repeaters/menu-repeater-manager'), {
+  loading: SettingsTabFallback,
+});
+const SeoSocialSettingsForm = dynamic(() => import('./forms/seo-social-settings-form'), {
+  loading: SettingsTabFallback,
+});
+const EmailSettingsForm = dynamic(() => import('./forms/email-settings-form'), {
+  loading: SettingsTabFallback,
+});
+const PointsSettingsForm = dynamic(() => import('./forms/points-settings-form'), {
+  loading: SettingsTabFallback,
+});
 
 interface SettingsTabContentProps {
   activeTab: SettingsTab;

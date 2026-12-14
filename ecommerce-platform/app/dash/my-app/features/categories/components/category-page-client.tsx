@@ -176,14 +176,17 @@ const CategoryPageClient = ({ initialData }: CategoryPageClientProps) => {
         onSearchChange={handleSearchChange}
       />
 
-      <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-        {isLoading ? (
+      <div className="relative bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+        {isLoading && categories.length > 0 && (
+          <div className="absolute top-0 inset-x-0 h-0.5 bg-[#4880FF]/70 animate-pulse z-10" />
+        )}
+        {isLoading && categories.length === 0 ? (
           <div className="flex items-center justify-center py-24 gap-3 text-gray-400">
             <Loader2 className="w-5 h-5 animate-spin" />
             <span className="text-sm font-semibold">Đang tải dữ liệu...</span>
           </div>
         ) : (
-          <>
+          <div className={isLoading ? 'opacity-60 pointer-events-none transition-opacity duration-150' : 'transition-opacity duration-150'}>
             <CategoryTable
               categories={categories}
               onEdit={handleEditClick}
@@ -195,7 +198,7 @@ const CategoryPageClient = ({ initialData }: CategoryPageClientProps) => {
               pageSize={PAGE_SIZE}
               onPageChange={setCurrentPage}
             />
-          </>
+          </div>
         )}
       </div>
 

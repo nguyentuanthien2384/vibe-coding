@@ -171,20 +171,22 @@ const CustomerListPageClient = () => {
         </div>
       )}
 
-      <CustomerTable
-        customers={customers}
-        isLoading={isLoading}
-        onStatusClick={(cust) => setSelectedCustomerForStatus(cust)}
-        onEditClick={(cust) => setSelectedCustomerForEdit(cust)}
-      />
+      <div className={isLoading && customers.length > 0 ? 'opacity-60 pointer-events-none transition-opacity duration-150' : 'transition-opacity duration-150'}>
+        <CustomerTable
+          customers={customers}
+          isLoading={isLoading && customers.length === 0}
+          onStatusClick={(cust) => setSelectedCustomerForStatus(cust)}
+          onEditClick={(cust) => setSelectedCustomerForEdit(cust)}
+        />
 
-      <CustomerPagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        totalRecords={totalRecords}
-        pageSize={pageSize}
-        onPageChange={(p) => setCurrentPage(p)}
-      />
+        <CustomerPagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalRecords={totalRecords}
+          pageSize={pageSize}
+          onPageChange={(p) => setCurrentPage(p)}
+        />
+      </div>
 
       <CreateCustomerModal
         isOpen={isCreateModalOpen}

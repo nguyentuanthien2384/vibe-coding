@@ -29,9 +29,11 @@ async function serverAdminFetch<T>(path: string, options: RequestInit = {}): Pro
   }
 
   const baseUrl = getServerApiBaseUrl();
+  const signal = options.signal ?? AbortSignal.timeout(4000);
   const res = await fetch(`${baseUrl}/api/v1${path}`, {
     ...options,
     headers,
+    signal,
     cache: options.cache ?? 'no-store',
   });
 
