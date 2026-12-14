@@ -46,7 +46,7 @@ export const usePointsConfig = () => {
   return useQuery<PointsConfigData>({
     queryKey: ["points-config"],
     queryFn: async () => {
-      const { data } = await api.get("/points/config");
+      const { data } = await api.get("/admin/points/config");
       return data.data;
     },
   });
@@ -56,7 +56,7 @@ export const useUpdatePointsConfig = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (payload: PointsConfigData) => {
-      const { data } = await api.patch("/points/config", payload);
+      const { data } = await api.put("/admin/points/config", payload);
       return data;
     },
     onSuccess: () => {

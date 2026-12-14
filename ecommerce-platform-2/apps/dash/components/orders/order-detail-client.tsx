@@ -54,7 +54,7 @@ export function OrderDetailClient() {
   const { data: publicSettings } = useQuery<PublicSettingsData>({
     queryKey: ["public-settings"],
     queryFn: async () => {
-      const res = await api.get("/settings/public");
+      const res = await api.get("/public/settings");
       return res.data?.data ?? res.data;
     },
   });
