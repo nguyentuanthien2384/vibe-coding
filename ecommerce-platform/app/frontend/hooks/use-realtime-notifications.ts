@@ -52,9 +52,8 @@ export function useRealtimeNotifications() {
         }
       };
 
-      eventSource.onerror = (err) => {
-        // Suppress console error if SSE drops, EventSource auto-reconnects
-        eventSource?.close();
+      eventSource.onerror = () => {
+        // EventSource automatically reconnects unless closed explicitly
       };
     } catch (err) {
       console.warn('Không thể mở kết nối SSE:', err);

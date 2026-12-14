@@ -73,9 +73,13 @@ export class ProductsController {
   @HttpCode(HttpStatus.OK)
   findRelated(
     @Param('slug') slug: string,
-    @Query('limit') limit?: number,
+    @Query('limit') limit?: string,
   ): Promise<RelatedProductsResponse> {
-    return this.productsService.findRelatedProducts(slug, limit ? Number(limit) : 4);
+    const parsedLimit = limit ? Number(limit) : 4;
+    const safeLimit = Number.isFinite(parsedLimit)
+      ? Math.min(20, Math.max(1, Math.floor(parsedLimit)))
+      : 4;
+    return this.productsService.findRelatedProducts(slug, safeLimit);
   }
 
   /**

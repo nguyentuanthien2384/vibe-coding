@@ -148,13 +148,48 @@ export class CartService {
   }
 
   /**
+   * Đọc cấu hình phí ship & freeship từ SystemSetting
+   */
+  private async getShippingConfig(): Promise<{
+    defaultShippingFee: number;
+    freeShippingThreshold: number;
+  }> {
+    const setting = await this.prisma.systemSetting.findUnique({
+      where: { key: 'shipping' },
+    });
+    const raw = (setting?.value as { defaultShippingFee?: unknown; freeShippingThreshold?: unknown } | null) || {};
+    const defaultShippingFee = Number(raw.defaultShippingFee ?? 30000);
+    const freeShippingThreshold = Number(raw.freeShippingThreshold ?? 500000);
+    return {
+      defaultShippingFee: Number.isFinite(defaultShippingFee) ? defaultShippingFee : 30000,
+      freeShippingThreshold: Number.isFinite(freeShippingThreshold) ? freeShippingThreshold : 500000,
+    };
+  }
+
+  /**
    * Tính toán và cấu trúc lại dữ liệu phản hồi Giỏ hàng chuẩn
    */
-  private formatCartResponse(cart: any): CartResponse {
+  private async formatCartResponse(cart: {
+    id: number;
+    items?: Array<{
+      id: number;
+      quantity: number;
+      product: {
+        id: number;
+        name: string;
+        slug: string;
+        imageUrl: string;
+        price: unknown;
+        salePrice: unknown;
+        stock: number;
+        isActive: boolean;
+      };
+    }>;
+  }): Promise<CartResponse> {
     let subtotal = 0;
     let totalItems = 0;
 
-    const items: CartItemResponse[] = (cart.items || []).map((item: any) => {
+    const items: CartItemResponse[] = (cart.items || []).map((item) => {
       const product = item.product;
       const price = Number(product.salePrice ?? product.price);
       const originalPrice = product.salePrice ? Number(product.price) : null;
@@ -179,8 +214,10 @@ export class CartService {
       };
     });
 
-    // Miễn phí giao hàng với đơn >= 200,000đ (hoặc đơn rỗng = 0đ), còn lại 30,000đ
-    const shippingFee = subtotal >= 200000 || subtotal === 0 ? 0 : 30000;
+    const { defaultShippingFee, freeShippingThreshold } = await this.getShippingConfig();
+    const isFreeShipping =
+      subtotal === 0 || (freeShippingThreshold > 0 && subtotal >= freeShippingThreshold);
+    const shippingFee = isFreeShipping ? 0 : defaultShippingFee;
     const discount = 0;
     const total = subtotal + shippingFee - discount;
 

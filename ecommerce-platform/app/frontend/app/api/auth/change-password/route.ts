@@ -1,15 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { serverApiFetch } from '../../../../lib/server-api';
+import { ApiRequestError, serverApiFetch } from '../../../../lib/server-api';
 
-/**
- * POST /api/auth/change-password
- * Route Handler BFF của Next.js đổi mật khẩu người dùng sang NestJS Backend (/api/v1/auth/change-password).
- * Khi thành công: Thu hồi và xóa toàn bộ HttpOnly Cookies trên Next.js Server context.
- */
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const body: unknown = await req.json();
     const data = await serverApiFetch<{
       statusCode: number;
       message: string;
@@ -28,10 +23,11 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(data);
   } catch (error: unknown) {
+    const status = error instanceof ApiRequestError ? error.status : 500;
     const message = error instanceof Error ? error.message : 'Đổi mật khẩu thất bại. Vui lòng kiểm tra lại.';
     return NextResponse.json(
       { message },
-      { status: 400 }
+      { status }
     );
   }
 }

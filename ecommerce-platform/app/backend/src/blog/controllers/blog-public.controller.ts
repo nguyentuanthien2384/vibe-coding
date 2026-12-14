@@ -4,10 +4,14 @@ import {
   Param,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { BlogPublicService } from '../services/blog-public.service';
 import { GetBlogPostsQueryDto } from '../dtos/get-blog-posts-query.dto';
+import { OptionalJwtAuthGuard } from '../../auth/guards/optional-jwt-auth.guard';
+import { CurrentUser } from '../../auth/decorators/current-user.decorator';
+import type { JwtPayload } from '../../auth/interfaces/auth-response.interface';
 
 @Controller('blog')
 export class BlogPublicController {
@@ -46,11 +50,17 @@ export class BlogPublicController {
    * Lay chi tiet 1 bai viet theo slug (co ho tro che do xem truoc preview=true)
    */
   @Get('posts/:slug')
+  @UseGuards(OptionalJwtAuthGuard)
   async getPostBySlug(
     @Param('slug') slug: string,
+    @CurrentUser() user: JwtPayload | null,
     @Query('preview') preview?: string,
   ) {
-    const data = await this.blogPublicService.getPostBySlug(slug, preview === 'true');
+    const data = await this.blogPublicService.getPostBySlug(
+      slug,
+      preview === 'true',
+      user,
+    );
     return {
       statusCode: 200,
       message: 'Lay chi tiet bai viet thanh cong',

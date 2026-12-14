@@ -255,7 +255,7 @@ export class AdminCustomersService {
 
     // Lọc theo Status đối với Guest (GUEST mặc định là ACTIVE)
     if (statusFilter !== CustomerStatusFilter.ALL) {
-      combinedItems = combinedItems.filter((i) => i.status === statusFilter);
+      combinedItems = combinedItems.filter((i) => i.status === (statusFilter as string));
     }
 
     // 4. Sắp xếp danh sách
@@ -298,6 +298,8 @@ export class AdminCustomersService {
             totalCustomers: totalItems,
             registeredCount: registeredListItems.length,
             guestCount: guestListItems.length,
+            activeCount: combinedItems.filter((i) => i.status === 'ACTIVE').length,
+            blockedCount: combinedItems.filter((i) => i.status === 'BLOCKED').length,
           },
         },
       },
@@ -456,7 +458,7 @@ export class AdminCustomersService {
         },
       });
 
-      if (user) {
+      if (user && user.role === 'CUSTOMER') {
         const orderAgg = await this.prisma.order.aggregate({
           where: {
             OR: [
@@ -685,9 +687,10 @@ export class AdminCustomersService {
       });
     }
 
-    // Tự động liên kết các đơn hàng cũ của khách này nếu có
+    // Tự động liên kết các đơn hàng cũ chưa gắn tài khoản của khách này nếu có
     await this.prisma.order.updateMany({
       where: {
+        userId: null,
         OR: [
           { customerEmail: { equals: emailClean } },
           { customerPhone: { equals: dto.phone.trim() } },
@@ -736,7 +739,7 @@ export class AdminCustomersService {
       where: { id: userId },
     });
 
-    if (!user) {
+    if (!user || user.role !== 'CUSTOMER') {
       throw new NotFoundException(`Không tìm thấy tài khoản khách hàng với ID: ${userId}`);
     }
 
@@ -747,9 +750,11 @@ export class AdminCustomersService {
       data: { isActive },
     });
 
-    if (dto.status === CustomerAccountStatus.BLOCKED) {
+    if (dto.status === CustomerAccountStatus.BLOCKED || !isActive) {
       await this.redisService.delByPattern(`auth:refresh:${userId}:*`);
-      await this.redisService.setEx(`auth:user_blocked:${userId}`, 900, 'true');
+      await this.redisService.setEx(`auth:blocked_at:${userId}`, 60 * 60 * 24 * 7, '1');
+    } else {
+      await this.redisService.del(`auth:blocked_at:${userId}`);
     }
 
     await this.redisService.del('cache:v1:admin:customers:stats');
@@ -827,9 +832,10 @@ export class AdminCustomersService {
           },
         });
 
-        // Liên kết toàn bộ đơn hàng quá khứ của khách vãng lai này sang User mới
+        // Liên kết toàn bộ đơn hàng quá khứ chưa gắn tài khoản của khách vãng lai này sang User mới
         await this.prisma.order.updateMany({
           where: {
+            userId: null,
             OR: [
               { customerEmail: { equals: emailToRegister } },
               ...(phoneToRegister !== 'Chưa cập nhật' ? [{ customerPhone: { equals: phoneToRegister } }] : []),
@@ -1021,7 +1027,7 @@ export class AdminCustomersService {
       where: { id: userId },
     });
 
-    if (!user) {
+    if (!user || user.role !== 'CUSTOMER') {
       throw new NotFoundException(`Không tìm thấy tài khoản khách hàng với ID: ${userId}`);
     }
 
@@ -1034,7 +1040,13 @@ export class AdminCustomersService {
       }
     }
 
-    const updateData: any = {};
+    const updateData: {
+      fullName?: string;
+      phone?: string;
+      email?: string;
+      notes?: string;
+      isActive?: boolean;
+    } = {};
     if (dto.fullName) updateData.fullName = dto.fullName.trim();
     if (dto.phone) updateData.phone = dto.phone.trim();
     if (dto.email) updateData.email = dto.email.trim().toLowerCase();
@@ -1048,9 +1060,11 @@ export class AdminCustomersService {
       data: updateData,
     });
 
-    if (dto.status === CustomerAccountStatus.BLOCKED) {
+    if (dto.status === CustomerAccountStatus.BLOCKED || updateData.isActive === false) {
       await this.redisService.delByPattern(`auth:refresh:${userId}:*`);
-      await this.redisService.setEx(`auth:user_blocked:${userId}`, 900, 'true');
+      await this.redisService.setEx(`auth:blocked_at:${userId}`, 60 * 60 * 24 * 7, '1');
+    } else if (dto.status === CustomerAccountStatus.ACTIVE) {
+      await this.redisService.del(`auth:blocked_at:${userId}`);
     }
 
     await this.redisService.del('cache:v1:admin:customers:stats');
@@ -1241,7 +1255,7 @@ export class AdminCustomersService {
       where: { id: userId },
     });
 
-    if (!user) {
+    if (!user || user.role !== 'CUSTOMER') {
       throw new NotFoundException(`Không tìm thấy tài khoản khách hàng với ID: ${userId}`);
     }
 
@@ -1314,6 +1328,11 @@ export class AdminCustomersService {
       throw new BadRequestException('ID không hợp lệ');
     }
 
+    const customer = await this.prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
+    if (!customer || customer.role !== 'CUSTOMER') {
+      throw new NotFoundException('Không tìm thấy tài khoản khách hàng');
+    }
+
     const address = await this.prisma.address.findFirst({
       where: { id: addressId, userId },
     });
@@ -1375,6 +1394,11 @@ export class AdminCustomersService {
     const userId = parseInt(rawId, 10);
     if (isNaN(userId)) {
       throw new BadRequestException('ID không hợp lệ');
+    }
+
+    const customer = await this.prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
+    if (!customer || customer.role !== 'CUSTOMER') {
+      throw new NotFoundException('Không tìm thấy tài khoản khách hàng');
     }
 
     const address = await this.prisma.address.findFirst({

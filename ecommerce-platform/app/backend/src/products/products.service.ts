@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { RedisService } from '../redis/redis.service';
 import { Prisma } from '@prisma/client';
 import * as crypto from 'crypto';
 
@@ -22,16 +23,14 @@ import {
 import { SearchSuggestResponse, SearchSuggestItem } from './interfaces/search-suggest-response.interface';
 import { CACHE_CONFIG } from '../config/cache.constants';
 
-type CacheEntry<T> = { data: T; expiresAt: number };
-
 @Injectable()
 export class ProductsService {
   private readonly logger = new Logger(ProductsService.name);
 
-  // In-memory cache (replace with Redis in production)
-  private readonly cacheStore = new Map<string, CacheEntry<unknown>>();
-
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redis: RedisService,
+  ) {}
 
   // ---------------------------------------------------------------------------
   // FEATURED PRODUCTS (Home page)
@@ -42,7 +41,7 @@ export class ProductsService {
     const limit = dto.limit ?? 8;
     const cacheKey = CACHE_CONFIG.PRODUCTS.KEYS.FEATURED(page, limit);
 
-    const hit = this.getCache<{ data: FeaturedProductItem[]; total: number }>(cacheKey);
+    const hit = await this.getCache<{ data: FeaturedProductItem[]; total: number }>(cacheKey);
     if (hit) {
       this.logger.debug(`Cache HIT: ${cacheKey}`);
       return this.buildListResponse(
@@ -91,7 +90,7 @@ export class ProductsService {
         category: { id: p.category.id, name: p.category.name },
       }));
 
-      this.setCache(cacheKey, { data, total }, CACHE_CONFIG.PRODUCTS.TTL.FEATURED);
+      await this.setCache(cacheKey, { data, total }, CACHE_CONFIG.PRODUCTS.TTL.FEATURED);
       return this.buildListResponse(
         'Lấy danh sách sản phẩm nổi bật thành công',
         data,
@@ -101,9 +100,7 @@ export class ProductsService {
       ) as FeaturedProductsResponse;
     } catch (error) {
       this.logger.error('Failed to fetch featured products', error);
-      throw new InternalServerErrorException(
-        `Không thể lấy danh sách sản phẩm nổi bật: ${(error as any)?.message || error}`,
-      );
+      throw new InternalServerErrorException('Không thể lấy danh sách sản phẩm nổi bật');
     }
   }
 
@@ -117,7 +114,7 @@ export class ProductsService {
     const limit = dto.limit ?? 12;
     const cacheKey = CACHE_CONFIG.PRODUCTS.KEYS.LIST(this.hashParams(dto));
 
-    const hit = this.getCache<{ data: ProductListItem[]; total: number }>(cacheKey);
+    const hit = await this.getCache<{ data: ProductListItem[]; total: number }>(cacheKey);
     if (hit) {
       this.logger.debug(`Cache HIT: ${cacheKey}`);
       return this.buildListResponse(
@@ -169,7 +166,7 @@ export class ProductsService {
         category: { id: p.category.id, name: p.category.name, slug: p.category.slug },
       }));
 
-      this.setCache(cacheKey, { data, total }, CACHE_CONFIG.PRODUCTS.TTL.LIST);
+      await this.setCache(cacheKey, { data, total }, CACHE_CONFIG.PRODUCTS.TTL.LIST);
       return this.buildListResponse(
         'Lấy danh sách sản phẩm thành công',
         data,
@@ -191,7 +188,7 @@ export class ProductsService {
   async findFilterMeta(): Promise<FilterMetaResponse> {
     const cacheKey = CACHE_CONFIG.PRODUCTS.KEYS.FILTER_META;
 
-    const hit = this.getCache<FilterMetaResponse['data']>(cacheKey);
+    const hit = await this.getCache<FilterMetaResponse['data']>(cacheKey);
     if (hit) {
       this.logger.debug(`Cache HIT: ${cacheKey}`);
       return { statusCode: 200, message: 'Lấy thông tin bộ lọc thành công', data: hit };
@@ -240,7 +237,7 @@ export class ProductsService {
         },
       };
 
-      this.setCache(cacheKey, data, CACHE_CONFIG.PRODUCTS.TTL.FILTER_META);
+      await this.setCache(cacheKey, data, CACHE_CONFIG.PRODUCTS.TTL.FILTER_META);
       return { statusCode: 200, message: 'Lấy thông tin bộ lọc thành công', data };
     } catch (error) {
       this.logger.error('Failed to fetch filter meta', error);
@@ -260,6 +257,9 @@ export class ProductsService {
         name: true,
         slug: true,
         description: true,
+        shortDescription: true,
+        longDescription: true,
+        images: true,
         price: true,
         salePrice: true,
         stock: true,
@@ -268,31 +268,32 @@ export class ProductsService {
         category: { select: { id: true, name: true, slug: true } },
       };
 
-      // 1. Thử tìm chính xác theo slug
-      let product = await this.prisma.product.findUnique({
-        where: { slug },
+      // 1. Thử tìm chính xác theo slug (chỉ sản phẩm đang bán)
+      let product = await this.prisma.product.findFirst({
+        where: { slug, isActive: true },
         select: selectFields,
       });
 
-      // 2. Nếu slug là ID số, thử tìm theo id
+      // 2. Nếu slug là ID số, thử tìm theo id (chỉ sản phẩm đang bán)
       if (!product && !isNaN(Number(slug))) {
-        product = await this.prisma.product.findUnique({
-          where: { id: Number(slug) },
-          select: selectFields,
-        });
-      }
-
-      // 3. Fallback: Lấy sản phẩm active đầu tiên nếu không tìm thấy slug cụ thể
-      if (!product) {
         product = await this.prisma.product.findFirst({
-          where: { isActive: true },
+          where: { id: Number(slug), isActive: true },
           select: selectFields,
         });
       }
 
       if (!product) {
-        throw new NotFoundException('Không tìm thấy sản phẩm nào');
+        throw new NotFoundException(`Không tìm thấy sản phẩm "${slug}"`);
       }
+
+      const galleryImages = Array.isArray(product.images)
+        ? (product.images as Array<{ url?: string; position?: number }>)
+            .filter((img) => typeof img?.url === 'string' && img.url.trim().length > 0)
+            .map((img, idx) => ({
+              url: img.url as string,
+              position: typeof img.position === 'number' ? img.position : idx + 1,
+            }))
+        : null;
 
       return {
         statusCode: 200,
@@ -302,6 +303,9 @@ export class ProductsService {
           name: product.name,
           slug: product.slug,
           description: product.description,
+          shortDescription: product.shortDescription ?? null,
+          longDescription: product.longDescription ?? null,
+          images: galleryImages && galleryImages.length > 0 ? galleryImages : null,
           price: Number(product.price),
           salePrice: product.salePrice !== null ? Number(product.salePrice) : null,
           stock: product.stock,
@@ -385,15 +389,16 @@ export class ProductsService {
   // Cache Invalidation (call when product/category data changes)
   // ---------------------------------------------------------------------------
 
-  invalidateFeaturedCache(): void {
-    this.deleteCacheByPrefix(CACHE_CONFIG.PRODUCTS.PREFIXES.FEATURED);
+  async invalidateFeaturedCache(): Promise<void> {
+    await this.deleteCacheByPrefix(CACHE_CONFIG.PRODUCTS.PREFIXES.FEATURED);
     this.logger.log('Featured products cache invalidated');
   }
 
-  invalidateProductListCache(): void {
-    this.deleteCacheByPrefix(CACHE_CONFIG.PRODUCTS.PREFIXES.LIST);
-    this.deleteCacheByPrefix(CACHE_CONFIG.PRODUCTS.PREFIXES.FILTER_META);
-    this.logger.log('Product list & filter-meta cache invalidated');
+  async invalidateProductListCache(): Promise<void> {
+    await this.deleteCacheByPrefix(CACHE_CONFIG.PRODUCTS.PREFIXES.LIST);
+    await this.deleteCacheByPrefix(CACHE_CONFIG.PRODUCTS.PREFIXES.FILTER_META);
+    await this.deleteCacheByPrefix('cache:v1:products:search-suggest:');
+    this.logger.log('Product list, filter-meta & search-suggest cache invalidated');
   }
 
   // ---------------------------------------------------------------------------
@@ -430,10 +435,18 @@ export class ProductsService {
       ];
     }
 
-    if (dto.search) {
-      // MySQL Fulltext search using raw mode
-      // Fallback to contains for SQLite/dev; Fulltext index is used by MySQL optimizer
-      where.name = { search: dto.search };
+    if (dto.search && dto.search.trim().length > 0) {
+      const searchTerm = dto.search.trim();
+      where.AND = [
+        ...(Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : []),
+        {
+          OR: [
+            { name: { contains: searchTerm } },
+            { description: { contains: searchTerm } },
+            { slug: { contains: searchTerm } },
+          ],
+        },
+      ];
     }
 
     return where;
@@ -468,9 +481,9 @@ export class ProductsService {
     }
 
     const normalizedQuery = rawQuery.toLowerCase();
-    const cacheKey = `cache:search-suggest:${normalizedQuery}:${limit}`;
+    const cacheKey = `cache:v1:products:search-suggest:${normalizedQuery}:${limit}`;
 
-    const hit = this.getCache<{ totalFound: number; items: SearchSuggestItem[] }>(cacheKey);
+    const hit = await this.getCache<{ totalFound: number; items: SearchSuggestItem[] }>(cacheKey);
     if (hit) {
       this.logger.debug(`Cache HIT: ${cacheKey}`);
       return {
@@ -523,7 +536,7 @@ export class ProductsService {
         };
       });
 
-      this.setCache(cacheKey, { totalFound, items }, 600);
+      await this.setCache(cacheKey, { totalFound, items }, 600);
 
       return {
         statusCode: 200,
@@ -547,20 +560,29 @@ export class ProductsService {
       .digest('hex');
   }
 
-  private getCache<T>(key: string): T | null {
-    const entry = this.cacheStore.get(key) as CacheEntry<T> | undefined;
-    if (entry && entry.expiresAt > Date.now()) return entry.data;
-    if (entry) this.cacheStore.delete(key);
-    return null;
+  private async getCache<T>(key: string): Promise<T | null> {
+    try {
+      const cached = await this.redis.get(key);
+      if (!cached) return null;
+      return JSON.parse(cached) as T;
+    } catch {
+      return null;
+    }
   }
 
-  private setCache<T>(key: string, data: T, ttlSeconds: number): void {
-    this.cacheStore.set(key, { data, expiresAt: Date.now() + ttlSeconds * 1000 });
+  private async setCache<T>(key: string, data: T, ttlSeconds: number): Promise<void> {
+    try {
+      await this.redis.setEx(key, ttlSeconds, JSON.stringify(data));
+    } catch (err) {
+      this.logger.warn(`Failed to write Redis cache for ${key}: ${err}`);
+    }
   }
 
-  private deleteCacheByPrefix(prefix: string): void {
-    for (const key of this.cacheStore.keys()) {
-      if (key.startsWith(prefix)) this.cacheStore.delete(key);
+  private async deleteCacheByPrefix(prefix: string): Promise<void> {
+    try {
+      await this.redis.delByPattern(`${prefix}*`);
+    } catch (err) {
+      this.logger.warn(`Failed to delete Redis cache prefix ${prefix}: ${err}`);
     }
   }
 

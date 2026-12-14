@@ -8,7 +8,9 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
 import { existsSync, promises as fs } from 'fs';
-import { basename, join, extname } from 'path';
+import { basename, join, extname, resolve, sep } from 'path';
+
+const ALLOWED_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif'];
 
 export interface DeleteImageOptions {
   excludeCategoryId?: number;
@@ -215,7 +217,8 @@ export class UploadService {
       !trimmed.includes('/uploads/images/') &&
       !trimmed.startsWith('category-icon-') &&
       !trimmed.startsWith('product-') &&
-      !trimmed.startsWith('media-')
+      !trimmed.startsWith('media-') &&
+      !trimmed.startsWith('blog-thumbnail-')
     ) {
       return null;
     }
@@ -363,44 +366,72 @@ export class UploadService {
     oldFilename: string,
     newFilenameRaw: string,
   ): Promise<{ filename: string; url: string; message: string }> {
-    const ext = extname(oldFilename).toLowerCase();
+    if (
+      !oldFilename ||
+      oldFilename.includes('..') ||
+      oldFilename.includes('/') ||
+      oldFilename.includes('\\')
+    ) {
+      throw new BadRequestException('Tên file gốc không hợp lệ');
+    }
+
+    const sanitizedOld = basename(oldFilename);
+    const ext = extname(sanitizedOld).toLowerCase();
+    if (!ALLOWED_EXTENSIONS.includes(ext)) {
+      throw new BadRequestException('Định dạng file không hợp lệ');
+    }
+
     let safeName = newFilenameRaw.trim().replace(/[^a-zA-Z0-9_-]/g, '-');
+    if (!safeName || safeName === '-') {
+      throw new BadRequestException('Tên file mới không hợp lệ');
+    }
     if (!safeName.endsWith(ext)) {
       safeName += ext;
     }
 
-    const oldPath = join(this.uploadDir, oldFilename);
-    const newPath = join(this.uploadDir, safeName);
+    const resolvedDir = resolve(this.uploadDir);
+    const oldPath = resolve(this.uploadDir, sanitizedOld);
+    const newPath = resolve(this.uploadDir, safeName);
 
-    if (!existsSync(oldPath)) {
-      throw new NotFoundException(`Tập tin '${oldFilename}' không tồn tại.`);
+    if (!oldPath.startsWith(resolvedDir + sep) || !newPath.startsWith(resolvedDir + sep)) {
+      throw new BadRequestException('Đường dẫn file không hợp lệ');
     }
 
-    if (existsSync(newPath) && safeName !== oldFilename) {
+    if (!existsSync(oldPath)) {
+      throw new NotFoundException(`Tập tin '${sanitizedOld}' không tồn tại.`);
+    }
+
+    if (existsSync(newPath) && safeName !== sanitizedOld) {
       throw new BadRequestException(`Tập tin '${safeName}' đã tồn tại.`);
     }
 
     await fs.rename(oldPath, newPath);
 
-    const oldUrl = `/uploads/images/${oldFilename}`;
+    const oldUrl = `/uploads/images/${sanitizedOld}`;
     const newUrl = `/uploads/images/${safeName}`;
 
     // Cập nhật database nếu có tham chiếu
     try {
-      await this.prisma.category.updateMany({
-        where: { iconUrl: oldUrl },
-        data: { iconUrl: newUrl },
-      });
-      await this.prisma.product.updateMany({
-        where: { imageUrl: oldUrl },
-        data: { imageUrl: newUrl },
-      });
-      await this.prisma.banner.updateMany({
-        where: { imageUrl: oldUrl },
-        data: { imageUrl: newUrl },
-      });
+      await Promise.all([
+        this.prisma.category.updateMany({
+          where: { iconUrl: oldUrl },
+          data: { iconUrl: newUrl },
+        }),
+        this.prisma.product.updateMany({
+          where: { imageUrl: oldUrl },
+          data: { imageUrl: newUrl },
+        }),
+        this.prisma.banner.updateMany({
+          where: { imageUrl: oldUrl },
+          data: { imageUrl: newUrl },
+        }),
+        this.prisma.post.updateMany({
+          where: { thumbnail: oldUrl },
+          data: { thumbnail: newUrl },
+        }),
+      ]);
     } catch (e) {
-      this.logger.warn(`Could not update references for renamed file ${oldFilename}: ${e}`);
+      this.logger.warn(`Could not update references for renamed file ${sanitizedOld}: ${e}`);
     }
 
     return {

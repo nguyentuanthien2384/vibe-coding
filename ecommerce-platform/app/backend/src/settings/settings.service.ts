@@ -1,11 +1,15 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   InternalServerErrorException,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
+import { Prisma, Role } from '@prisma/client';
+import { lookup } from 'dns/promises';
+import { isIP } from 'net';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
 import { UpdateSystemSettingsDto } from './dto/update-system-settings.dto';
@@ -87,11 +91,55 @@ export class SettingsService {
 
   /** Upsert một key vào DB */
   private async saveKey(key: string, value: unknown): Promise<void> {
+    const jsonValue = value as Prisma.InputJsonValue;
     await this.prisma.systemSetting.upsert({
       where: { key },
-      update: { value: value as any },
-      create: { key, value: value as any },
+      update: { value: jsonValue },
+      create: { key, value: jsonValue },
     });
+  }
+
+  private isPrivateOrLocalIp(ip: string): boolean {
+    const normalized = ip.replace(/^::ffff:/i, '');
+    if (normalized === '::1' || normalized === '0.0.0.0') return true;
+    if (normalized.startsWith('fc') || normalized.startsWith('fd') || normalized.startsWith('fe80:')) {
+      return true;
+    }
+    const parts = normalized.split('.').map((p) => Number(p));
+    if (parts.length !== 4 || parts.some((n) => Number.isNaN(n))) return false;
+    const [a, b] = parts;
+    return (
+      a === 10 ||
+      a === 127 ||
+      a === 0 ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168)
+    );
+  }
+
+  private async assertSafeSmtpHost(host: string): Promise<void> {
+    const cleanHost = host.trim().toLowerCase();
+    if (
+      cleanHost === 'localhost' ||
+      cleanHost.endsWith('.local') ||
+      cleanHost.endsWith('.internal')
+    ) {
+      throw new BadRequestException('SMTP Host không hợp lệ');
+    }
+
+    if (isIP(cleanHost) && this.isPrivateOrLocalIp(cleanHost)) {
+      throw new BadRequestException('SMTP Host không được trỏ đến địa chỉ mạng nội bộ');
+    }
+
+    try {
+      const resolved = await lookup(cleanHost, { all: true });
+      if (resolved.some((entry) => this.isPrivateOrLocalIp(entry.address))) {
+        throw new BadRequestException('SMTP Host không được phân giải sang địa chỉ mạng nội bộ');
+      }
+    } catch (err) {
+      if (err instanceof BadRequestException) throw err;
+    }
   }
 
   /** Xóa toàn bộ public caches liên quan settings */
@@ -158,10 +206,17 @@ export class SettingsService {
 
   // ─── ADMIN: GET SINGLE GROUP ─────────────────────────────────────────────────
 
-  async getGroupSettings(group: string): Promise<{ statusCode: number; message: string; data: unknown }> {
+  async getGroupSettings(
+    group: string,
+    callerRole?: Role,
+  ): Promise<{ statusCode: number; message: string; data: unknown }> {
     const allowedGroups = ['general', 'payment', 'shipping', 'menus', 'seo', 'email'];
     if (!allowedGroups.includes(group)) {
       throw new NotFoundException(`Nhóm cấu hình '${group}' không tồn tại`);
+    }
+
+    if ((group === 'email' || group === 'payment') && callerRole && callerRole !== Role.ADMIN) {
+      throw new ForbiddenException(`Chỉ Quản trị viên tối cao (ADMIN) mới có quyền xem cấu hình '${group}'`);
     }
 
     try {
@@ -174,6 +229,7 @@ export class SettingsService {
 
       return { statusCode: 200, message: `Lấy cấu hình '${group}' thành công`, data };
     } catch (error) {
+      if (error instanceof ForbiddenException || error instanceof NotFoundException) throw error;
       this.logger.error(`getGroupSettings(${group}) failed`, error);
       throw new InternalServerErrorException(`Không thể lấy cấu hình nhóm '${group}'`);
     }
@@ -181,7 +237,20 @@ export class SettingsService {
 
   // ─── ADMIN: UPDATE ALL ────────────────────────────────────────────────────────
 
-  async updateSettings(dto: UpdateSystemSettingsDto): Promise<{ statusCode: number; message: string }> {
+  async updateSettings(
+    dto: UpdateSystemSettingsDto,
+    callerRole?: Role,
+  ): Promise<{ statusCode: number; message: string }> {
+    if (
+      callerRole &&
+      callerRole !== Role.ADMIN &&
+      (dto.payment !== undefined || dto.email !== undefined)
+    ) {
+      throw new ForbiddenException(
+        'Chỉ Quản trị viên tối cao (ADMIN) mới có quyền cập nhật cấu hình thanh toán hoặc SMTP',
+      );
+    }
+
     try {
       const keysToUpdate: Array<{ key: string; value: unknown }> = [];
 
@@ -206,8 +275,8 @@ export class SettingsService {
           keysToUpdate.map(({ key, value }) =>
             this.prisma.systemSetting.upsert({
               where: { key },
-              update: { value: value as any },
-              create: { key, value: value as any },
+              update: { value: value as Prisma.InputJsonValue },
+              create: { key, value: value as Prisma.InputJsonValue },
             }),
           ),
         );
@@ -217,6 +286,7 @@ export class SettingsService {
 
       return { statusCode: 200, message: 'Cập nhật thiết lập hệ thống thành công' };
     } catch (error) {
+      if (error instanceof ForbiddenException) throw error;
       this.logger.error('updateSettings failed', error);
       throw new InternalServerErrorException('Không thể cập nhật thiết lập hệ thống');
     }
@@ -277,6 +347,8 @@ export class SettingsService {
         throw new BadRequestException('Cấu hình SMTP chưa đầy đủ. Vui lòng điền đầy đủ Host, User, Port và Mật khẩu ứng dụng (App Password).');
       }
 
+      await this.assertSafeSmtpHost(config.smtpHost);
+
       const transporter = nodemailer.createTransport({
         host: config.smtpHost,
         port: config.smtpPort || 587,
@@ -315,7 +387,7 @@ export class SettingsService {
       if (error instanceof BadRequestException) throw error;
 
       throw new BadRequestException(
-        `Kết nối SMTP thất bại: ${message}. Vui lòng kiểm tra lại Host, Port, Username và Mật khẩu ứng dụng.`,
+        'Kết nối SMTP thất bại. Vui lòng kiểm tra lại Host, Port, Username và Mật khẩu ứng dụng.',
       );
     }
   }

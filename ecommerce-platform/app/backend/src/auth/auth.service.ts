@@ -24,6 +24,8 @@ import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { getJwtAccessSecret, getJwtRefreshSecret } from './jwt-secret.util';
+import { SYSTEM_PERMISSIONS } from '../staffs/interfaces/role-group.interface';
 import {
   AuthUserResponse,
   JwtPayload,
@@ -51,17 +53,18 @@ export class AuthService {
    */
   async register(dto: RegisterDto): Promise<RegisterResult> {
     const { email, password, confirmPassword, fullName, phone } = dto;
+    const normalizedEmail = email.trim().toLowerCase();
 
     if (password !== confirmPassword) {
       throw new BadRequestException('Xác nhận mật khẩu không trùng khớp với mật khẩu đã nhập');
     }
 
     const existingUser = await this.prisma.user.findUnique({
-      where: { email },
+      where: { email: normalizedEmail },
     });
 
     if (existingUser) {
-      throw new ConflictException(`Email "${email}" đã được đăng ký trên hệ thống`);
+      throw new ConflictException(`Email "${normalizedEmail}" đã được đăng ký trên hệ thống`);
     }
 
     const saltRounds = 12;
@@ -69,10 +72,10 @@ export class AuthService {
 
     const newUser = await this.prisma.user.create({
       data: {
-        email,
+        email: normalizedEmail,
         password: hashedPassword,
-        fullName,
-        phone: phone || null,
+        fullName: fullName.trim(),
+        phone: phone ? phone.trim() : null,
         role: Role.CUSTOMER,
         isActive: true,
       },
@@ -93,8 +96,8 @@ export class AuthService {
       jti: refreshJti,
     };
 
-    const jwtSecret = process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET || 'techbite-ecommerce-jwt-access-secret-2026';
-    const refreshSecret = process.env.JWT_REFRESH_SECRET || 'techbite-ecommerce-jwt-refresh-secret-2026';
+    const jwtSecret = getJwtAccessSecret();
+    const refreshSecret = getJwtRefreshSecret();
 
     const accessToken = this.jwtService.sign(accessPayload, {
       secret: jwtSecret,
@@ -156,10 +159,11 @@ export class AuthService {
    */
   async login(dto: LoginDto): Promise<LoginResult> {
     const { email, password } = dto;
+    const normalizedEmail = email.trim().toLowerCase();
 
     // 1. Tìm user theo Email (kèm nhóm quyền)
     const user = await this.prisma.user.findUnique({
-      where: { email },
+      where: { email: normalizedEmail },
       include: { roleGroup: true },
     });
 
@@ -194,8 +198,8 @@ export class AuthService {
       jti: refreshJti,
     };
 
-    const jwtSecret = process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET || 'techbite-ecommerce-jwt-access-secret-2026';
-    const refreshSecret = process.env.JWT_REFRESH_SECRET || 'techbite-ecommerce-jwt-refresh-secret-2026';
+    const jwtSecret = getJwtAccessSecret();
+    const refreshSecret = getJwtRefreshSecret();
 
     const accessToken = this.jwtService.sign(accessPayload, {
       secret: jwtSecret,
@@ -258,7 +262,7 @@ export class AuthService {
     }
 
     let payload: JwtRefreshPayload;
-    const refreshSecret = process.env.JWT_REFRESH_SECRET || 'techbite-ecommerce-jwt-refresh-secret-2026';
+    const refreshSecret = getJwtRefreshSecret();
 
     try {
       payload = this.jwtService.verify<JwtRefreshPayload>(refreshTokenStr, {
@@ -278,6 +282,8 @@ export class AuthService {
       // ⚠️ CẢNH BÁO BẢO MẬT REPLAY ATTACK: Token này đã bị dùng lại hoặc bị thu hồi từ trước!
       this.logger.warn(`🚨 REPLAY ATTACK DETECTED for User ID ${userId}! Thu hồi toàn bộ phiên đăng nhập.`);
       await this.redisService.delByPattern(`auth:refresh:${userId}:*`);
+      const nowSeconds = Math.floor(Date.now() / 1000);
+      await this.redisService.setEx(`auth:password_changed:${userId}`, 15 * 60, nowSeconds.toString());
 
       const compromisedUser = await this.prisma.user.findUnique({ where: { id: userId } });
       if (compromisedUser) {
@@ -295,10 +301,7 @@ export class AuthService {
       throw new UnauthorizedException('Phiên đăng nhập không hợp lệ hoặc đã bị thu hồi. Vui lòng đăng nhập lại');
     }
 
-    // 2. Thu hồi Refresh Token cũ
-    await this.redisService.del(redisKey);
-
-    // 3. Kiểm tra thông tin User trong DB
+    // 2. Kiểm tra thông tin User trong DB trước khi xoay token
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
     });
@@ -307,11 +310,11 @@ export class AuthService {
       throw new UnauthorizedException('Tài khoản không tồn tại hoặc đã bị tạm khóa');
     }
 
-    // 4. Sinh cặp Tokens mới
+    // 3. Sinh cặp Tokens mới
     const newAccessJti = this.generateJti();
     const newRefreshJti = this.generateJti();
 
-    const jwtSecret = process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET || 'techbite-ecommerce-jwt-access-secret-2026';
+    const jwtSecret = getJwtAccessSecret();
 
     const accessPayload: JwtPayload = {
       sub: user.id,
@@ -335,10 +338,16 @@ export class AuthService {
       expiresIn: '7d',
     });
 
-    // 5. Lưu Refresh JTI mới vào Redis (7 ngày)
+    // 4. Refresh Token Rotation trong try/catch để đảm bảo xóa token cũ và lưu token mới
     const refreshTtlSeconds = 7 * 24 * 60 * 60;
     const newRedisKey = `auth:refresh:${user.id}:${newRefreshJti}`;
-    await this.redisService.setEx(newRedisKey, refreshTtlSeconds, 'active');
+    try {
+      await this.redisService.del(redisKey);
+      await this.redisService.setEx(newRedisKey, refreshTtlSeconds, 'active');
+    } catch (redisErr) {
+      this.logger.error(`Lỗi Redis Refresh Token Rotation cho User ID ${user.id}`, redisErr);
+      throw new UnauthorizedException('Không thể làm mới phiên đăng nhập. Vui lòng đăng nhập lại');
+    }
 
     this.logger.log(`🔄 Refresh Token thành công cho User ID ${user.id}`);
 
@@ -365,7 +374,7 @@ export class AuthService {
 
     // 2. Xóa Refresh Token trong Redis nếu có
     if (refreshTokenStr) {
-      const refreshSecret = process.env.JWT_REFRESH_SECRET || 'techbite-ecommerce-jwt-refresh-secret-2026';
+      const refreshSecret = getJwtRefreshSecret();
       try {
         const payload = this.jwtService.verify<JwtRefreshPayload>(refreshTokenStr, { secret: refreshSecret });
         if (payload && payload.jti && payload.sub) {
@@ -389,31 +398,20 @@ export class AuthService {
    */
   private calculateUserPermissions(user: {
     role: Role;
-    roleGroup?: { permissions?: any } | null;
-    customPermissions?: any;
+    roleGroup?: { permissions?: unknown } | null;
+    customPermissions?: unknown;
   }): string[] {
     if (user.role === Role.ADMIN) {
-      return [
-        'product.view',
-        'product.manage',
-        'category.manage',
-        'order.view',
-        'order.update_status',
-        'payment.confirm',
-        'report.export',
-        'customer.view',
-        'banner.manage',
-        '*',
-      ];
+      return [...SYSTEM_PERMISSIONS.map((p) => p.id), '*'];
     }
 
     if (user.role === Role.STAFF) {
       const inherited =
         user.roleGroup?.permissions && Array.isArray(user.roleGroup.permissions)
-          ? (user.roleGroup.permissions as string[])
+          ? (user.roleGroup.permissions.filter((p): p is string => typeof p === 'string'))
           : [];
       const custom = Array.isArray(user.customPermissions)
-        ? (user.customPermissions as string[])
+        ? user.customPermissions.filter((p): p is string => typeof p === 'string')
         : [];
       return Array.from(new Set([...inherited, ...custom]));
     }
@@ -481,9 +479,12 @@ export class AuthService {
     const updatedUser = await this.prisma.user.update({
       where: { id: userId },
       data: updateData,
+      include: { roleGroup: true },
     });
 
     this.logger.log(`✏️ Cập nhật thông tin hồ sơ thành công cho User ID ${userId} (${updatedUser.email})`);
+
+    const permissions = this.calculateUserPermissions(updatedUser);
 
     return {
       id: updatedUser.id,
@@ -492,6 +493,10 @@ export class AuthService {
       phone: updatedUser.phone,
       avatarUrl: updatedUser.avatarUrl,
       role: updatedUser.role,
+      roleGroupId: updatedUser.roleGroupId,
+      roleGroupName:
+        updatedUser.roleGroup?.name || (updatedUser.role === Role.ADMIN ? 'Super Admin' : undefined),
+      permissions,
       loyaltyPoints: updatedUser.loyaltyPoints ?? 0,
       membershipTier: updatedUser.membershipTier,
       totalSpentAccum: Number(updatedUser.totalSpentAccum ?? 0),

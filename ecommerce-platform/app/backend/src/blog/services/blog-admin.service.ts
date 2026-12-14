@@ -71,8 +71,11 @@ export class BlogAdminService {
       ).replace(/\/+$/, '');
       const secret = this.config.get<string>('REVALIDATE_SECRET');
       if (frontendUrl && secret) {
-        await fetch(`${frontendUrl}/api/revalidate?tag=blog-posts&secret=${secret}`, {
+        await fetch(`${frontendUrl}/api/revalidate?tag=blog-posts`, {
           method: 'POST',
+          headers: {
+            'x-revalidate-secret': secret,
+          },
         });
       }
     } catch (err) {
@@ -418,6 +421,9 @@ export class BlogAdminService {
 
       const slugToInvalidate = finalSlug || post.slug;
       await this.invalidateBlogCache(slugToInvalidate);
+      if (finalSlug && finalSlug !== post.slug) {
+        await this.redis.del(`cache:v1:blog:post:${post.slug}`);
+      }
       return { ...updated, status: updated.status.toString() };
     } catch (err) {
       if (err instanceof NotFoundException || err instanceof ConflictException) throw err;
@@ -539,6 +545,20 @@ export class BlogAdminService {
 
     await this.redis.del('cache:v1:blog:categories');
     return cat;
+  }
+
+  /**
+   * Lấy danh sách tất cả thẻ (hashtags) để gắn vào bài viết
+   */
+  async getAdminTags() {
+    return this.prisma.tag.findMany({
+      orderBy: { name: 'asc' },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+      },
+    });
   }
 
   /**

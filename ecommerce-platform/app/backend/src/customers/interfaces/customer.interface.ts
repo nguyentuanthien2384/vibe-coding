@@ -63,6 +63,8 @@ export interface CustomerListResponse {
         totalCustomers: number;
         registeredCount: number;
         guestCount: number;
+        activeCount?: number;
+        blockedCount?: number;
       };
     };
   };

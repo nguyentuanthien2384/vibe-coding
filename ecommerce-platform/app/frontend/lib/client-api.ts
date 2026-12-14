@@ -35,13 +35,17 @@ export async function clientApiFetch<T>(
     ? path
     : `${API_BASE}${path}`;
 
-  const res = await fetch(url, {
+  const mergedHeaders: HeadersInit = {
+    'Content-Type': 'application/json',
+    ...options?.headers,
+  };
+
+  const requestInit: RequestInit = {
     ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options?.headers,
-    },
-  });
+    headers: mergedHeaders,
+  };
+
+  const res = await fetch(url, requestInit);
 
   // Nếu gặp lỗi 401 Unauthorized và không phải đang gọi API auth
   if (res.status === 401 && !path.includes('/api/auth/')) {
@@ -50,7 +54,7 @@ export async function clientApiFetch<T>(
       return new Promise<boolean>((resolve, reject) => {
         failedQueue.push({ resolve, reject });
       })
-        .then(() => fetch(url, options))
+        .then(() => fetch(url, requestInit))
         .then((retryRes) => {
           if (!retryRes.ok) {
             throw new Error(`API Error ${retryRes.status}: ${url}`);
@@ -75,7 +79,7 @@ export async function clientApiFetch<T>(
       processQueue(null);
 
       // Retry lại request ban đầu
-      const retryRes = await fetch(url, options);
+      const retryRes = await fetch(url, requestInit);
       if (!retryRes.ok) {
         throw new Error(`API Error ${retryRes.status}: ${url}`);
       }

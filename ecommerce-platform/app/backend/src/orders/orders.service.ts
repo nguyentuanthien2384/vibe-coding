@@ -6,6 +6,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { timingSafeEqual } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
 import { VouchersService } from '../vouchers/vouchers.service';
@@ -61,17 +62,9 @@ export class OrdersService {
     }
 
 
-    // 1. Lấy thông tin Giỏ hàng trong DB
-
-    const cart = await this.prisma.cart.findFirst({
-      where: userId
-        ? {
-            OR: [
-              { userId },
-              ...(sessionId ? [{ sessionId }] : []),
-            ],
-          }
-        : { sessionId },
+    // 1. Lấy thông tin Giỏ hàng trong DB (Ưu tiên giỏ hàng của userId nếu đã đăng nhập)
+    let cart = await this.prisma.cart.findFirst({
+      where: userId ? { userId } : { sessionId },
       include: {
         items: {
           include: {
@@ -81,19 +74,51 @@ export class OrdersService {
       },
     });
 
+    if ((!cart || cart.items.length === 0) && userId && sessionId) {
+      cart = await this.prisma.cart.findFirst({
+        where: { sessionId },
+        include: {
+          items: {
+            include: {
+              product: true,
+            },
+          },
+        },
+      });
+    }
+
     if (!cart || cart.items.length === 0) {
       throw new BadRequestException('Giỏ hàng của bạn đang trống');
     }
 
-    // 2. Tính Phí Vận Chuyển
-    const standardFee = 30000;
-    const expressFee = 50000;
-    const shippingFee =
-      dto.shippingMethod === ShippingMethod.EXPRESS ? expressFee : standardFee;
+    // 2. Đọc cấu hình Phí Vận Chuyển & Thanh Toán từ SystemSettings
+    const [shippingSetting, paymentSetting] = await Promise.all([
+      this.prisma.systemSetting.findUnique({ where: { key: 'shipping' } }),
+      this.prisma.systemSetting.findUnique({ where: { key: 'payment' } }),
+    ]);
+
+    const paymentConfig =
+      (paymentSetting?.value as { enableCod?: boolean } | null) || {};
+    if (dto.paymentMethod === PaymentMethod.COD && paymentConfig.enableCod === false) {
+      throw new BadRequestException(
+        'Phương thức thanh toán khi nhận hàng (COD) hiện đang tạm ngưng',
+      );
+    }
+
+    const shippingConfig =
+      (shippingSetting?.value as {
+        defaultShippingFee?: unknown;
+        freeShippingThreshold?: unknown;
+      } | null) || {};
+    const parsedDefaultFee = Number(shippingConfig.defaultShippingFee ?? 30000);
+    const parsedThreshold = Number(shippingConfig.freeShippingThreshold ?? 500000);
+    const standardFee = Number.isFinite(parsedDefaultFee) ? parsedDefaultFee : 30000;
+    const freeShippingThreshold = Number.isFinite(parsedThreshold) ? parsedThreshold : 500000;
+    const expressFee = standardFee + 20000;
 
     // 3. Thực thi DB Transaction nguyên tử
     const result = await this.prisma.$transaction(async (tx) => {
-      // Re-verify tồn kho & giá sản phẩm
+      // Re-verify tồn kho & giá sản phẩm + trừ tồn kho nguyên tử (chống overselling race condition)
       let subtotal = 0;
       const orderItemDataList: Array<{
         productId: number;
@@ -116,7 +141,18 @@ export class OrdersService {
           );
         }
 
-        if (product.stock < item.quantity) {
+        const stockUpdate = await tx.product.updateMany({
+          where: {
+            id: item.productId,
+            isActive: true,
+            stock: { gte: item.quantity },
+          },
+          data: {
+            stock: { decrement: item.quantity },
+          },
+        });
+
+        if (stockUpdate.count === 0) {
           throw new BadRequestException(
             `Sản phẩm "${product.name}" chỉ còn ${product.stock} món trong kho`,
           );
@@ -137,7 +173,14 @@ export class OrdersService {
         });
       }
 
-      // Tối ưu Voucher
+      const shippingFee =
+        dto.shippingMethod === ShippingMethod.EXPRESS
+          ? expressFee
+          : freeShippingThreshold > 0 && subtotal >= freeShippingThreshold
+            ? 0
+            : standardFee;
+
+      // Xử lý Voucher nguyên tử bên trong Transaction (chống vượt usageLimit)
       let discountAmount = 0;
       let appliedVoucherCode: string | null = null;
 
@@ -147,14 +190,35 @@ export class OrdersService {
           subtotal,
         });
 
+        const voucherRecord = await tx.voucher.findUnique({
+          where: { code: voucherRes.voucherCode },
+        });
+
+        if (!voucherRecord || !voucherRecord.isActive) {
+          throw new BadRequestException('Mã giảm giá không còn hiệu lực');
+        }
+
+        if (voucherRecord.usageLimit !== null) {
+          const voucherUpdate = await tx.voucher.updateMany({
+            where: {
+              id: voucherRecord.id,
+              isActive: true,
+              usedCount: { lt: voucherRecord.usageLimit },
+            },
+            data: { usedCount: { increment: 1 } },
+          });
+          if (voucherUpdate.count === 0) {
+            throw new BadRequestException('Mã giảm giá đã hết lượt sử dụng');
+          }
+        } else {
+          await tx.voucher.update({
+            where: { id: voucherRecord.id },
+            data: { usedCount: { increment: 1 } },
+          });
+        }
+
         discountAmount = voucherRes.calculatedDiscount;
         appliedVoucherCode = voucherRes.voucherCode;
-
-        // Cập nhật usedCount
-        await tx.voucher.update({
-          where: { code: appliedVoucherCode },
-          data: { usedCount: { increment: 1 } },
-        });
       }
 
       // Sinh orderCode duy nhất
@@ -235,14 +299,7 @@ export class OrdersService {
         },
       });
 
-      // Trừ tồn kho sản phẩm
-      for (const item of cart.items) {
-        await tx.product.update({
-          where: { id: item.productId },
-          data: { stock: { decrement: item.quantity } },
-        });
-      }
-
+      // Đã trừ tồn kho nguyên tử ở vòng kiểm tra phía trên
       // Xóa các mục trong giỏ hàng
       await tx.cartItem.deleteMany({
         where: { cartId: cart.id },
@@ -252,7 +309,7 @@ export class OrdersService {
     });
 
     // 4. Nếu phương thức thanh toán là QR Code -> Tạo thông tin VietQR từ cấu hình hệ thống
-    let qrInfo: any = null;
+    let qrInfo: Awaited<ReturnType<OrdersService['getVietQrPaymentInfo']>> | null = null;
     if (result.paymentMethod === PaymentMethod.QR_CODE) {
       qrInfo = await this.getVietQrPaymentInfo(
         result.orderCode,
@@ -368,10 +425,14 @@ export class OrdersService {
       );
     }
 
-    // Thực thi transaction hoàn kho và cập nhật CANCELLED
+    // Thực thi transaction hoàn kho & voucher atomically (chống double-cancel race condition)
     const updatedOrder = await this.prisma.$transaction(async (tx) => {
-      const updated = await tx.order.update({
-        where: { id: order.id },
+      const cancelResult = await tx.order.updateMany({
+        where: {
+          id: order.id,
+          userId,
+          orderStatus: OrderStatus.PENDING,
+        },
         data: {
           orderStatus: OrderStatus.CANCELLED,
           cancelledAt: new Date(),
@@ -379,11 +440,32 @@ export class OrdersService {
         },
       });
 
+      if (cancelResult.count === 0) {
+        throw new BadRequestException(
+          'Đơn hàng đã được xử lý hoặc hủy trước đó, không thể hủy lại',
+        );
+      }
+
+      const updated = await tx.order.findUniqueOrThrow({
+        where: { id: order.id },
+      });
+
       // Hoàn trả stock
       for (const item of order.orderItems) {
         await tx.product.update({
           where: { id: item.productId },
           data: { stock: { increment: item.quantity } },
+        });
+      }
+
+      // Hoàn trả lượt dùng voucher nếu có
+      if (order.voucherCode) {
+        await tx.voucher.updateMany({
+          where: {
+            code: order.voucherCode,
+            usedCount: { gt: 0 },
+          },
+          data: { usedCount: { decrement: 1 } },
         });
       }
 
@@ -404,6 +486,15 @@ export class OrdersService {
   }
 
   async confirmDemoPayment(orderCode: string) {
+    if (
+      process.env.NODE_ENV === 'production' &&
+      process.env.ENABLE_DEMO_PAYMENT !== 'true'
+    ) {
+      throw new ForbiddenException(
+        'Tính năng xác nhận thanh toán demo bị tắt ở môi trường production',
+      );
+    }
+
     const isLocked = await this.redis.get(`order:qr_confirm_lock:${orderCode}`);
     if (isLocked) {
       throw new BadRequestException(
@@ -431,6 +522,15 @@ export class OrdersService {
 
     if (order.paymentMethod !== PaymentMethod.QR_CODE) {
       throw new BadRequestException('Chỉ đơn VietQR mới cần xác nhận thanh toán');
+    }
+
+    if (
+      order.orderStatus === OrderStatus.CANCELLED ||
+      order.paymentStatus === PaymentStatus.EXPIRED
+    ) {
+      throw new BadRequestException(
+        'Đơn hàng đã bị hủy hoặc hết hạn thanh toán',
+      );
     }
 
     const formattedAmount = new Intl.NumberFormat('vi-VN', {
@@ -471,9 +571,24 @@ export class OrdersService {
   }
 
   /**
-   * Xử lý Webhook thanh toán từ ngân hàng (Idempotency với Redis)
+   * Xử lý Webhook thanh toán từ ngân hàng (Xác thực secret, số tiền, trạng thái & Idempotency với Redis)
    */
-  async handlePaymentWebhook(dto: PaymentWebhookDto) {
+  async handlePaymentWebhook(dto: PaymentWebhookDto, webhookSecretHeader?: string) {
+    const configuredSecret = process.env.PAYMENT_WEBHOOK_SECRET;
+    if (configuredSecret || process.env.NODE_ENV === 'production') {
+      if (!configuredSecret || !webhookSecretHeader) {
+        throw new UnauthorizedException('Thiếu hoặc sai chữ ký xác thực Webhook');
+      }
+      const expectedBuf = Buffer.from(configuredSecret, 'utf8');
+      const actualBuf = Buffer.from(webhookSecretHeader, 'utf8');
+      if (
+        expectedBuf.length !== actualBuf.length ||
+        !timingSafeEqual(expectedBuf, actualBuf)
+      ) {
+        throw new UnauthorizedException('Chữ ký xác thực Webhook không hợp lệ');
+      }
+    }
+
     const redisKey = `webhook:processed:${dto.transactionId}`;
     const alreadyProcessed = await this.redis.get(redisKey);
 
@@ -498,17 +613,35 @@ export class OrdersService {
       throw new NotFoundException(`Không tìm thấy đơn hàng ${orderCode}`);
     }
 
+    if (order.orderStatus === OrderStatus.CANCELLED) {
+      throw new BadRequestException(
+        `Đơn hàng ${orderCode} đã bị hủy, không thể xác nhận thanh toán tự động`,
+      );
+    }
+
+    if (Number(dto.amount) < Number(order.totalAmount)) {
+      throw new BadRequestException(
+        `Số tiền chuyển khoản (${dto.amount}) không đủ để thanh toán đơn hàng ${orderCode} (${Number(order.totalAmount)})`,
+      );
+    }
+
     if (order.paymentStatus === PaymentStatus.PAID) {
       await this.redis.setEx(redisKey, 86400, '1');
       return { message: 'Đơn hàng đã thanh toán trước đó', success: true };
     }
 
-    // Cập nhật trạng thái Đơn hàng sang PAID & CONFIRMED
-    await this.prisma.order.update({
-      where: { orderCode },
+    // Cập nhật trạng thái Đơn hàng sang PAID & CONFIRMED (chỉ khi chưa CANCELLED)
+    await this.prisma.order.updateMany({
+      where: {
+        orderCode,
+        orderStatus: { not: OrderStatus.CANCELLED },
+      },
       data: {
         paymentStatus: PaymentStatus.PAID,
-        orderStatus: OrderStatus.CONFIRMED,
+        orderStatus:
+          order.orderStatus === OrderStatus.PENDING
+            ? OrderStatus.CONFIRMED
+            : order.orderStatus,
         paidAt: new Date(),
       },
     });
@@ -550,7 +683,15 @@ export class OrdersService {
   ) {
     const skip = (page - 1) * limit;
 
-    const whereClause: any = { userId };
+    const whereClause: {
+      userId: number;
+      orderStatus?: OrderStatus;
+      OR?: Array<{
+        orderCode?: { contains: string };
+        customerName?: { contains: string };
+        orderItems?: { some: { productName: { contains: string } } };
+      }>;
+    } = { userId };
 
     if (status && status !== 'ALL') {
       if (Object.values(OrderStatus).includes(status as OrderStatus)) {
@@ -648,9 +789,9 @@ export class OrdersService {
   }
 
   /**
-   * Lấy chi tiết đơn hàng theo orderCode (Hỗ trợ cả User & Guest)
+   * Lấy chi tiết đơn hàng theo orderCode (Hỗ trợ cả User & Guest có kiểm tra quyền sở hữu)
    */
-  async getOrderDetail(orderCode: string, userId?: number) {
+  async getOrderDetail(orderCode: string, userId?: number, sessionId?: string) {
     const order = await this.prisma.order.findUnique({
       where: { orderCode },
       include: {
@@ -662,12 +803,21 @@ export class OrdersService {
       throw new NotFoundException(`Không tìm thấy đơn hàng ${orderCode}`);
     }
 
-    // Bảo mật: Nếu đơn hàng thuộc sở hữu của User khác -> Ném lỗi Forbidden
-    if (order.userId && userId && order.userId !== userId) {
-      throw new ForbiddenException('Bạn không có quyền truy cập thông tin đơn hàng này');
+    // Bảo mật IDOR: Đơn hàng của User đã đăng nhập bắt buộc phải đúng chủ sở hữu
+    if (order.userId !== null) {
+      if (!userId) {
+        throw new UnauthorizedException('Vui lòng đăng nhập để xem chi tiết đơn hàng này');
+      }
+      if (order.userId !== userId) {
+        throw new ForbiddenException('Bạn không có quyền truy cập thông tin đơn hàng này');
+      }
+    } else if (order.sessionId) {
+      if (sessionId && sessionId !== order.sessionId) {
+        throw new ForbiddenException('Bạn không có quyền truy cập thông tin đơn hàng này');
+      }
     }
 
-    let qrInfo: any = null;
+    let qrInfo: Awaited<ReturnType<OrdersService['getVietQrPaymentInfo']>> | null = null;
     if (
       order.paymentMethod === PaymentMethod.QR_CODE &&
       order.paymentStatus === PaymentStatus.PENDING
@@ -722,7 +872,14 @@ export class OrdersService {
       where: { key: 'payment' },
     });
 
-    const paymentConfig = (paymentSetting?.value as any) || {};
+    const paymentConfig =
+      (paymentSetting?.value as {
+        bankId?: string;
+        bankName?: string;
+        bankAccountNo?: string;
+        bankAccountHolder?: string;
+        vietQrTemplate?: string;
+      } | null) || {};
     const bankId = (paymentConfig.bankId || 'MB').trim();
     const bankName = (paymentConfig.bankName || 'MB Bank').trim();
     const accountNo = (paymentConfig.bankAccountNo || '9999888899').trim();

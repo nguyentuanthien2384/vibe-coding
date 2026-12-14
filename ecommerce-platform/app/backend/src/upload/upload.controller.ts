@@ -20,11 +20,14 @@ import { extname, join } from 'path';
 import { existsSync, mkdirSync } from 'fs';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { RequirePermissions } from '../auth/decorators/permissions.decorator';
 import { Role } from '@prisma/client';
 import { UploadService, MediaListResult } from './upload.service';
 
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml', 'image/gif'];
+const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.svg', '.gif'];
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const UPLOAD_DIR = join(process.cwd(), 'uploads', 'images');
 
@@ -34,7 +37,7 @@ if (!existsSync(UPLOAD_DIR)) {
 }
 
 @Controller('admin/upload')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard)
 export class UploadController {
   constructor(private readonly uploadService: UploadService) {}
 
@@ -45,6 +48,7 @@ export class UploadController {
    */
   @Get('media')
   @Roles(Role.ADMIN, Role.STAFF)
+  @RequirePermissions('product.manage', 'category.manage', 'banner.manage', 'blog.manage', 'setting.manage')
   async getMediaList(
     @Query('page') page?: number,
     @Query('limit') limit?: number,
@@ -71,6 +75,7 @@ export class UploadController {
    */
   @Delete('media/:filename')
   @Roles(Role.ADMIN, Role.STAFF)
+  @RequirePermissions('product.manage', 'category.manage', 'banner.manage', 'blog.manage', 'setting.manage')
   async deleteMedia(
     @Param('filename') filename: string,
     @Query('force') force?: string,
@@ -90,6 +95,7 @@ export class UploadController {
    */
   @Patch('media/:filename')
   @Roles(Role.ADMIN, Role.STAFF)
+  @RequirePermissions('product.manage', 'category.manage', 'banner.manage', 'blog.manage', 'setting.manage')
   async renameMedia(
     @Param('filename') filename: string,
     @Body('newFilename') newFilename: string,
@@ -112,6 +118,7 @@ export class UploadController {
    */
   @Post('image')
   @Roles(Role.ADMIN, Role.STAFF)
+  @RequirePermissions('product.manage', 'category.manage', 'banner.manage', 'blog.manage', 'setting.manage')
   @HttpCode(HttpStatus.CREATED)
   @UseInterceptors(
     FileInterceptor('file', {
@@ -124,7 +131,8 @@ export class UploadController {
         },
       }),
       fileFilter: (_req, file, cb) => {
-        if (!ALLOWED_MIME_TYPES.includes(file.mimetype)) {
+        const ext = extname(file.originalname).toLowerCase();
+        if (!ALLOWED_MIME_TYPES.includes(file.mimetype) || !ALLOWED_EXTENSIONS.includes(ext)) {
           cb(
             new BadRequestException(
               'Định dạng file không hỗ trợ. Chỉ chấp nhận JPEG, PNG, WebP, SVG, GIF.',

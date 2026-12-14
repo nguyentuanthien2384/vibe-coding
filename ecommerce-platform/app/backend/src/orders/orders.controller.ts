@@ -58,8 +58,8 @@ export class OrdersController {
     @Query('status') status?: string,
     @Query('search') search?: string,
   ) {
-    const pageNum = parseInt(page, 10) || 1;
-    const limitNum = parseInt(limit, 10) || 10;
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 10));
     const data = await this.ordersService.getMyOrders(
       userId,
       pageNum,
@@ -84,8 +84,9 @@ export class OrdersController {
   async getOrderDetail(
     @Param('orderCode') orderCode: string,
     @CurrentUser('sub') userId?: number,
+    @Headers('x-session-id') sessionId?: string,
   ) {
-    const data = await this.ordersService.getOrderDetail(orderCode, userId);
+    const data = await this.ordersService.getOrderDetail(orderCode, userId, sessionId);
     return {
       statusCode: HttpStatus.OK,
       message: 'Lấy chi tiết đơn hàng thành công',
@@ -148,8 +149,11 @@ export class OrdersController {
   @Post('webhook/payment')
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 100, ttl: 60000 } })
-  async handlePaymentWebhook(@Body() dto: PaymentWebhookDto) {
-    const data = await this.ordersService.handlePaymentWebhook(dto);
+  async handlePaymentWebhook(
+    @Body() dto: PaymentWebhookDto,
+    @Headers('x-webhook-secret') webhookSecret?: string,
+  ) {
+    const data = await this.ordersService.handlePaymentWebhook(dto, webhookSecret);
     return {
       statusCode: HttpStatus.OK,
       message: 'Xử lý webhook thanh toán thành công',

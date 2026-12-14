@@ -3,6 +3,8 @@ import { Role } from '@prisma/client';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import type { JwtPayload } from '../auth/interfaces/auth-response.interface';
 import { DashboardService } from './dashboard.service';
 import { DashboardOverviewResponse } from './interfaces/dashboard-overview.interface';
 import { AdminGlobalSearchResponse } from './interfaces/global-search.interface';
@@ -23,8 +25,11 @@ export class DashboardController {
   @Get('search/global')
   @Roles(Role.ADMIN, Role.STAFF)
   @HttpCode(HttpStatus.OK)
-  globalSearch(@Query() query: GlobalSearchQueryDto): Promise<AdminGlobalSearchResponse> {
-    return this.dashboardService.globalSearch(query.q, query.limit);
+  globalSearch(
+    @Query() query: GlobalSearchQueryDto,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<AdminGlobalSearchResponse> {
+    return this.dashboardService.globalSearch(query.q, query.limit, user);
   }
 }
 

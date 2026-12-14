@@ -54,7 +54,8 @@ export async function serverApiFetch<T>(
   });
 
   // 2. Nếu trả về 401 Unauthorized và có refreshToken -> Tiến hành Refresh Token phía Server
-  if (res.status === 401 && refreshToken && !path.includes('/api/v1/auth/')) {
+  const isAuthPublicEndpoint = /\/api\/v1\/auth\/(login|register|refresh-token)(\?|$)/.test(path);
+  if (res.status === 401 && refreshToken && !isAuthPublicEndpoint) {
     try {
       const refreshRes = await fetch(`${serverApiBase}/api/v1/auth/refresh-token`, {
         method: 'POST',

@@ -33,29 +33,29 @@ export const notificationsApi = {
    */
   getList: (page = 1, limit = 10): Promise<GetNotificationsApiResponse> => {
     return clientApiFetch<GetNotificationsApiResponse>(
-      `/api/v1/notifications?page=${page}&limit=${limit}`,
+      `/api/notifications?page=${page}&limit=${limit}`,
       { cache: 'no-store' }
     );
   },
 
   /**
-   * PATCH /api/v1/notifications/:id/read
+   * PATCH /api/notifications/:id/read
    * Đánh dấu 1 thông báo là đã đọc
    */
   markAsRead: (id: number): Promise<{ statusCode: number; message: string }> => {
     return clientApiFetch<{ statusCode: number; message: string }>(
-      `/api/v1/notifications/${id}/read`,
+      `/api/notifications/${id}/read`,
       { method: 'PATCH' }
     );
   },
 
   /**
-   * PATCH /api/v1/notifications/read-all
+   * PATCH /api/notifications/read-all
    * Đánh dấu tất cả thông báo là đã đọc
    */
   markAllAsRead: (): Promise<{ statusCode: number; message: string }> => {
     return clientApiFetch<{ statusCode: number; message: string }>(
-      `/api/v1/notifications/read-all`,
+      `/api/notifications/read-all`,
       { method: 'PATCH' }
     );
   },

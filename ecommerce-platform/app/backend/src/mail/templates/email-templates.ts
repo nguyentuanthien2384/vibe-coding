@@ -1,5 +1,7 @@
 import * as Handlebars from 'handlebars';
 
+const esc = (val?: string | null): string => Handlebars.Utils.escapeExpression(val ?? '');
+
 function getFrontendUrl(): string {
   return (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/$/, '');
 }
@@ -166,7 +168,7 @@ export function renderRegisterWelcomeEmail(fullName: string): { subject: string;
   const frontendUrl = getFrontendUrl();
   const subject = 'Chào mừng bạn đến với TechBite 🚀';
   const bodyContent = `
-    <div class="greeting">Xin chào ${fullName}!</div>
+    <div class="greeting">Xin chào ${esc(fullName)}!</div>
     <div class="message">
       Cảm ơn bạn đã đăng ký tài khoản tại <strong>TechBite</strong>. Chúng tôi rất vinh hạnh được đồng hành cùng bạn trên hành trình trải nghiệm các dịch vụ và sản phẩm công nghệ hàng đầu.
     </div>
@@ -202,7 +204,7 @@ export function renderOrderConfirmationEmail(data: {
     .map(
       (item) => `
     <tr>
-      <td style="font-weight: 600;">${item.productName}</td>
+      <td style="font-weight: 600;">${esc(item.productName)}</td>
       <td style="text-align: center;">x${item.quantity}</td>
       <td style="text-align: right; font-weight: 600;">${item.itemTotal.toLocaleString('vi-VN')} đ</td>
     </tr>
@@ -210,14 +212,15 @@ export function renderOrderConfirmationEmail(data: {
     )
     .join('');
 
+  const safeOrderCode = esc(data.orderCode);
   const bodyContent = `
-    <div class="greeting">Xin chào ${data.customerName}!</div>
+    <div class="greeting">Xin chào ${esc(data.customerName)}!</div>
     <div class="message">
-      Đơn hàng <strong>#${data.orderCode}</strong> của bạn đã được hệ thống ghi nhận thành công và đang được xử lý chuẩn bị giao.
+      Đơn hàng <strong>#${safeOrderCode}</strong> của bạn đã được hệ thống ghi nhận thành công và đang được xử lý chuẩn bị giao.
     </div>
     <div class="card-box">
-      <div style="font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">📦 Chi tiết đơn hàng #${data.orderCode}</div>
-      <p style="margin: 4px 0; font-size: 14px;"><strong>Địa chỉ giao hàng:</strong> ${data.shippingAddress}</p>
+      <div style="font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">📦 Chi tiết đơn hàng #${safeOrderCode}</div>
+      <p style="margin: 4px 0; font-size: 14px;"><strong>Địa chỉ giao hàng:</strong> ${esc(data.shippingAddress)}</p>
       <p style="margin: 4px 0; font-size: 14px;"><strong>Phương thức thanh toán:</strong> ${data.paymentMethod === 'QR_CODE' ? 'Chuyển khoản VietQR' : 'Thanh toán khi nhận hàng (COD)'}</p>
       <table class="table-order">
         <thead>
@@ -250,13 +253,13 @@ export function renderPasswordChangedEmail(fullName: string, ipAddress?: string)
   const frontendUrl = getFrontendUrl();
   const subject = 'Cảnh báo bảo mật: Mật khẩu của bạn đã được thay đổi - TechBite';
   const bodyContent = `
-    <div class="greeting">Xin chào ${fullName}!</div>
+    <div class="greeting">Xin chào ${esc(fullName)}!</div>
     <div class="message">
       Mật khẩu tài khoản TechBite của bạn vừa được thay đổi thành công vào lúc <strong>${new Date().toLocaleString('vi-VN')}</strong>.
     </div>
     <div class="card-box">
       <div style="font-weight: 700; color: #0f172a; margin-bottom: 8px;">🔒 Thông tin phiên thay đổi:</div>
-      <p style="margin: 4px 0; font-size: 14px;"><strong>Địa chỉ IP:</strong> ${ipAddress || 'Không xác định'}</p>
+      <p style="margin: 4px 0; font-size: 14px;"><strong>Địa chỉ IP:</strong> ${esc(ipAddress) || 'Không xác định'}</p>
       <p style="margin: 4px 0; font-size: 14px;"><strong>Hành động đã thực hiện:</strong> Thu hồi toàn bộ Refresh Token cũ trên tất cả các thiết bị khác.</p>
     </div>
     <div class="alert-box">
@@ -278,8 +281,8 @@ export function renderSecurityAlertEmail(fullName: string, ipAddress?: string): 
   const bodyContent = `
     <div class="greeting" style="color: #A63D40;">CẢNH BÁO BẢO MẬT THÔNG TIN!</div>
     <div class="message">
-      Xin chào <strong>${fullName}</strong>,<br>
-      Hệ thống bảo mật TechBite vừa phát hiện hành vi sử dụng lại mã xác thực không hợp lệ (Replay Attack) nghi vấn từ địa chỉ IP: <strong>${ipAddress || 'Không xác định'}</strong>.
+      Xin chào <strong>${esc(fullName)}</strong>,<br>
+      Hệ thống bảo mật TechBite vừa phát hiện hành vi sử dụng lại mã xác thực không hợp lệ (Replay Attack) nghi vấn từ địa chỉ IP: <strong>${esc(ipAddress) || 'Không xác định'}</strong>.
     </div>
     <div class="alert-box" style="background-color: #fff1f2; border-color: #A63D40;">
       <div style="font-size: 16px; font-weight: 800; color: #A63D40; margin-bottom: 8px;">🛡️ Hành động bảo vệ tự động từ Hệ thống:</div>
@@ -327,19 +330,20 @@ export function renderOrderStatusUpdatedByAdminEmail(data: {
 
   const reasonHtml =
     data.orderStatus === 'CANCELLED' && data.cancelReason
-      ? `<p style="margin: 4px 0; font-size: 14px; color: #dc2626;"><strong>Lý do hủy đơn:</strong> ${data.cancelReason}</p>`
+      ? `<p style="margin: 4px 0; font-size: 14px; color: #dc2626;"><strong>Lý do hủy đơn:</strong> ${esc(data.cancelReason)}</p>`
       : '';
 
+  const safeOrderCode = esc(data.orderCode);
   const bodyContent = `
-    <div class="greeting">Xin chào ${data.customerName}!</div>
+    <div class="greeting">Xin chào ${esc(data.customerName)}!</div>
     <div class="message">
-      Cập nhật mới nhất! Đơn hàng <strong>#${data.orderCode}</strong> của bạn vừa được cập nhật trạng thái mới.
+      Cập nhật mới nhất! Đơn hàng <strong>#${safeOrderCode}</strong> của bạn vừa được cập nhật trạng thái mới.
     </div>
     <div class="card-box" style="border-color: ${config.color}; background-color: ${config.bg};">
       <div style="font-size: 16px; font-weight: 700; color: ${config.color}; margin-bottom: 8px;">
         📦 Trạng thái mới: <span>${config.label}</span>
       </div>
-      <p style="margin: 4px 0; font-size: 14px; color: #0f172a;"><strong>Mã đơn hàng:</strong> #${data.orderCode}</p>
+      <p style="margin: 4px 0; font-size: 14px; color: #0f172a;"><strong>Mã đơn hàng:</strong> #${safeOrderCode}</p>
       <p style="margin: 4px 0; font-size: 14px; color: #0f172a;"><strong>Tổng tiền đơn hàng:</strong> <span style="font-weight: 800; color: #ff8c42;">${data.totalAmount.toLocaleString('vi-VN')} đ</span></p>
       ${reasonHtml}
     </div>
@@ -360,14 +364,15 @@ export function renderPaymentConfirmedByAdminEmail(data: {
 }): { subject: string; html: string } {
   const frontendUrl = getFrontendUrl();
   const subject = `💳 Xác nhận thanh toán thành công cho đơn hàng #${data.orderCode} - TechBite`;
+  const safeOrderCode = esc(data.orderCode);
   const bodyContent = `
-    <div class="greeting">Xin chào ${data.customerName}!</div>
+    <div class="greeting">Xin chào ${esc(data.customerName)}!</div>
     <div class="message">
-      Hệ thống xác nhận giao dịch thanh toán cho đơn hàng <strong>#${data.orderCode}</strong> đã được ghi nhận thành công vào lúc <strong>${new Date().toLocaleString('vi-VN')}</strong>.
+      Hệ thống xác nhận giao dịch thanh toán cho đơn hàng <strong>#${safeOrderCode}</strong> đã được ghi nhận thành công vào lúc <strong>${new Date().toLocaleString('vi-VN')}</strong>.
     </div>
     <div class="card-box" style="border-color: #10b981; background-color: #f0fdf4;">
       <div style="font-size: 16px; font-weight: 700; color: #065f46; margin-bottom: 8px;">✅ Trạng thái thanh toán: <span style="color: #059669;">ĐÃ THANH TOÁN (PAID)</span></div>
-      <p style="margin: 4px 0; font-size: 14px;"><strong>Mã đơn hàng:</strong> #${data.orderCode}</p>
+      <p style="margin: 4px 0; font-size: 14px;"><strong>Mã đơn hàng:</strong> #${safeOrderCode}</p>
       <p style="margin: 4px 0; font-size: 14px;"><strong>Số tiền đã thanh toán:</strong> <span style="font-weight: 800; color: #059669;">${data.totalAmount.toLocaleString('vi-VN')} đ</span></p>
       <p style="margin: 4px 0; font-size: 14px;"><strong>Phương thức thanh toán:</strong> ${data.paymentMethod === 'QR_CODE' || data.paymentMethod === 'VIETQR' ? 'Chuyển khoản VietQR Code' : 'Thanh toán khi nhận hàng (COD)'}</p>
     </div>

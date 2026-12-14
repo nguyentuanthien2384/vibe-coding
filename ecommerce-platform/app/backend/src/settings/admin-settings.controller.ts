@@ -5,6 +5,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ParseArrayPipe,
   Patch,
   Post,
   Put,
@@ -16,8 +17,14 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { RequirePermissions } from '../auth/decorators/permissions.decorator';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import type { JwtPayload } from '../auth/interfaces/auth-response.interface';
 import { SettingsService } from './settings.service';
-import { UpdateSystemSettingsDto } from './dto/update-system-settings.dto';
+import {
+  PaymentSettingsDto,
+  ShippingSettingsDto,
+  UpdateSystemSettingsDto,
+} from './dto/update-system-settings.dto';
 import { GeneralSettingsDto } from './dto/general-settings.dto';
 import { MenuItemSettingDto } from './dto/menu-settings.dto';
 import { SeoSocialSettingsDto } from './dto/seo-settings.dto';
@@ -49,27 +56,29 @@ export class AdminSettingsController {
    */
   @Get(':group')
   @Roles(Role.ADMIN, Role.STAFF)
-  @RequirePermissions('setting.manage', 'banner.manage')
+  @RequirePermissions('setting.manage')
   @HttpCode(HttpStatus.OK)
   async getGroupSettings(
     @Param('group') group: string,
+    @CurrentUser() user: JwtPayload,
   ): Promise<{ statusCode: number; message: string; data: unknown }> {
-    return this.settingsService.getGroupSettings(group);
+    return this.settingsService.getGroupSettings(group, user.role);
   }
 
   /**
    * PUT /api/v1/admin/settings
    * Cập nhật đồng loạt thông số cấu hình hệ thống
-   * Quyền: ADMIN, STAFF (Yêu cầu setting.manage hoặc banner.manage)
+   * Quyền: ADMIN, STAFF (chỉ ADMIN được sửa payment và email)
    */
   @Put()
   @Roles(Role.ADMIN, Role.STAFF)
-  @RequirePermissions('setting.manage', 'banner.manage')
+  @RequirePermissions('setting.manage')
   @HttpCode(HttpStatus.OK)
   async updateSettings(
     @Body() dto: UpdateSystemSettingsDto,
+    @CurrentUser() user: JwtPayload,
   ): Promise<{ statusCode: number; message: string }> {
-    return this.settingsService.updateSettings(dto);
+    return this.settingsService.updateSettings(dto, user.role);
   }
 
   /**
@@ -88,6 +97,35 @@ export class AdminSettingsController {
   }
 
   /**
+   * PATCH /api/v1/admin/settings/payment
+   * Cập nhật nhanh cấu hình Thanh toán & VietQR
+   * Quyền: ADMIN
+   */
+  @Patch('payment')
+  @Roles(Role.ADMIN)
+  @HttpCode(HttpStatus.OK)
+  async patchPayment(
+    @Body() dto: PaymentSettingsDto,
+  ): Promise<{ statusCode: number; message: string }> {
+    return this.settingsService.patchGroupSettings('payment', dto);
+  }
+
+  /**
+   * PATCH /api/v1/admin/settings/shipping
+   * Cập nhật nhanh cấu hình Phí giao hàng & Freeship
+   * Quyền: ADMIN, STAFF (Yêu cầu setting.manage)
+   */
+  @Patch('shipping')
+  @Roles(Role.ADMIN, Role.STAFF)
+  @RequirePermissions('setting.manage')
+  @HttpCode(HttpStatus.OK)
+  async patchShipping(
+    @Body() dto: ShippingSettingsDto,
+  ): Promise<{ statusCode: number; message: string }> {
+    return this.settingsService.patchGroupSettings('shipping', dto);
+  }
+
+  /**
    * PATCH /api/v1/admin/settings/menus
    * Cập nhật nhanh Menu Navigation
    * Quyền: ADMIN, STAFF (Yêu cầu setting.manage)
@@ -97,7 +135,7 @@ export class AdminSettingsController {
   @RequirePermissions('setting.manage')
   @HttpCode(HttpStatus.OK)
   async patchMenus(
-    @Body() dto: MenuItemSettingDto[],
+    @Body(new ParseArrayPipe({ items: MenuItemSettingDto })) dto: MenuItemSettingDto[],
   ): Promise<{ statusCode: number; message: string }> {
     return this.settingsService.patchGroupSettings('menus', dto);
   }

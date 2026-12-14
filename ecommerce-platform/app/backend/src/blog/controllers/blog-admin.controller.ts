@@ -23,7 +23,9 @@ import { existsSync, mkdirSync } from 'fs';
 import { BlogAdminService } from '../services/blog-admin.service';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../../auth/guards/roles.guard';
+import { PermissionsGuard } from '../../auth/guards/permissions.guard';
 import { Roles } from '../../auth/decorators/roles.decorator';
+import { RequirePermissions } from '../../auth/decorators/permissions.decorator';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 import type { JwtPayload } from '../../auth/interfaces/auth-response.interface';
 import { Role } from '@prisma/client';
@@ -35,6 +37,7 @@ import { UpdatePostCategoryDto } from '../dtos/update-post-category.dto';
 import { AdminGetPostsQueryDto } from '../dtos/admin-get-posts-query.dto';
 
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml', 'image/gif'];
+const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.svg', '.gif'];
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const UPLOAD_DIR = join(process.cwd(), 'uploads', 'images');
 
@@ -43,7 +46,7 @@ if (!existsSync(UPLOAD_DIR)) {
 }
 
 @Controller('admin/blog')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard)
 @Roles(Role.ADMIN, Role.STAFF)
 export class BlogAdminController {
   constructor(private readonly blogAdminService: BlogAdminService) {}
@@ -57,6 +60,7 @@ export class BlogAdminController {
    * Lấy danh sách bài viết quản trị (Lọc, tìm kiếm, sắp xếp, phân trang)
    */
   @Get('posts')
+  @RequirePermissions('blog.view', 'blog.manage')
   async getAdminPosts(@Query() query: AdminGetPostsQueryDto) {
     const data = await this.blogAdminService.getAdminPosts(query);
     return {
@@ -71,6 +75,7 @@ export class BlogAdminController {
    * Lấy chi tiết bài viết theo ID
    */
   @Get('posts/:id')
+  @RequirePermissions('blog.view', 'blog.manage')
   async getAdminPostById(@Param('id', ParseIntPipe) id: number) {
     const data = await this.blogAdminService.getAdminPostById(id);
     return {
@@ -85,6 +90,7 @@ export class BlogAdminController {
    * Tạo mới bài viết
    */
   @Post('posts')
+  @RequirePermissions('blog.manage')
   @HttpCode(HttpStatus.CREATED)
   async createPost(
     @Body() dto: CreatePostDto,
@@ -103,6 +109,7 @@ export class BlogAdminController {
    * Cập nhật toàn bộ bài viết
    */
   @Put('posts/:id')
+  @RequirePermissions('blog.manage')
   async updatePost(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdatePostDto,
@@ -120,6 +127,7 @@ export class BlogAdminController {
    * Cập nhật một phần bài viết
    */
   @Patch('posts/:id')
+  @RequirePermissions('blog.manage')
   async patchPost(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdatePostDto,
@@ -137,6 +145,7 @@ export class BlogAdminController {
    * Đổi nhanh trạng thái bài viết
    */
   @Patch('posts/:id/status')
+  @RequirePermissions('blog.manage')
   @HttpCode(HttpStatus.OK)
   async changeStatus(
     @Param('id', ParseIntPipe) id: number,
@@ -154,6 +163,7 @@ export class BlogAdminController {
    * Xóa bài viết và dọn dẹp file thumbnail
    */
   @Delete('posts/:id')
+  @RequirePermissions('blog.manage')
   @HttpCode(HttpStatus.OK)
   async deletePost(@Param('id', ParseIntPipe) id: number) {
     await this.blogAdminService.deletePost(id);
@@ -168,6 +178,7 @@ export class BlogAdminController {
    * Upload thumbnail bài viết
    */
   @Post('posts/upload-thumbnail')
+  @RequirePermissions('blog.manage')
   @HttpCode(HttpStatus.CREATED)
   @UseInterceptors(
     FileInterceptor('file', {
@@ -180,7 +191,8 @@ export class BlogAdminController {
         },
       }),
       fileFilter: (_req, file, cb) => {
-        if (!ALLOWED_MIME_TYPES.includes(file.mimetype)) {
+        const ext = extname(file.originalname).toLowerCase();
+        if (!ALLOWED_MIME_TYPES.includes(file.mimetype) || !ALLOWED_EXTENSIONS.includes(ext)) {
           cb(
             new BadRequestException(
               'Định dạng file không hỗ trợ. Chỉ chấp nhận JPEG, PNG, WebP, SVG, GIF.',
@@ -222,6 +234,7 @@ export class BlogAdminController {
    * Lấy danh sách chuyên mục kèm số lượng bài viết
    */
   @Get('categories')
+  @RequirePermissions('blog.view', 'blog.manage', 'blog.category_manage')
   async getCategories() {
     const data = await this.blogAdminService.getAdminCategories();
     return {
@@ -236,6 +249,7 @@ export class BlogAdminController {
    * Tạo mới chuyên mục blog
    */
   @Post('categories')
+  @RequirePermissions('blog.category_manage', 'blog.manage')
   @HttpCode(HttpStatus.CREATED)
   async createCategory(@Body() dto: CreatePostCategoryDto) {
     const data = await this.blogAdminService.createCategory(dto);
@@ -251,6 +265,7 @@ export class BlogAdminController {
    * Cập nhật chuyên mục blog
    */
   @Patch('categories/:id')
+  @RequirePermissions('blog.category_manage', 'blog.manage')
   async patchCategory(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdatePostCategoryDto,
@@ -268,6 +283,7 @@ export class BlogAdminController {
    * Cập nhật chuyên mục blog
    */
   @Put('categories/:id')
+  @RequirePermissions('blog.category_manage', 'blog.manage')
   async updateCategory(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdatePostCategoryDto,
@@ -285,6 +301,7 @@ export class BlogAdminController {
    * Xóa chuyên mục blog
    */
   @Delete('categories/:id')
+  @RequirePermissions('blog.category_manage', 'blog.manage')
   @HttpCode(HttpStatus.OK)
   async deleteCategory(@Param('id', ParseIntPipe) id: number) {
     await this.blogAdminService.deleteCategory(id);
@@ -303,6 +320,7 @@ export class BlogAdminController {
    * Tìm kiếm sản phẩm để gắn kèm vào bài viết
    */
   @Get('products/search-embed')
+  @RequirePermissions('blog.view', 'blog.manage')
   async searchEmbedProducts(
     @Query('q') q?: string,
     @Query('search') search?: string,
@@ -312,6 +330,21 @@ export class BlogAdminController {
     return {
       statusCode: HttpStatus.OK,
       message: 'Tìm kiếm sản phẩm thành công',
+      data,
+    };
+  }
+
+  /**
+   * GET /api/v1/admin/blog/tags
+   * Lấy danh sách thẻ (hashtags) để gắn vào bài viết
+   */
+  @Get('tags')
+  @RequirePermissions('blog.view', 'blog.manage')
+  async getTags() {
+    const data = await this.blogAdminService.getAdminTags();
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Lấy danh sách thẻ bài viết thành công',
       data,
     };
   }

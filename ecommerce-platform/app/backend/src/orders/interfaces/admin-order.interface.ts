@@ -11,6 +11,7 @@ export interface AdminOrderListItem {
   orderStatus: OrderStatus;
   paymentStatus: PaymentStatus;
   paymentMethod: PaymentMethod;
+  orderNote: string | null;
   createdAt: Date;
 }
 

@@ -84,6 +84,9 @@ export interface ProductDetailItem {
   name: string;
   slug: string;
   description: string | null;
+  shortDescription: unknown | null;
+  longDescription: unknown | null;
+  images: Array<{ url: string; position: number }> | null;
   price: number;
   salePrice: number | null;
   stock: number;

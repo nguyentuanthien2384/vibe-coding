@@ -26,8 +26,7 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
   const [order, setOrder] = useState<OrderDetailData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const addItem = useCartStore((state) => state.addItem);
-  const openCart = useCartStore((state) => state.openCart);
+  const reorderOrder = useCartStore((state) => state.reorderOrder);
 
   const fetchDetail = useCallback(async () => {
     if (!orderCode) return;
@@ -117,8 +116,6 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
   const currentStepIdx = getStepIndex(order?.orderStatus);
   const isCancelled = order?.orderStatus === "CANCELLED";
   const isPaid = order?.paymentStatus === "PAID";
-
-  const reorderOrder = useCartStore((state) => state.reorderOrder);
 
   const handleReorder = async () => {
     if (!order || !order.orderItems || order.orderItems.length === 0) return;

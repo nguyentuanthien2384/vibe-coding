@@ -106,7 +106,8 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<ApiResponse<{ accessToken: string }>> {
-    const refreshTokenStr = req.cookies?.refreshToken;
+    const refreshTokenStr =
+      typeof req.cookies?.refreshToken === 'string' ? req.cookies.refreshToken : '';
     const result = await this.authService.refreshToken(refreshTokenStr);
 
     // Set Refresh Token mới vào Cookie HttpOnly
@@ -136,15 +137,19 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAuthGuard)
   async logout(
-    @CurrentUser() user: any,
+    @CurrentUser() user: JwtPayload,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<ApiResponse<null>> {
-    const refreshTokenStr = req.cookies?.refreshToken;
+    const refreshTokenStr =
+      typeof req.cookies?.refreshToken === 'string' ? req.cookies.refreshToken : undefined;
     await this.authService.logout(user, refreshTokenStr);
 
-    // Xóa Cookie phía Client
+    // Xóa Cookie phía Client với các thuộc tính khớp khi thiết lập
     res.clearCookie('refreshToken', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
       path: '/',
     });
 
@@ -210,6 +215,9 @@ export class AuthController {
 
     // Xóa Cookie Refresh Token phía Client
     res.clearCookie('refreshToken', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
       path: '/',
     });
 

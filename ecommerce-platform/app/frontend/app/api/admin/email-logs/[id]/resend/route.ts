@@ -1,18 +1,14 @@
 import { NextResponse } from 'next/server';
-import { serverApiFetch } from '@/lib/server-api';
+import { ApiRequestError, serverApiFetch } from '@/lib/server-api';
 import { ResendEmailResponse } from '@/types/email-log.types';
 
-/**
- * POST /api/admin/email-logs/:id/resend
- * Next.js BFF Route Handler ủy quyền gọi sang NestJS Backend (/api/v1/admin/email-logs/:id/resend).
- */
 export async function POST(
   _request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await context.params;
-    const targetPath = `/api/v1/admin/email-logs/${id}/resend`;
+    const targetPath = `/api/v1/admin/email-logs/${encodeURIComponent(id)}/resend`;
 
     const data = await serverApiFetch<ResendEmailResponse>(targetPath, {
       method: 'POST',
@@ -20,8 +16,9 @@ export async function POST(
 
     return NextResponse.json(data);
   } catch (error: unknown) {
+    const status = error instanceof ApiRequestError ? error.status : 500;
     const message =
       error instanceof Error ? error.message : 'Gửi lại email thất bại';
-    return NextResponse.json({ message }, { status: 400 });
+    return NextResponse.json({ message }, { status });
   }
 }

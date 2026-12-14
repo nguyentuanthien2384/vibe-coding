@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { serverApiFetch } from "@/lib/server-api";
+import { ApiRequestError, serverApiFetch } from "@/lib/server-api";
 
 export async function GET(
   request: NextRequest,
@@ -15,18 +15,25 @@ export async function GET(
   }
 
   try {
+    const sessionId = request.headers.get("x-session-id");
+    const headers: Record<string, string> = {};
+    if (sessionId) {
+      headers["x-session-id"] = sessionId;
+    }
+
     const data = await serverApiFetch<{
       statusCode: number;
       message: string;
-      data: any;
-    }>(`/api/v1/orders/${orderCode}`, {
+      data: unknown;
+    }>(`/api/v1/orders/${encodeURIComponent(orderCode)}`, {
       method: "GET",
+      headers,
     });
 
     return NextResponse.json(data.data, { status: 200 });
-  } catch (error: any) {
-    const statusCode = error.status || 500;
-    const message = error.message || "Không thể lấy chi tiết đơn hàng";
+  } catch (error: unknown) {
+    const statusCode = error instanceof ApiRequestError ? error.status : 500;
+    const message = error instanceof Error ? error.message : "Không thể lấy chi tiết đơn hàng";
     return NextResponse.json({ error: message }, { status: statusCode });
   }
 }

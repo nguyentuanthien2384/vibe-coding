@@ -342,20 +342,41 @@ export class PointsService {
     }
 
     const conversionRate = config.redeemRateVnd;
-    const calculatedDiscount = pointsToUse * conversionRate;
+    const maxRedeemAmount = payableAmount * (config.maxRedeemPercentage / 100);
+    const maxPointsAllowed = Math.floor(maxRedeemAmount / conversionRate);
+    const effectivePointsToUse = Math.min(pointsToUse, maxPointsAllowed);
+
+    if (effectivePointsToUse <= 0) {
+      return { pointsUsed: 0, pointsDiscount: 0 };
+    }
+
+    if (effectivePointsToUse < config.minPointsToRedeem) {
+      throw new BadRequestException(
+        `Số điểm sử dụng tối thiểu mỗi lần là ${config.minPointsToRedeem} điểm (hoặc tối đa ${config.maxRedeemPercentage}% giá trị đơn)`,
+      );
+    }
+
+    const calculatedDiscount = effectivePointsToUse * conversionRate;
     const actualDiscount = Math.min(payableAmount, calculatedDiscount);
     const actualPointsUsed = Math.ceil(actualDiscount / conversionRate);
 
-    const balanceBefore = user.loyaltyPoints;
-    const balanceAfter = balanceBefore - actualPointsUsed;
-
-    // 1. Khấu trừ điểm tài khoản User
-    await tx.user.update({
-      where: { id: userId },
+    // 1. Khấu trừ điểm nguyên tử (chống double-spend race condition)
+    const updateResult = await tx.user.updateMany({
+      where: {
+        id: userId,
+        loyaltyPoints: { gte: actualPointsUsed },
+      },
       data: {
-        loyaltyPoints: balanceAfter,
+        loyaltyPoints: { decrement: actualPointsUsed },
       },
     });
+
+    if (updateResult.count === 0) {
+      throw new BadRequestException('Số dư điểm tích lũy không đủ để thực hiện giao dịch');
+    }
+
+    const balanceBefore = user.loyaltyPoints;
+    const balanceAfter = balanceBefore - actualPointsUsed;
 
     // 2. Ghi nhật ký PointsLedger
     await tx.pointsLedger.create({

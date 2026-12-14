@@ -54,11 +54,11 @@ export async function POST() {
 
     const { accessToken } = data.data;
 
-    // 3. Tạo NextResponse trả về thành công
+    // 3. Tạo NextResponse trả về thành công (không trả accessToken plain text ra body)
     const response = NextResponse.json({
       statusCode: 200,
       message: 'Làm mới phiên đăng nhập thành công',
-      data: { accessToken },
+      data: {},
     });
 
     // 4. Set Cookie HttpOnly cho accessToken mới

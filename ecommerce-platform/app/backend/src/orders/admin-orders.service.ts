@@ -14,7 +14,7 @@ import {
   AdminOrderDetailResponse,
   AdminOrderMutateResponse,
 } from './interfaces/admin-order.interface';
-import { OrderStatus, PaymentStatus, NotificationType, Prisma } from '@prisma/client';
+import { OrderStatus, PaymentMethod, PaymentStatus, NotificationType, Prisma } from '@prisma/client';
 
 import { MailService } from '../mail/mail.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -77,7 +77,7 @@ export class AdminOrdersService {
 
     // 4. Bộ lọc phương thức thanh toán
     if (paymentMethod && paymentMethod !== 'ALL') {
-      where.paymentMethod = paymentMethod as any;
+      where.paymentMethod = paymentMethod;
     }
 
     // 5. Bộ lọc khoảng ngày khởi tạo (startDate -> endDate)
@@ -148,6 +148,7 @@ export class AdminOrdersService {
         orderStatus: order.orderStatus,
         paymentStatus: order.paymentStatus,
         paymentMethod: order.paymentMethod,
+        orderNote: order.orderNote,
         createdAt: order.createdAt,
       })),
       pagination: {
@@ -340,6 +341,16 @@ export class AdminOrdersService {
             },
           });
         }
+
+        if (order.voucherCode) {
+          await tx.voucher.updateMany({
+            where: {
+              code: order.voucherCode,
+              usedCount: { gt: 0 },
+            },
+            data: { usedCount: { decrement: 1 } },
+          });
+        }
       }
 
       return updated;
@@ -348,11 +359,12 @@ export class AdminOrdersService {
     // 4. Invalidate Redis Cache của người dùng liên quan
     try {
       if (order.userId) {
-        await this.redisService.del(`cache:v1:orders:user:${order.userId}:*`);
+        await this.redisService.delByPattern(`cache:v1:orders:user:${order.userId}:*`);
       }
       await this.redisService.del(`cache:v1:orders:detail:${order.orderCode}`);
-    } catch (error) {
-      this.logger.warn(`Lỗi xóa Redis Cache khi cập nhật đơn hàng: ${error.message}`);
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : String(error);
+      this.logger.warn(`Lỗi xóa Redis Cache khi cập nhật đơn hàng: ${msg}`);
     }
 
     // Kiểm tra thực tế trạng thái đơn hàng / thanh toán có thay đổi hay không
@@ -395,9 +407,10 @@ export class AdminOrdersService {
             paymentMethod: order.paymentMethod,
           });
         }
-      } catch (mailErr: any) {
+      } catch (mailErr: unknown) {
+        const msg = mailErr instanceof Error ? mailErr.message : String(mailErr);
         this.logger.error(
-          `Lỗi khi kích hoạt gửi email thông báo đơn hàng ${order.orderCode}: ${mailErr.message}`,
+          `Lỗi khi kích hoạt gửi email thông báo đơn hàng ${order.orderCode}: ${msg}`,
         );
       }
 
@@ -412,7 +425,6 @@ export class AdminOrdersService {
               SHIPPING: 'Đang trên đường giao tới bạn 🚚',
               DELIVERED: 'Đã giao hàng hoàn tất thành công 🎉',
               CANCELLED: 'Đã bị hủy ❌',
-              REFUNDED: 'Đã được hoàn tiền 💸',
             };
             const label = statusLabels[updatedOrder.orderStatus] || updatedOrder.orderStatus;
             await this.notificationsService.createNotification({
@@ -441,9 +453,10 @@ export class AdminOrdersService {
             `[In-App Notification Skipped] Đơn hàng #${order.orderCode} là đơn khách vãng lai (không có userId). Đã phát Email thông báo tới ${order.customerEmail}.`,
           );
         }
-      } catch (notifErr: any) {
+      } catch (notifErr: unknown) {
+        const msg = notifErr instanceof Error ? notifErr.message : String(notifErr);
         this.logger.error(
-          `Lỗi khi phát Realtime In-App Notification cho đơn hàng ${order.orderCode}: ${notifErr.message}`,
+          `Lỗi khi phát Realtime In-App Notification cho đơn hàng ${order.orderCode}: ${msg}`,
         );
       }
 
@@ -461,9 +474,10 @@ export class AdminOrdersService {
         if (isCancelling) {
           await this.pointsService.refundPointsFromOrder(order.id);
         }
-      } catch (pointsErr: any) {
+      } catch (pointsErr: unknown) {
+        const msg = pointsErr instanceof Error ? pointsErr.message : String(pointsErr);
         this.logger.error(
-          `Lỗi khi kích hoạt xử lý điểm thưởng cho đơn hàng #${order.orderCode}: ${pointsErr.message}`,
+          `Lỗi khi kích hoạt xử lý điểm thưởng cho đơn hàng #${order.orderCode}: ${msg}`,
         );
       }
     }
@@ -519,7 +533,7 @@ export class AdminOrdersService {
     }
 
     if (paymentMethod && paymentMethod !== 'ALL') {
-      where.paymentMethod = paymentMethod as any;
+      where.paymentMethod = paymentMethod as PaymentMethod;
     }
 
     if (startDate || endDate) {
@@ -549,20 +563,22 @@ export class AdminOrdersService {
       SHIPPING: 'Đang giao hàng',
       DELIVERED: 'Đã giao thành công',
       CANCELLED: 'Đã hủy',
-      REFUNDED: 'Đã hoàn tiền',
     };
 
     const paymentStatusMap: Record<string, string> = {
       PENDING: 'Chưa thanh toán',
       PAID: 'Đã thanh toán',
       FAILED: 'Thanh toán thất bại',
-      REFUNDED: 'Đã hoàn tiền',
+      EXPIRED: 'Hết hạn',
     };
 
-    const escapeCsvField = (field: any) => {
+    const sanitizeFormula = (raw: string): string =>
+      /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+
+    const escapeCsvField = (field: unknown) => {
       if (field === null || field === undefined) return '""';
-      const str = String(field).replace(/"/g, '""');
-      return `"${str}"`;
+      const sanitized = sanitizeFormula(String(field)).replace(/"/g, '""');
+      return `"${sanitized}"`;
     };
 
     const headers = [
@@ -657,7 +673,7 @@ export class AdminOrdersService {
     }
 
     if (paymentMethod && paymentMethod !== 'ALL') {
-      where.paymentMethod = paymentMethod as any;
+      where.paymentMethod = paymentMethod as PaymentMethod;
     }
 
     if (startDate || endDate) {
@@ -739,16 +755,18 @@ export class AdminOrdersService {
       SHIPPING: 'Đang giao hàng',
       DELIVERED: 'Đã hoàn thành',
       CANCELLED: 'Đã hủy',
-      REFUNDED: 'Đã hoàn tiền',
     };
 
     const paymentStatusMap: Record<string, string> = {
       PENDING: 'Chưa thanh toán',
-      UNPAID: 'Chưa thanh toán',
       PAID: 'Đã thanh toán',
       FAILED: 'Thất bại',
       EXPIRED: 'Hết hạn',
-      REFUNDED: 'Đã hoàn tiền',
+    };
+
+    const sanitizeCell = (val?: string | null): string => {
+      const str = val || '';
+      return /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
     };
 
     // Đưa dữ liệu từng đơn hàng vào bảng
@@ -756,24 +774,24 @@ export class AdminOrdersService {
       const row = worksheet.addRow({
         stt: index + 1,
         orderCode: order.orderCode,
-        customerName: order.customerName,
-        customerPhone: order.customerPhone,
-        customerEmail: order.customerEmail || '',
-        provinceName: order.provinceName || '',
-        districtName: order.districtName || '',
-        wardName: order.wardName || '',
-        detailAddress: order.detailAddress || '',
+        customerName: sanitizeCell(order.customerName),
+        customerPhone: sanitizeCell(order.customerPhone),
+        customerEmail: sanitizeCell(order.customerEmail),
+        provinceName: sanitizeCell(order.provinceName),
+        districtName: sanitizeCell(order.districtName),
+        wardName: sanitizeCell(order.wardName),
+        detailAddress: sanitizeCell(order.detailAddress),
         itemCount: order._count.orderItems,
         subtotal: Number(order.subtotal),
         discountAmount: Number(order.discountAmount),
-        voucherCode: order.voucherCode || '',
+        voucherCode: sanitizeCell(order.voucherCode),
         shippingFee: Number(order.shippingFee),
         totalAmount: Number(order.totalAmount),
         paymentMethod: order.paymentMethod,
         paymentStatus: paymentStatusMap[order.paymentStatus] || order.paymentStatus,
         orderStatus: statusMap[order.orderStatus] || order.orderStatus,
-        orderNote: order.orderNote || '',
-        cancelReason: order.cancelReason || '',
+        orderNote: sanitizeCell(order.orderNote),
+        cancelReason: sanitizeCell(order.cancelReason),
         createdAt: new Date(order.createdAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
       });
 

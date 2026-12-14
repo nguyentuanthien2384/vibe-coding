@@ -1,4 +1,4 @@
-import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsEnum, IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 import { OrderStatus, PaymentStatus, PaymentMethod } from '@prisma/client';
 
@@ -8,15 +8,15 @@ export class GetAdminOrdersDto {
   search?: string;
 
   @IsOptional()
-  @IsString()
+  @IsIn(['ALL', ...Object.values(OrderStatus)])
   orderStatus?: OrderStatus | 'ALL';
 
   @IsOptional()
-  @IsString()
+  @IsIn(['ALL', ...Object.values(PaymentStatus)])
   paymentStatus?: PaymentStatus | 'ALL';
 
   @IsOptional()
-  @IsString()
+  @IsIn(['ALL', ...Object.values(PaymentMethod)])
   paymentMethod?: PaymentMethod | 'ALL';
 
   @IsOptional()
@@ -41,7 +41,7 @@ export class GetAdminOrdersDto {
   limit?: number = 10;
 
   @IsOptional()
-  @IsString()
+  @IsIn(['createdAt', 'totalAmount', 'orderCode'])
   sortBy?: 'createdAt' | 'totalAmount' | 'orderCode' = 'createdAt';
 
   @IsOptional()

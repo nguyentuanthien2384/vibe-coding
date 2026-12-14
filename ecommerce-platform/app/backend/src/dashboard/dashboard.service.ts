@@ -1,6 +1,7 @@
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
-import { OrderStatus, PaymentStatus, Role } from '@prisma/client';
+import { OrderStatus, PaymentStatus, Prisma, Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import type { JwtPayload } from '../auth/interfaces/auth-response.interface';
 import {
   DashboardMetric,
   DashboardOverviewResponse,
@@ -397,7 +398,34 @@ export class DashboardService {
       .trim();
   }
 
-  async globalSearch(query: string, limit: number = 5): Promise<AdminGlobalSearchResponse> {
+  private async resolveEffectivePermissions(user?: JwtPayload): Promise<{
+    isAdmin: boolean;
+    perms: Set<string>;
+  }> {
+    if (!user) return { isAdmin: false, perms: new Set() };
+    if (user.role === Role.ADMIN) return { isAdmin: true, perms: new Set(['*']) };
+
+    const dbUser = await this.prisma.user.findUnique({
+      where: { id: user.sub },
+      include: { roleGroup: true },
+    });
+    if (!dbUser || !dbUser.isActive) return { isAdmin: false, perms: new Set() };
+
+    const inherited = Array.isArray(dbUser.roleGroup?.permissions)
+      ? dbUser.roleGroup.permissions.filter((p): p is string => typeof p === 'string')
+      : [];
+    const custom = Array.isArray(dbUser.customPermissions)
+      ? dbUser.customPermissions.filter((p): p is string => typeof p === 'string')
+      : [];
+    const perms = new Set([...inherited, ...custom]);
+    return { isAdmin: perms.has('*'), perms };
+  }
+
+  async globalSearch(
+    query: string,
+    limit: number = 5,
+    user?: JwtPayload,
+  ): Promise<AdminGlobalSearchResponse> {
     try {
       const trimmed = query?.trim() ?? '';
       if (!trimmed) {
@@ -415,6 +443,14 @@ export class DashboardService {
         };
       }
 
+      const { isAdmin, perms } = await this.resolveEffectivePermissions(user);
+      const canOrders = isAdmin || perms.has('order.view');
+      const canProducts = isAdmin || perms.has('product.view') || perms.has('product.manage');
+      const canCustomers = isAdmin || perms.has('customer.view') || perms.has('customer.manage');
+      const canCategories =
+        isAdmin || perms.has('category.manage') || perms.has('product.view');
+      const canStaffs = isAdmin;
+
       const normalized = this.removeVietnameseTones(trimmed);
       const rawWords = trimmed.split(/\s+/).filter((w) => w.length > 0);
       const normWords = normalized.split(/\s+/).filter((w) => w.length > 0);
@@ -425,7 +461,7 @@ export class DashboardService {
       );
 
       // Điều kiện tìm kiếm sản phẩm (tên, slug, mô tả)
-      const productOrConditions: any[] = [];
+      const productOrConditions: Prisma.ProductWhereInput[] = [];
       for (const token of allTokens) {
         const slugToken = this.removeVietnameseTones(token).replace(/[^a-z0-9]+/g, '-');
         productOrConditions.push({ name: { contains: token } });
@@ -436,7 +472,7 @@ export class DashboardService {
       }
 
       // Điều kiện tìm kiếm đơn hàng (mã đơn, tên, sđt, email)
-      const orderOrConditions: any[] = [];
+      const orderOrConditions: Prisma.OrderWhereInput[] = [];
       for (const token of allTokens) {
         orderOrConditions.push({ orderCode: { contains: token } });
         orderOrConditions.push({ customerName: { contains: token } });
@@ -445,7 +481,7 @@ export class DashboardService {
       }
 
       // Điều kiện tìm kiếm khách hàng & nhân sự
-      const userOrConditions: any[] = [];
+      const userOrConditions: Prisma.UserWhereInput[] = [];
       for (const token of allTokens) {
         userOrConditions.push({ fullName: { contains: token } });
         userOrConditions.push({ email: { contains: token } });
@@ -453,7 +489,7 @@ export class DashboardService {
       }
 
       // Điều kiện tìm kiếm danh mục (tên, slug)
-      const categoryOrConditions: any[] = [];
+      const categoryOrConditions: Prisma.CategoryWhereInput[] = [];
       for (const token of allTokens) {
         const slugToken = this.removeVietnameseTones(token).replace(/[^a-z0-9]+/g, '-');
         categoryOrConditions.push({ name: { contains: token } });
@@ -463,95 +499,100 @@ export class DashboardService {
       }
 
       const [ordersRaw, productsRaw, customersRaw, categoriesRaw, staffsRaw] = await Promise.all([
-        // 1. Orders
-        this.prisma.order.findMany({
-          where: {
-            OR: orderOrConditions,
-          },
-          take: limit,
-          orderBy: { createdAt: 'desc' },
-          select: {
-            id: true,
-            orderCode: true,
-            customerName: true,
-            customerPhone: true,
-            totalAmount: true,
-            orderStatus: true,
-            paymentStatus: true,
-            createdAt: true,
-          },
-        }),
+        canOrders
+          ? this.prisma.order.findMany({
+              where: {
+                OR: orderOrConditions,
+              },
+              take: limit,
+              orderBy: { createdAt: 'desc' },
+              select: {
+                id: true,
+                orderCode: true,
+                customerName: true,
+                customerPhone: true,
+                totalAmount: true,
+                orderStatus: true,
+                paymentStatus: true,
+                createdAt: true,
+              },
+            })
+          : Promise.resolve([]),
 
-        // 2. Products
-        this.prisma.product.findMany({
-          where: {
-            OR: productOrConditions,
-          },
-          take: limit,
-          orderBy: { createdAt: 'desc' },
-          select: {
-            id: true,
-            name: true,
-            slug: true,
-            price: true,
-            salePrice: true,
-            stock: true,
-            imageUrl: true,
-            isActive: true,
-          },
-        }),
+        canProducts
+          ? this.prisma.product.findMany({
+              where: {
+                OR: productOrConditions,
+              },
+              take: limit,
+              orderBy: { createdAt: 'desc' },
+              select: {
+                id: true,
+                name: true,
+                slug: true,
+                price: true,
+                salePrice: true,
+                stock: true,
+                imageUrl: true,
+                isActive: true,
+              },
+            })
+          : Promise.resolve([]),
 
-        // 3. Customers
-        this.prisma.user.findMany({
-          where: {
-            role: Role.CUSTOMER,
-            OR: userOrConditions,
-          },
-          take: limit,
-          orderBy: { createdAt: 'desc' },
-          select: {
-            id: true,
-            fullName: true,
-            email: true,
-            phone: true,
-            avatarUrl: true,
-            isActive: true,
-          },
-        }),
+        canCustomers
+          ? this.prisma.user.findMany({
+              where: {
+                role: Role.CUSTOMER,
+                OR: userOrConditions,
+              },
+              take: limit,
+              orderBy: { createdAt: 'desc' },
+              select: {
+                id: true,
+                fullName: true,
+                email: true,
+                phone: true,
+                avatarUrl: true,
+                isActive: true,
+              },
+            })
+          : Promise.resolve([]),
 
-        // 4. Categories
-        this.prisma.category.findMany({
-          where: {
-            OR: categoryOrConditions,
-          },
-          take: limit,
-          orderBy: { createdAt: 'desc' },
-          select: {
-            id: true,
-            name: true,
-            slug: true,
-            iconUrl: true,
-          },
-        }),
+        canCategories
+          ? this.prisma.category.findMany({
+              where: {
+                OR: categoryOrConditions,
+              },
+              take: limit,
+              orderBy: { createdAt: 'desc' },
+              select: {
+                id: true,
+                name: true,
+                slug: true,
+                iconUrl: true,
+              },
+            })
+          : Promise.resolve([]),
 
-        // 5. Staffs
-        this.prisma.user.findMany({
-          where: {
-            role: { in: [Role.ADMIN, Role.STAFF] },
-            OR: userOrConditions,
-          },
-          take: limit,
-          orderBy: { createdAt: 'desc' },
-          select: {
-            id: true,
-            fullName: true,
-            email: true,
-            phone: true,
-            role: true,
-            avatarUrl: true,
-            isActive: true,
-          },
-        }),
+        canStaffs
+          ? this.prisma.user.findMany({
+              where: {
+                role: { in: [Role.ADMIN, Role.STAFF] },
+                OR: userOrConditions,
+              },
+              take: limit,
+              orderBy: { createdAt: 'desc' },
+              select: {
+                id: true,
+                fullName: true,
+                email: true,
+                phone: true,
+                role: true,
+                avatarUrl: true,
+                isActive: true,
+              },
+            })
+          : Promise.resolve([]),
       ]);
 
       const orders: GlobalSearchResultItem[] = ordersRaw.map((o) => ({
@@ -559,9 +600,9 @@ export class DashboardService {
         title: `#${o.orderCode}`,
         subtitle: `${o.customerName} - ${Number(o.totalAmount).toLocaleString('vi-VN')} đ`,
         badge: o.orderStatus,
-        badgeType: o.orderStatus === OrderStatus.DELIVERED ? 'success' : o.orderStatus === OrderStatus.CANCELLED ? 'danger' : 'warning',
+        badgeType: (o.orderStatus === OrderStatus.DELIVERED ? 'success' : o.orderStatus === OrderStatus.CANCELLED ? 'danger' : 'warning') as GlobalSearchResultItem['badgeType'],
         url: `/orders/${o.id}`,
-        type: 'order',
+        type: 'order' as const,
       }));
 
       const products: GlobalSearchResultItem[] = productsRaw.map((p) => ({
@@ -569,10 +610,10 @@ export class DashboardService {
         title: p.name,
         subtitle: `${Number(p.salePrice ?? p.price).toLocaleString('vi-VN')} đ - Kho: ${p.stock}`,
         badge: p.stock > 0 ? (p.isActive ? 'Đang bán' : 'Ẩn') : 'Hết hàng',
-        badgeType: p.stock > 0 ? 'success' : 'danger',
+        badgeType: (p.stock > 0 ? 'success' : 'danger') as GlobalSearchResultItem['badgeType'],
         imageUrl: p.imageUrl ?? undefined,
         url: `/products/${p.id}/edit`,
-        type: 'product',
+        type: 'product' as const,
       }));
 
       const customers: GlobalSearchResultItem[] = customersRaw.map((c) => ({
@@ -580,10 +621,10 @@ export class DashboardService {
         title: c.fullName,
         subtitle: `${c.email}${c.phone ? ` • ${c.phone}` : ''}`,
         badge: c.isActive ? 'Hoạt động' : 'Đã khóa',
-        badgeType: c.isActive ? 'success' : 'danger',
+        badgeType: (c.isActive ? 'success' : 'danger') as GlobalSearchResultItem['badgeType'],
         imageUrl: c.avatarUrl ?? undefined,
         url: `/customers/${c.id}`,
-        type: 'customer',
+        type: 'customer' as const,
       }));
 
       const categories: GlobalSearchResultItem[] = categoriesRaw.map((cat) => ({
@@ -592,7 +633,7 @@ export class DashboardService {
         subtitle: `Slug: /${cat.slug}`,
         imageUrl: cat.iconUrl ?? undefined,
         url: `/categories?search=${encodeURIComponent(cat.name)}`,
-        type: 'category',
+        type: 'category' as const,
       }));
 
       const staffs: GlobalSearchResultItem[] = staffsRaw.map((s) => ({
@@ -600,10 +641,10 @@ export class DashboardService {
         title: s.fullName,
         subtitle: `${s.email} • ${s.phone ?? ''}`,
         badge: s.role,
-        badgeType: s.role === Role.ADMIN ? 'info' : 'neutral',
+        badgeType: (s.role === Role.ADMIN ? 'info' : 'neutral') as GlobalSearchResultItem['badgeType'],
         imageUrl: s.avatarUrl ?? undefined,
         url: `/staffs/${s.id}`,
-        type: 'staff',
+        type: 'staff' as const,
       }));
 
       const actions = this.getStaticQuickActions(trimmed);

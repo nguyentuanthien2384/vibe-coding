@@ -167,7 +167,13 @@ export class BlogPublicService {
   }
 
   // ---------- POST DETAIL ----------
-  async getPostBySlug(slug: string, isPreview = false): Promise<PostDetailDto> {
+  async getPostBySlug(
+    slug: string,
+    queryPreview = false,
+    user?: { role?: string } | null,
+  ): Promise<PostDetailDto> {
+    const isPreview =
+      queryPreview && Boolean(user && (user.role === 'ADMIN' || user.role === 'STAFF'));
     const cacheKey = `cache:v1:blog:post:${slug}`;
     if (!isPreview) {
       try {
@@ -189,7 +195,6 @@ export class BlogPublicService {
             fullName: true,
             avatarUrl: true,
             role: true,
-            notes: true, // dung lam bio
           },
         },
         category: { select: { id: true, name: true, slug: true } },
@@ -248,7 +253,7 @@ export class BlogPublicService {
         fullName: post.author.fullName,
         avatarUrl: post.author.avatarUrl,
         role: post.author.role,
-        bio: post.author.notes,
+        bio: null,
       },
       category: post.category,
       tags: post.postTags.map((pt) => pt.tag),
@@ -266,10 +271,12 @@ export class BlogPublicService {
       relatedPosts: relatedRaw.map((p) => this.mapPostListItem(p)),
     };
 
-    try {
-      await this.redis.set(cacheKey, JSON.stringify(result), this.CACHE_TTL_POST_DETAIL);
-    } catch (err) {
-      this.logger.warn('Redis set post detail fail: ' + err);
+    if (!isPreview) {
+      try {
+        await this.redis.set(cacheKey, JSON.stringify(result), this.CACHE_TTL_POST_DETAIL);
+      } catch (err) {
+        this.logger.warn('Redis set post detail fail: ' + err);
+      }
     }
 
     return result;

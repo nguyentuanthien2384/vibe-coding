@@ -1,12 +1,14 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
+import type { Request } from 'express';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
 import { JwtPayload } from '../interfaces/auth-response.interface';
+import { getJwtAccessSecret } from '../jwt-secret.util';
 
-function cookieExtractor(req: any): string | null {
-  if (req && req.cookies && req.cookies.accessToken) {
+function cookieExtractor(req: Request | undefined): string | null {
+  if (req && req.cookies && typeof req.cookies.accessToken === 'string') {
     return req.cookies.accessToken;
   }
   return null;
@@ -24,7 +26,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
         cookieExtractor,
       ]),
       ignoreExpiration: false,
-      secretOrKey: process.env.JWT_ACCESS_SECRET || process.env.JWT_SECRET || 'techbite-ecommerce-jwt-access-secret-2026',
+      secretOrKey: getJwtAccessSecret(),
     });
   }
 
@@ -63,7 +65,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     // 4. Kiểm tra trực tiếp trạng thái User trong Database (Chặn tuyệt đối tài khoản bị khóa)
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
-      select: { id: true, isActive: true },
+      select: { id: true, isActive: true, role: true },
     });
 
     if (!user || !user.isActive) {
@@ -73,7 +75,10 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       throw new UnauthorizedException('Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.');
     }
 
-    return payload;
+    return {
+      ...payload,
+      role: user.role,
+    };
   }
 }
 

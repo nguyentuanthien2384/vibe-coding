@@ -6,6 +6,7 @@ import { Request, Response } from 'express';
 import { join } from 'path';
 import { existsSync, mkdirSync } from 'fs';
 import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { isOriginAllowed } from './config/cors.constants';
 
@@ -19,10 +20,22 @@ async function bootstrap() {
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.set('trust proxy', 1);
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+  );
 
-  // Phục vụ static files từ thư mục /uploads
+  // Phục vụ static files từ thư mục /uploads với header chống XSS & MIME sniffing
   app.useStaticAssets(uploadsDir, {
     prefix: '/uploads',
+    setHeaders: (res: Response, filePath: string) => {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      if (filePath.toLowerCase().endsWith('.svg')) {
+        res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+        res.setHeader('Content-Disposition', 'attachment');
+      }
+    },
   });
 
   // Loại trừ route /uploads khỏi global prefix /api/v1
