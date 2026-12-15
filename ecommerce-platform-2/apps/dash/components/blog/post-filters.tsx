@@ -41,9 +41,9 @@ export function PostFilters({
   tags,
 }: PostFiltersProps) {
   return (
-    <div className="flex flex-col md:flex-row gap-4 items-end bg-white p-6 rounded-2xl border border-[#D5D5D5]">
+    <div className="flex flex-col md:flex-row gap-3 items-end bg-white p-4 rounded-2xl border border-[#D5D5D5]">
       <div className="flex-1 w-full">
-        <label className="block text-sm font-bold text-[#202224] mb-2">
+        <label className="block text-xs font-bold text-[#202224] mb-1.5">
           Tìm kiếm
         </label>
         <Input

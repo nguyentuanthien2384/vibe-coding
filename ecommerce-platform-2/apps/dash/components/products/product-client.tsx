@@ -64,17 +64,17 @@ export function ProductClient() {
   const categories = categoriesData?.data || [];
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#202224]">Quản lý sản phẩm</h1>
-          <p className="text-sm text-gray-500 font-semibold mt-1">Danh sách sản phẩm đang kinh doanh trên hệ thống</p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#202224]">Quản lý sản phẩm</h1>
+          <p className="text-xs md:text-sm text-gray-500 font-semibold mt-0.5">Danh sách sản phẩm đang kinh doanh trên hệ thống</p>
         </div>
         {checkPermission('MANAGE_PRODUCTS') && (
           <Link href="/products/new">
             <Button className="w-full md:w-auto gap-2">
-              <Plus className="w-5 h-5" />
+              <Plus className="w-4 h-4" />
               Thêm sản phẩm mới
             </Button>
           </Link>
@@ -82,26 +82,26 @@ export function ProductClient() {
       </div>
 
       {/* Content Container */}
-      <div className="bg-white rounded-[24px] border border-[#F1F4F9] shadow-sm overflow-hidden flex flex-col">
+      <div className="bg-white rounded-2xl border border-[#F1F4F9] shadow-sm overflow-hidden flex flex-col">
         {/* Filter Bar */}
-        <div className="p-6 border-b border-[#F1F4F9] flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex flex-col md:flex-row items-center gap-4 w-full md:w-auto">
-            <div className="relative w-full md:w-80 group">
+        <div className="p-4 border-b border-[#F1F4F9] flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex flex-col md:flex-row items-center gap-3 w-full md:w-auto">
+            <div className="relative w-full md:w-72 group">
               <Input 
                 placeholder="Tìm kiếm sản phẩm..." 
-                className="w-full pl-10"
+                className="w-full pl-9"
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
                   setPage(1);
                 }}
               />
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 group-focus-within:text-[#4880FF] transition-colors" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 group-focus-within:text-[#4880FF] transition-colors" />
             </div>
-            <div className="relative w-full md:w-48 group">
-              <Filter className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 group-focus-within:text-[#4880FF] transition-colors" />
+            <div className="relative w-full md:w-44 group">
+              <Filter className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 group-focus-within:text-[#4880FF] transition-colors" />
               <select 
-                className="flex h-11 w-full rounded-xl border border-[#D5D5D5] bg-white pl-11 pr-4 py-2 text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#4880FF] focus:border-transparent appearance-none"
+                className="flex h-10 w-full rounded-xl border border-[#D5D5D5] bg-white pl-10 pr-4 py-2 text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#4880FF] focus:border-transparent appearance-none"
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
@@ -113,10 +113,10 @@ export function ProductClient() {
                 <option value="inactive">Ngừng bán</option>
               </select>
             </div>
-            <div className="relative w-full md:w-48 group">
-              <Package className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 group-focus-within:text-[#4880FF] transition-colors" />
+            <div className="relative w-full md:w-44 group">
+              <Package className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 group-focus-within:text-[#4880FF] transition-colors" />
               <select 
-                className="flex h-11 w-full rounded-xl border border-[#D5D5D5] bg-white pl-11 pr-4 py-2 text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#4880FF] focus:border-transparent appearance-none"
+                className="flex h-10 w-full rounded-xl border border-[#D5D5D5] bg-white pl-10 pr-4 py-2 text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#4880FF] focus:border-transparent appearance-none"
                 value={categoryFilter}
                 onChange={(e) => {
                   setCategoryFilter(e.target.value);
@@ -191,7 +191,7 @@ export function ProductClient() {
                 {products.map((product: Product) => (
                   <TableRow key={product.id} className="group hover:bg-[#F9FAFB]/50">
                     <TableCell>
-                      <div className="w-14 h-14 rounded-2xl bg-[#F5F6FA] p-1.5 border border-[#E0E0E0] overflow-hidden group-hover:scale-105 transition-transform duration-300">
+                      <div className="w-10 h-10 rounded-xl bg-[#F5F6FA] p-1 border border-[#E0E0E0] overflow-hidden group-hover:scale-105 transition-transform duration-300">
                         <div className="relative w-full h-full">
                           <Image 
                             src={getFullImageUrl(product.imageUrl)} 
@@ -205,7 +205,7 @@ export function ProductClient() {
                     </TableCell>
                     <TableCell>
                       <div className="max-w-[250px]">
-                        <p className="text-base font-bold text-[#202224] truncate">{product.name}</p>
+                        <p className="text-sm font-bold text-[#202224] truncate">{product.name}</p>
                         <p className="text-xs text-gray-400 font-semibold tracking-wide truncate">/{product.slug}</p>
                       </div>
                     </TableCell>
@@ -276,19 +276,19 @@ export function ProductClient() {
 
         {/* Pagination */}
         {products.length > 0 && (
-          <div className="p-6 bg-[#F9F9FB]/30 border-t border-[#F1F4F9] flex items-center justify-between">
-            <p className="text-sm text-gray-400 font-bold tracking-wide">
+          <div className="px-4 py-3 bg-[#F9F9FB]/30 border-t border-[#F1F4F9] flex items-center justify-between">
+            <p className="text-xs md:text-sm text-gray-400 font-bold tracking-wide">
               Hiển thị {(page - 1) * 10 + 1}-{Math.min(page * 10, meta.total)} của {meta.total} sản phẩm
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <Button 
                 variant="outline" 
                 size="icon" 
-                className="rounded-xl w-10 h-10"
+                className="rounded-xl w-8 h-8"
                 onClick={() => setPage(p => Math.max(1, p - 1))}
                 disabled={page === 1}
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft className="w-4 h-4" />
               </Button>
               
               {Array.from({ length: meta.totalPages }, (_, i) => i + 1).map((p) => (
@@ -296,7 +296,7 @@ export function ProductClient() {
                   key={p}
                   variant={p === page ? "primary" : "ghost"} 
                   size="icon" 
-                  className="rounded-xl w-10 h-10"
+                  className="rounded-xl w-8 h-8"
                   onClick={() => setPage(p)}
                 >
                   {p}
@@ -306,11 +306,11 @@ export function ProductClient() {
               <Button 
                 variant="outline" 
                 size="icon" 
-                className="rounded-xl w-10 h-10"
+                className="rounded-xl w-8 h-8"
                 onClick={() => setPage(p => Math.min(meta.totalPages, p + 1))}
                 disabled={page === meta.totalPages}
               >
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight className="w-4 h-4" />
               </Button>
             </div>
           </div>

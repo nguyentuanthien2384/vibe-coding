@@ -37,22 +37,22 @@ const RegisterFormContainer: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[480px] bg-surface-container-lowest rounded-xl p-8 md:p-10 shadow-[0_40px_40px_-15px_rgba(25,28,29,0.04)] relative z-10">
-      <div className="mb-10 text-center">
-        <h1 className="text-3xl font-bold tracking-tight text-on-surface mb-2">Tạo tài khoản</h1>
-        <p className="text-on-surface-variant text-base">Tham gia cộng đồng công nghệ TechBite ngay hôm nay.</p>
+    <div className="w-full max-w-[440px] bg-surface-container-lowest rounded-xl p-6 md:p-7 shadow-[0_40px_40px_-15px_rgba(25,28,29,0.04)] relative z-10">
+      <div className="mb-5 text-center">
+        <h1 className="text-2xl font-bold tracking-tight text-on-surface mb-1">Tạo tài khoản</h1>
+        <p className="text-on-surface-variant text-sm">Tham gia cộng đồng công nghệ TechBite ngay hôm nay.</p>
       </div>
       
       {error && (
-        <div className="mb-6 p-4 bg-error-container text-error rounded-xl text-sm font-medium">
+        <div className="mb-4 p-3 bg-error-container text-error rounded-xl text-xs sm:text-sm font-medium">
           {error}
         </div>
       )}
 
       <RegisterForm onSubmit={handleRegister} isLoading={isLoading} />
 
-      <div className="mt-8 text-center">
-        <p className="text-on-surface-variant text-base">
+      <div className="mt-5 text-center">
+        <p className="text-on-surface-variant text-sm">
           Đã có tài khoản?{' '}
           <Link href="/login" className="text-secondary font-bold hover:underline ml-1">
             Đăng nhập ngay

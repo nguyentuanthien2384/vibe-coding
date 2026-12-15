@@ -54,27 +54,27 @@ const StatsCard = ({
   iconBg?: string;
   iconColor?: string;
 }) => (
-  <div className="bg-white p-6 rounded-2xl border border-[#E0E0E0] flex flex-col gap-4">
-    <div className="flex items-start justify-between gap-4">
+  <div className="bg-white p-4 rounded-xl border border-[#E0E0E0] flex flex-col gap-3">
+    <div className="flex items-start justify-between gap-3">
       <div className="flex-1 min-w-0">
-        <p className="text-[16px] font-semibold text-[#202224] opacity-70 truncate">{title}</p>
-        <h3 className="text-[24px] xl:text-[28px] font-bold text-[#202224] mt-1 truncate" title={value}>
+        <p className="text-xs md:text-sm font-semibold text-[#202224] opacity-70 truncate">{title}</p>
+        <h3 className="text-xl xl:text-2xl font-bold text-[#202224] mt-0.5 truncate" title={value}>
           {value}
         </h3>
       </div>
       <div
-        className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
+        className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
         style={{ backgroundColor: iconBg }}
       >
-        <Icon className="w-6 h-6" style={{ color: iconColor }} />
+        <Icon className="w-5 h-5" style={{ color: iconColor }} />
       </div>
     </div>
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1.5">
       <div className={`flex items-center gap-1 ${trendType === "up" ? "text-[#00B69B]" : "text-[#F93C65]"}`}>
-        <TrendingUp className={`w-4 h-4 ${trendType === "down" ? "rotate-180" : ""}`} />
-        <span className="text-[14px] font-bold">{trend}</span>
+        <TrendingUp className={`w-3.5 h-3.5 ${trendType === "down" ? "rotate-180" : ""}`} />
+        <span className="text-xs font-bold">{trend}</span>
       </div>
-      <span className="text-[14px] font-semibold text-[#202224] opacity-60">
+      <span className="text-xs font-semibold text-[#202224] opacity-60">
         {trendType === "up" ? "Up from yesterday" : "Down from yesterday"}
       </span>
     </div>
@@ -121,12 +121,12 @@ export function DashboardClient() {
   }
 
   return (
-    <div className="space-y-8 pb-10">
+    <div className="space-y-5 pb-6">
       <div>
-        <h1 className="text-[32px] font-bold text-[#202224]">Dashboard</h1>
+        <h1 className="text-2xl font-bold text-[#202224]">Dashboard</h1>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {data.stats.map((stat, index) => (
           <StatsCard
             key={stat.title}
@@ -141,7 +141,7 @@ export function DashboardClient() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-8">
+      <div className="grid grid-cols-1 gap-5">
         <SalesChart data={data.salesChart} />
         <RecentOrders orders={data.recentOrders} />
       </div>

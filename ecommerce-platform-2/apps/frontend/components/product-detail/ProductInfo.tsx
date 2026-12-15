@@ -47,7 +47,7 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
   };
 
   return (
-    <div className="flex flex-col gap-8 lg:sticky lg:top-32">
+    <div className="flex flex-col gap-4 lg:sticky lg:top-20">
       {/* Breadcrumbs */}
       <nav className="flex items-center gap-2 text-[10px] text-outline uppercase font-black tracking-widest">
         <Link href="/products" className="hover:text-secondary">
@@ -74,22 +74,22 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
       </nav>
 
       {/* Title & Price */}
-      <div className="flex flex-col gap-4">
-        <h1 className="text-4xl md:text-5xl font-black text-on-surface leading-[1.1] tracking-tight editorial-spacing">
+      <div className="flex flex-col gap-3">
+        <h1 className="text-2xl md:text-3xl font-extrabold text-on-surface leading-tight tracking-tight editorial-spacing">
           {product.name}
         </h1>
 
-        <div className="flex items-center gap-4 mt-2">
-          <span className="text-tertiary font-black text-4xl md:text-5xl">
+        <div className="flex items-center gap-3 mt-1">
+          <span className="text-tertiary font-black text-2xl md:text-3xl">
             {formatPrice(hasSale ? salePrice : basePrice)}
           </span>
           {hasSale && (
             <div className="flex flex-col">
-              <span className="text-outline line-through text-lg font-medium">
+              <span className="text-outline line-through text-sm font-medium">
                 {formatPrice(basePrice)}
               </span>
               {discountPercentage > 0 && (
-                <span className="text-tertiary text-sm font-black">
+                <span className="text-tertiary text-xs font-black">
                   TIẾT KIỆM {discountPercentage}%
                 </span>
               )}
@@ -97,7 +97,7 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
           )}
         </div>
 
-        <div className="text-on-surface-variant text-lg leading-relaxed max-w-xl">
+        <div className="text-on-surface-variant text-sm leading-relaxed max-w-xl">
           <RichTextDisplay
             content={
               product.shortDescription ||
@@ -108,30 +108,30 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
       </div>
 
       {/* Value Props */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="flex items-center gap-3 p-4 bg-surface-container-low rounded-2xl border border-outline-variant/5">
-          <span className="material-symbols-outlined text-primary font-black">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="flex items-center gap-2.5 p-2.5 bg-surface-container-low rounded-xl border border-outline-variant/5">
+          <span className="material-symbols-outlined text-primary text-[18px] font-black">
             verified
           </span>
-          <span className="text-sm font-bold">Chất lượng kiểm định Pro</span>
+          <span className="text-xs font-semibold">Chất lượng kiểm định Pro</span>
         </div>
-        <div className="flex items-center gap-3 p-4 bg-surface-container-low rounded-2xl border border-outline-variant/5">
-          <span className="material-symbols-outlined text-primary font-black">
+        <div className="flex items-center gap-2.5 p-2.5 bg-surface-container-low rounded-xl border border-outline-variant/5">
+          <span className="material-symbols-outlined text-primary text-[18px] font-black">
             eco
           </span>
-          <span className="text-sm font-bold">Cam kết chính hãng 100%</span>
+          <span className="text-xs font-semibold">Cam kết chính hãng 100%</span>
         </div>
       </div>
 
       {/* Actions */}
-      <div className="flex flex-col sm:flex-row gap-4 pt-4 border-t border-surface-variant/20">
+      <div className="flex flex-col sm:flex-row gap-3 pt-3 border-t border-surface-variant/20">
         <button
           type="button"
           onClick={handleAddToCart}
           disabled={isOutOfStock}
-          className="flex-1 bg-primary text-white py-5 rounded-2xl font-black text-lg flex items-center justify-center gap-3 hover:bg-primary-container active:scale-95 transition-all shadow-xl shadow-primary/20 disabled:bg-gray-400 disabled:cursor-not-allowed"
+          className="flex-1 bg-primary text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-primary-container active:scale-95 transition-all shadow-lg shadow-primary/20 disabled:bg-gray-400 disabled:cursor-not-allowed"
         >
-          <span className="material-symbols-outlined font-black">
+          <span className="material-symbols-outlined text-[18px] font-black">
             add_shopping_cart
           </span>
           {isOutOfStock ? 'HẾT HÀNG' : 'THÊM VÀO GIỎ'}
@@ -140,7 +140,7 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
           type="button"
           onClick={handleBuyNow}
           disabled={isBuyingNow || isOutOfStock}
-          className="flex-1 bg-zinc-900 text-white py-5 rounded-2xl font-black text-lg flex items-center justify-center gap-3 hover:bg-zinc-800 active:scale-95 transition-all shadow-xl shadow-zinc-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-1 bg-zinc-900 text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-zinc-800 active:scale-95 transition-all shadow-lg shadow-zinc-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isBuyingNow ? (
             <>
@@ -156,7 +156,7 @@ export const ProductInfo = ({ product }: ProductInfoProps) => {
       </div>
 
       {/* Stats */}
-      <div className="pt-8 flex justify-between items-center border-t border-surface-variant/20">
+      <div className="pt-4 flex justify-between items-center border-t border-surface-variant/20">
         <div className="flex flex-col">
           <span className="text-[10px] text-outline uppercase font-black tracking-widest mb-1">
             Tồn kho

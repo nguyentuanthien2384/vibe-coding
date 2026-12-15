@@ -241,18 +241,18 @@ export function CustomerDetailClient({ customerId }: CustomerDetailClientProps) 
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <Link href="/customers">
             <Button variant="outline" size="icon" className="rounded-xl border-[#F1F4F9] hover:bg-[#F1F4F9]">
-              <ArrowLeft className="w-5 h-5 text-gray-500" />
+              <ArrowLeft className="w-4 h-4 text-gray-500" />
             </Button>
           </Link>
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-extrabold tracking-tight text-[#202224]">{customer.profile.fullName}</h1>
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#202224]">{customer.profile.fullName}</h1>
               <Badge variant={customer.profile.isActive ? "success" : "danger"}>
                 {customer.profile.isActive ? "Hoạt động" : "Bị khóa"}
               </Badge>
@@ -291,15 +291,15 @@ export function CustomerDetailClient({ customerId }: CustomerDetailClientProps) 
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Main Column */}
-        <div className="lg:col-span-2 space-y-8">
+        <div className="lg:col-span-2 space-y-5">
           {/* Address List Card */}
-          <div className="bg-white rounded-[24px] border border-[#F1F4F9] shadow-sm overflow-hidden">
-            <div className="p-6 border-b border-[#F1F4F9] flex items-center justify-between">
+          <div className="bg-white rounded-2xl border border-[#F1F4F9] shadow-sm overflow-hidden">
+            <div className="p-4 border-b border-[#F1F4F9] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-[#4880FF]" />
-                <h3 className="text-lg font-bold text-[#202224]">Sổ địa chỉ</h3>
+                <MapPin className="w-4 h-4 text-[#4880FF]" />
+                <h3 className="text-base font-bold text-[#202224]">Sổ địa chỉ</h3>
               </div>
               {checkPermission("MANAGE_CUSTOMERS") && customer.profile.role !== "GUEST" && (
                 <Button 
@@ -410,12 +410,12 @@ export function CustomerDetailClient({ customerId }: CustomerDetailClientProps) 
         </div>
 
         {/* Side Column */}
-        <div className="space-y-8">
+        <div className="space-y-5">
           {/* Profile Summary Card */}
-          <div className="bg-white rounded-[24px] border border-[#F1F4F9] shadow-sm overflow-hidden">
-            <div className="p-8 flex flex-col items-center text-center border-b border-[#F1F4F9]">
-              <div className="relative mb-4">
-                <div className="w-24 h-24 rounded-full border-4 border-white shadow-lg bg-gradient-to-br from-[#4880FF] to-[#00B69B] flex items-center justify-center text-white text-2xl font-black">
+          <div className="bg-white rounded-2xl border border-[#F1F4F9] shadow-sm overflow-hidden">
+            <div className="p-5 flex flex-col items-center text-center border-b border-[#F1F4F9]">
+              <div className="relative mb-3">
+                <div className="w-16 h-16 rounded-full border-4 border-white shadow-md bg-gradient-to-br from-[#4880FF] to-[#00B69B] flex items-center justify-center text-white text-xl font-black">
                   {(customer.profile.fullName || "KH")
                     .split(" ")
                     .map((n: string) => n[0])

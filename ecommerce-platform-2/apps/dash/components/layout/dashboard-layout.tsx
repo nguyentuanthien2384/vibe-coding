@@ -103,7 +103,7 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
           <Header onMenuClick={() => setIsSidebarOpen(true)} />
         </div>
         
-        <main className="flex-1 p-4 md:p-8">
+        <main className="flex-1 p-4 md:p-6">
           {children}
         </main>
       </div>

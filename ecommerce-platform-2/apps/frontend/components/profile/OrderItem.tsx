@@ -92,17 +92,17 @@ const OrderItem: React.FC<OrderItemProps> = ({ order }) => {
   };
 
   return (
-    <div className="bg-surface-container-lowest rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 hover:shadow-lg hover:shadow-black/5 transition-all group border border-transparent hover:border-outline-variant/10">
-      <div className="flex items-center gap-6">
-        <div className="w-16 h-16 rounded-xl bg-surface-container flex items-center justify-center group-hover:bg-primary/10 transition-colors">
-          <span className="material-symbols-outlined text-primary text-3xl">
+    <div className="bg-surface-container-lowest rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:shadow-md hover:shadow-black/5 transition-all group border border-transparent hover:border-outline-variant/10">
+      <div className="flex items-center gap-4">
+        <div className="w-11 h-11 rounded-xl bg-surface-container flex items-center justify-center group-hover:bg-primary/10 transition-colors">
+          <span className="material-symbols-outlined text-primary text-2xl">
             {config.icon}
           </span>
         </div>
         <div>
-          <h4 className="font-bold text-lg text-on-surface">#{order.id}</h4>
-          <div className="flex items-center gap-2 mt-1">
-            <p className="text-sm text-outline font-medium">{order.orderDate}</p>
+          <h4 className="font-bold text-base text-on-surface">#{order.id}</h4>
+          <div className="flex items-center gap-2 mt-0.5">
+            <p className="text-xs text-outline font-medium">{order.orderDate}</p>
             <span className="text-outline/30">•</span>
             <div className={`px-2 py-0.5 rounded-md text-[10px] uppercase tracking-wider font-black ${paymentConfig.className}`}>
               {paymentConfig.label}
@@ -111,20 +111,20 @@ const OrderItem: React.FC<OrderItemProps> = ({ order }) => {
         </div>
       </div>
 
-      <div className="flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center gap-2">
-        <span className="text-xl font-extrabold text-on-surface">
+      <div className="flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center gap-1.5">
+        <span className="text-base font-extrabold text-on-surface">
           {order.totalAmount.toLocaleString('vi-VN')} đ
         </span>
-        <span className={`px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-widest ${config.className}`}>
+        <span className={`px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider ${config.className}`}>
           {config.label}
         </span>
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         {order.status === 'DELIVERED' ? (
           <>
             <Link
               href={`/profile/orders/${order.dbId}`}
-              className="px-4 py-3 rounded-xl border border-outline-variant text-on-surface font-bold text-sm transition-all hover:bg-surface-container flex items-center justify-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl border border-outline-variant text-on-surface font-bold text-xs transition-all hover:bg-surface-container flex items-center justify-center gap-1.5"
             >
               <span className="material-symbols-outlined text-sm">visibility</span>
               Xem chi tiết
@@ -132,7 +132,7 @@ const OrderItem: React.FC<OrderItemProps> = ({ order }) => {
             <button 
               onClick={handleReorder}
               disabled={isReordering}
-              className="px-6 py-3 rounded-xl bg-primary text-white font-bold text-sm transition-all hover:shadow-lg hover:shadow-primary/20 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-3.5 py-2 rounded-xl bg-primary text-white font-bold text-xs transition-all hover:shadow-lg hover:shadow-primary/20 flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isReordering ? (
                 <span className="material-symbols-outlined text-sm animate-spin">progress_activity</span>
@@ -145,7 +145,7 @@ const OrderItem: React.FC<OrderItemProps> = ({ order }) => {
         ) : order.status === 'CANCELLED' || order.status === 'RETURNED' ? (
           <Link 
             href={`/profile/orders/${order.dbId}`}
-            className="px-6 py-3 rounded-xl bg-surface-container text-outline font-bold text-sm transition-all hover:bg-surface-container-high flex items-center justify-center gap-2"
+            className="px-3.5 py-2 rounded-xl bg-surface-container text-outline font-bold text-xs transition-all hover:bg-surface-container-high flex items-center justify-center gap-1.5"
           >
             <span className="material-symbols-outlined text-sm">history</span>
             Xem lại
@@ -153,7 +153,7 @@ const OrderItem: React.FC<OrderItemProps> = ({ order }) => {
         ) : (
           <Link 
             href={`/profile/orders/${order.dbId}`}
-            className={`px-6 py-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 ${
+            className={`px-3.5 py-2 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 ${
               order.status === 'SHIPPING' 
                 ? 'bg-blue-600 text-white hover:shadow-lg hover:shadow-blue-600/20' 
                 : 'border border-outline-variant text-on-surface hover:bg-surface-container'

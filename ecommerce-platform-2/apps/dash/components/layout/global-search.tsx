@@ -163,8 +163,8 @@ export const GlobalSearch = () => {
           setIsOpen(true);
         }}
       >
-        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#202224] opacity-40 w-5 h-5" />
-        <div className="w-full h-11 bg-[#F5F6FA] border border-[#D5D5D5] rounded-full pl-12 pr-16 flex items-center text-[14px] text-gray-500 hover:border-[#4880FF] transition-colors">
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#202224] opacity-40 w-4 h-4" />
+        <div className="w-full h-9 bg-[#F5F6FA] border border-[#D5D5D5] rounded-full pl-10 pr-14 flex items-center text-[13px] text-gray-500 hover:border-[#4880FF] transition-colors">
           <span className="flex-1 truncate">{query || "Tìm kiếm... (Cmd+K)"}</span>
         </div>
         <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1">

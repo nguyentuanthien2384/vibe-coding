@@ -119,7 +119,7 @@ const ProfileContainer: React.FC = () => {
   if (!user) return null;
 
   return (
-    <div className="flex-1 max-w-7xl mx-auto px-8 py-12 flex flex-col md:flex-row gap-8">
+    <div className="flex-1 max-w-7xl mx-auto px-4 lg:px-6 py-6 flex flex-col md:flex-row gap-6">
       <ProfileSidebar 
         userName={user.fullName} 
         onLogout={handleLogout} 
@@ -127,7 +127,7 @@ const ProfileContainer: React.FC = () => {
         activeTab="info" 
       />
 
-      <div className="w-full md:w-3/4 flex flex-col gap-8">
+      <div className="flex-1 min-w-0 flex flex-col gap-5">
         <UserInfoCard
           fullName={user.fullName}
           email={user.email}
@@ -135,24 +135,24 @@ const ProfileContainer: React.FC = () => {
           onEdit={handleEditProfile}
         />
 
-        <section className="flex flex-col gap-6">
-          <div className="flex justify-between items-end px-2">
-            <h2 className="text-2xl font-extrabold text-on-surface tracking-tight">Lịch sử đơn hàng gần đây</h2>
-            <Link href="/profile/orders" className="text-secondary font-bold text-sm hover:underline">
+        <section className="flex flex-col gap-4">
+          <div className="flex justify-between items-end px-1">
+            <h2 className="text-lg md:text-xl font-extrabold text-on-surface tracking-tight">Lịch sử đơn hàng gần đây</h2>
+            <Link href="/profile/orders" className="text-secondary font-bold text-xs md:text-sm hover:underline">
               Xem tất cả
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 gap-4">
+          <div className="grid grid-cols-1 gap-3">
             {orders.length > 0 ? (
               orders.map(order => (
                 <OrderItem key={order.id} order={order} />
               ))
             ) : (
-              <div className="bg-surface-container-lowest rounded-2xl p-12 text-center border border-dashed border-outline-variant/30">
-                <span className="material-symbols-outlined text-outline/30 text-5xl mb-4">shopping_cart_off</span>
-                <p className="text-outline font-medium">Bạn chưa có đơn hàng nào.</p>
-                <Link href="/products" className="inline-block mt-4 text-primary font-bold hover:underline">
+              <div className="bg-surface-container-lowest rounded-2xl p-8 text-center border border-dashed border-outline-variant/30">
+                <span className="material-symbols-outlined text-outline/30 text-4xl mb-3">shopping_cart_off</span>
+                <p className="text-sm text-outline font-medium">Bạn chưa có đơn hàng nào.</p>
+                <Link href="/products" className="inline-block mt-3 text-sm text-primary font-bold hover:underline">
                   Mua sắm ngay
                 </Link>
               </div>

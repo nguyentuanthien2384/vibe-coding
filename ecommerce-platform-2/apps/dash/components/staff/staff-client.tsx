@@ -183,25 +183,25 @@ export function StaffClient() {
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#202224]">Quản lý nhân viên</h1>
-          <p className="text-sm text-gray-500 font-semibold mt-1">Quản lý đội ngũ vận hành và phân quyền truy cập hệ thống</p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#202224]">Quản lý nhân viên</h1>
+          <p className="text-xs md:text-sm text-gray-500 font-semibold mt-0.5">Quản lý đội ngũ vận hành và phân quyền truy cập hệ thống</p>
         </div>
         <div className="flex items-center gap-3 w-full md:w-auto">
           {checkPermission('MANAGE_STAFF_PERMISSIONS') && (
             <Link href="/staff/roles">
               <Button variant="outline" className="gap-2 rounded-xl">
-                <Shield className="w-5 h-5 text-[#4880FF]" />
+                <Shield className="w-4 h-4 text-[#4880FF]" />
                 Quản lý nhóm quyền
               </Button>
             </Link>
           )}
           {checkPermission('MANAGE_STAFF_PERMISSIONS') && (
             <Button className="flex-1 md:flex-none gap-2" onClick={() => handleOpenStaffModal()}>
-              <UserPlus className="w-5 h-5" />
+              <UserPlus className="w-4 h-4" />
               Thêm nhân viên mới
             </Button>
           )}
@@ -209,26 +209,26 @@ export function StaffClient() {
       </div>
 
       {/* Content Container */}
-      <div className="bg-white rounded-[24px] border border-[#F1F4F9] shadow-sm overflow-hidden flex flex-col">
+      <div className="bg-white rounded-2xl border border-[#F1F4F9] shadow-sm overflow-hidden flex flex-col">
         {/* Filter Bar */}
-        <div className="p-6 border-b border-[#F1F4F9] flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex flex-col md:flex-row items-center gap-4 w-full md:w-auto">
-            <div className="relative w-full md:w-80 group">
+        <div className="p-4 border-b border-[#F1F4F9] flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex flex-col md:flex-row items-center gap-3 w-full md:w-auto">
+            <div className="relative w-full md:w-72 group">
               <Input
                 placeholder="Tìm tên, email, số điện thoại..."
-                className="w-full pl-10"
+                className="w-full pl-9"
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
                   setPage(1);
                 }}
               />
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 group-focus-within:text-[#4880FF] transition-colors" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 group-focus-within:text-[#4880FF] transition-colors" />
             </div>
-            <div className="relative w-full md:w-48 group">
-              <Filter className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 group-focus-within:text-[#4880FF] transition-colors" />
+            <div className="relative w-full md:w-44 group">
+              <Filter className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 group-focus-within:text-[#4880FF] transition-colors" />
               <select
-                className="flex h-11 w-full rounded-xl border border-[#D5D5D5] bg-white pl-11 pr-4 py-2 text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#4880FF] focus:border-transparent appearance-none"
+                className="flex h-10 w-full rounded-xl border border-[#D5D5D5] bg-white pl-10 pr-4 py-2 text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#4880FF] focus:border-transparent appearance-none"
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
@@ -240,10 +240,10 @@ export function StaffClient() {
                 <option value="INACTIVE">Bị khóa</option>
               </select>
             </div>
-            <div className="relative w-full md:w-48 group">
-              <Shield className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 group-focus-within:text-[#4880FF] transition-colors" />
+            <div className="relative w-full md:w-44 group">
+              <Shield className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 group-focus-within:text-[#4880FF] transition-colors" />
               <select
-                className="flex h-11 w-full rounded-xl border border-[#D5D5D5] bg-white pl-11 pr-4 py-2 text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#4880FF] focus:border-transparent appearance-none"
+                className="flex h-10 w-full rounded-xl border border-[#D5D5D5] bg-white pl-10 pr-4 py-2 text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#4880FF] focus:border-transparent appearance-none"
                 value={roleFilter}
                 onChange={(e) => {
                   setRoleFilter(e.target.value);
@@ -284,7 +284,7 @@ export function StaffClient() {
                         <img
                           src={`https://ui-avatars.com/api/?name=${encodeURIComponent(staff.fullName)}&background=random&color=fff`}
                           alt={staff.fullName}
-                          className="w-10 h-10 rounded-full border-2 border-white shadow-sm"
+                          className="w-8 h-8 rounded-full border-2 border-white shadow-sm"
                         />
                         {staff.role === "ADMIN" && (
                           <div className="absolute -top-1 -right-1 bg-yellow-400 rounded-full p-0.5 border border-white">
@@ -293,7 +293,7 @@ export function StaffClient() {
                         )}
                       </div>
                       <div>
-                        <p className="text-base font-bold text-[#202224]">{staff.fullName}</p>
+                        <p className="text-sm font-bold text-[#202224]">{staff.fullName}</p>
                         <p className="text-xs text-gray-400 font-semibold">ID: #{staff.id}</p>
                       </div>
                     </div>
@@ -377,35 +377,35 @@ export function StaffClient() {
         </div>
 
         {/* Pagination */}
-        <div className="p-6 bg-[#F9F9FB]/30 border-t border-[#F1F4F9] flex items-center justify-between">
-          <p className="text-sm text-gray-400 font-bold tracking-wide">
+        <div className="px-4 py-3 bg-[#F9F9FB]/30 border-t border-[#F1F4F9] flex items-center justify-between">
+          <p className="text-xs md:text-sm text-gray-400 font-bold tracking-wide">
             Hiển thị {filteredStaff.length === 0 ? 0 : (currentPage - 1) * limit + 1}-{Math.min(currentPage * limit, filteredStaff.length)} của {filteredStaff.length} nhân viên
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <Button
               variant="outline"
               size="icon"
-              className="rounded-xl w-10 h-10 disabled:opacity-30"
+              className="rounded-xl w-8 h-8 disabled:opacity-30"
               disabled={currentPage === 1}
               onClick={() => setPage(p => Math.max(1, p - 1))}
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-4 h-4" />
             </Button>
             <Button
               variant="primary"
               size="icon"
-              className="rounded-xl w-10 h-10"
+              className="rounded-xl w-8 h-8"
             >
               {currentPage}
             </Button>
             <Button
               variant="outline"
               size="icon"
-              className="rounded-xl w-10 h-10 disabled:opacity-30"
+              className="rounded-xl w-8 h-8 disabled:opacity-30"
               disabled={currentPage >= totalPages}
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
             >
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-4 h-4" />
             </Button>
           </div>
         </div>

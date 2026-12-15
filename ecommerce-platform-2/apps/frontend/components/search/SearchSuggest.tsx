@@ -67,8 +67,8 @@ export const SearchSuggest = () => {
   const isDebouncing = query.trim() !== debouncedQuery.trim();
 
   return (
-    <div ref={containerRef} className="flex-1 max-w-xl relative group">
-      <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant z-10">
+    <div ref={containerRef} className="flex-1 max-w-lg relative group">
+      <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px] z-10">
         search
       </span>
       <input
@@ -85,7 +85,7 @@ export const SearchSuggest = () => {
           }
         }}
         placeholder="Nhập món bạn đang thèm..."
-        className={`w-full rounded-full bg-surface-container-high px-12 py-2.5 transition-all outline-none text-sm border-2 ${
+        className={`w-full rounded-full bg-surface-container-high pl-10 pr-4 py-1.5 transition-all outline-none text-sm border ${
           isOpen
             ? "bg-white border-primary ring-4 ring-primary/10 shadow-sm"
             : "border-transparent focus:bg-white focus:border-primary/20"

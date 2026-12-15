@@ -38,7 +38,7 @@ export const SettingsTabs = ({ activeTab, onChange }: SettingsTabsProps) => {
   );
 
   return (
-    <div className="flex items-center gap-2 p-1 bg-[#F1F4F9] rounded-2xl mb-8 w-fit overflow-x-auto max-w-full">
+    <div className="flex items-center gap-1.5 p-1 bg-[#F1F4F9] rounded-xl mb-4 w-fit overflow-x-auto max-w-full">
       {tabs.map((tab) => {
         const Icon = tab.icon;
         const isActive = activeTab === tab.id;
@@ -48,7 +48,7 @@ export const SettingsTabs = ({ activeTab, onChange }: SettingsTabsProps) => {
             key={tab.id}
             onClick={() => onChange(tab.id)}
             className={cn(
-              "flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold transition-all whitespace-nowrap",
+              "flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs md:text-sm font-bold transition-all whitespace-nowrap",
               isActive 
                 ? "bg-white text-[#4880FF] shadow-sm" 
                 : "text-[#202224] opacity-60 hover:opacity-100 hover:bg-white/50"

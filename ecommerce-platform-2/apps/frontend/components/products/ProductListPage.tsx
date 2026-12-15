@@ -134,8 +134,8 @@ export const ProductListPage = ({
   };
 
   return (
-    <div className="min-h-screen bg-surface pb-16">
-      <div className="max-w-[1440px] mx-auto px-4 md:px-8 pt-8">
+    <div className="flex-1 bg-surface pb-10">
+      <div className="max-w-7xl mx-auto px-4 lg:px-6 pt-5">
         <HeaderBanner banner={headerBanner} />
       </div>
 

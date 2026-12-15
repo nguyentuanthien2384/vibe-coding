@@ -24,15 +24,15 @@ export const PriceRangeSlider = ({
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <h3 className="font-bold text-on-surface text-lg">Khoảng giá (VNĐ)</h3>
-      <div className="flex items-center gap-3">
+    <div className="flex flex-col gap-2">
+      <h3 className="font-bold text-on-surface text-sm">Khoảng giá (VNĐ)</h3>
+      <div className="flex items-center gap-2">
         <input
           type="number"
           min={0}
           value={priceRange.min}
           onChange={(e) => handleMinChange(e.target.value)}
-          className="w-full bg-surface-container-lowest text-on-surface px-3 py-2 rounded-lg border border-outline-variant/20 focus:outline-none focus:ring-2 focus:ring-primary/20"
+          className="w-full bg-surface-container-lowest text-on-surface px-2.5 py-1.5 text-xs md:text-sm rounded-lg border border-outline-variant/20 focus:outline-none focus:ring-2 focus:ring-primary/20"
           placeholder="Tối thiểu"
         />
         <span className="text-on-surface-variant">-</span>
@@ -41,7 +41,7 @@ export const PriceRangeSlider = ({
           min={0}
           value={priceRange.max}
           onChange={(e) => handleMaxChange(e.target.value)}
-          className="w-full bg-surface-container-lowest text-on-surface px-3 py-2 rounded-lg border border-outline-variant/20 focus:outline-none focus:ring-2 focus:ring-primary/20"
+          className="w-full bg-surface-container-lowest text-on-surface px-2.5 py-1.5 text-xs md:text-sm rounded-lg border border-outline-variant/20 focus:outline-none focus:ring-2 focus:ring-primary/20"
           placeholder="Tối đa"
         />
       </div>

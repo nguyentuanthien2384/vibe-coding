@@ -146,15 +146,15 @@ export function ProductForm({ mode, productId }: ProductFormProps) {
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 pb-20">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 pb-16">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
 
         {/* Main Info - Left Column (2/3) */}
-        <div className="lg:col-span-2 space-y-8">
+        <div className="lg:col-span-2 space-y-5">
 
           {/* Basic Information */}
           <Section icon={Type} title="Thông tin cơ bản">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-sm font-bold text-[#202224]">Tên sản phẩm</label>
                 <Input
@@ -174,7 +174,7 @@ export function ProductForm({ mode, productId }: ProductFormProps) {
                 <label className="text-sm font-bold text-[#202224]">Chuyên mục</label>
                 <select
                   {...register("categoryId", { required: "Vui lòng chọn chuyên mục" })}
-                  className="flex h-11 w-full rounded-xl border border-[#D5D5D5] bg-white px-4 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#4880FF] appearance-none"
+                  className="flex h-10 w-full rounded-xl border border-[#D5D5D5] bg-white px-3.5 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#4880FF] appearance-none"
                 >
                   <option value="">Chọn chuyên mục</option>
                   {categories.map((cat: any) => (
@@ -267,7 +267,7 @@ export function ProductForm({ mode, productId }: ProductFormProps) {
         </div>
 
         {/* Sidebar - Right Column (1/3) */}
-        <div className="space-y-8">
+        <div className="space-y-5">
 
           {/* Status & Featured */}
           <Section icon={Settings} title="Thiết lập">
@@ -349,14 +349,14 @@ export function ProductForm({ mode, productId }: ProductFormProps) {
 
 function Section({ icon: Icon, title, children }: { icon: any, title: string, children: React.ReactNode }) {
   return (
-    <div className="bg-white rounded-[24px] border border-[#F1F4F9] shadow-sm overflow-hidden">
-      <div className="px-6 py-4 border-b border-[#F1F4F9] flex items-center gap-3 bg-[#F9F9FB]/50">
-        <div className="p-2 bg-white rounded-lg border border-[#E0E0E0] shadow-sm">
+    <div className="bg-white rounded-2xl border border-[#F1F4F9] shadow-sm overflow-hidden">
+      <div className="px-5 py-3.5 border-b border-[#F1F4F9] flex items-center gap-2.5 bg-[#F9F9FB]/50">
+        <div className="p-1.5 bg-white rounded-lg border border-[#E0E0E0] shadow-sm">
           <Icon className="w-4 h-4 text-[#4880FF]" />
         </div>
-        <h2 className="text-lg font-extrabold text-[#202224] tracking-tight">{title}</h2>
+        <h2 className="text-base font-extrabold text-[#202224] tracking-tight">{title}</h2>
       </div>
-      <div className="p-6">
+      <div className="p-5">
         {children}
       </div>
     </div>

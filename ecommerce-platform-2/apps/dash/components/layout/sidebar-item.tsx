@@ -20,20 +20,20 @@ export const SidebarItem = ({ icon: Icon, label, href, badgeCount }: SidebarItem
     <Link
       href={href}
       className={cn(
-        "flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-200 group",
+        "flex items-center justify-between px-3 py-2 rounded-lg transition-all duration-200 group",
         isActive 
           ? "bg-[#4880FF] text-white shadow-md shadow-blue-200" 
           : "text-[#202224] hover:bg-[#F1F4F9]"
       )}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         <Icon 
           className={cn(
-            "w-5 h-5",
+            "w-4 h-4",
             isActive ? "text-white" : "text-[#202224] group-hover:text-[#4880FF]"
           )} 
         />
-        <span className="font-medium text-[14px]">{label}</span>
+        <span className="font-medium text-[13px]">{label}</span>
       </div>
       {badgeCount !== undefined && badgeCount > 0 && (
         <span className={cn(

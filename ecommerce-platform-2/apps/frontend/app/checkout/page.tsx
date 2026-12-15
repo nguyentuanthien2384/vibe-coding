@@ -9,10 +9,10 @@ export const metadata: Metadata = {
 
 export default function CheckoutPage() {
   return (
-    <main className="flex-1 pt-12 pb-24 px-6 md:px-12 max-w-7xl mx-auto w-full">
-      <header className="mb-12">
-        <h1 className="text-5xl font-extrabold tracking-tight mb-2 text-on-surface">Checkout</h1>
-        <p className="text-on-surface-variant font-medium">Finalize your precision-curated tech collection.</p>
+    <main className="flex-1 pt-6 pb-12 px-4 lg:px-6 max-w-7xl mx-auto w-full">
+      <header className="mb-6">
+        <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight mb-1 text-on-surface">Checkout</h1>
+        <p className="text-sm text-on-surface-variant font-medium">Finalize your precision-curated tech collection.</p>
       </header>
 
       <CheckoutView />

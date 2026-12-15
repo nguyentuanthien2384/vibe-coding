@@ -156,53 +156,53 @@ export function RolesClient() {
 
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <Link href="/staff">
             <Button variant="outline" size="icon" className="rounded-xl border-[#F1F4F9]">
-              <ChevronRight className="w-5 h-5 text-gray-500 rotate-180" />
+              <ChevronRight className="w-4 h-4 text-gray-500 rotate-180" />
             </Button>
           </Link>
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-[#202224]">Nhóm quyền (Roles)</h1>
-            <p className="text-sm text-gray-500 font-semibold mt-1">Định nghĩa các chức danh và bộ quyền hạn tương ứng</p>
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#202224]">Nhóm quyền (Roles)</h1>
+            <p className="text-xs md:text-sm text-gray-500 font-semibold mt-0.5">Định nghĩa các chức danh và bộ quyền hạn tương ứng</p>
           </div>
         </div>
         {checkPermission('MANAGE_STAFF_PERMISSIONS') && (
           <Button className="w-full md:w-auto gap-2" onClick={() => handleOpenModal()}>
-            <Plus className="w-5 h-5" />
+            <Plus className="w-4 h-4" />
             Tạo nhóm quyền mới
           </Button>
         )}
       </div>
 
       {/* Stats Summary (Optional) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-[#4880FF0A] p-6 rounded-[24px] border border-[#4880FF1A] flex items-center gap-4">
-          <div className="w-12 h-12 bg-[#4880FF] rounded-2xl flex items-center justify-center text-white">
-            <Shield className="w-6 h-6" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-[#4880FF0A] p-4 rounded-2xl border border-[#4880FF1A] flex items-center gap-3.5">
+          <div className="w-10 h-10 bg-[#4880FF] rounded-xl flex items-center justify-center text-white">
+            <Shield className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-sm font-bold text-gray-500 uppercase tracking-wider">Tổng số nhóm</p>
-            <p className="text-2xl font-black text-[#202224]">{roles.length}</p>
+            <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">Tổng số nhóm</p>
+            <p className="text-xl font-black text-[#202224]">{roles.length}</p>
           </div>
         </div>
-        <div className="bg-[#00B69B0A] p-6 rounded-[24px] border border-[#00B69B1A] flex items-center gap-4">
-          <div className="w-12 h-12 bg-[#00B69B] rounded-2xl flex items-center justify-center text-white">
-            <Users className="w-6 h-6" />
+        <div className="bg-[#00B69B0A] p-4 rounded-2xl border border-[#00B69B1A] flex items-center gap-3.5">
+          <div className="w-10 h-10 bg-[#00B69B] rounded-xl flex items-center justify-center text-white">
+            <Users className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-sm font-bold text-gray-500 uppercase tracking-wider">Đã gán nhân sự</p>
-            <p className="text-2xl font-black text-[#202224]">
+            <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">Đã gán nhân sự</p>
+            <p className="text-xl font-black text-[#202224]">
               {roles.reduce((acc, role) => acc + (role._count?.users || 0), 0)} nhân viên
             </p>
           </div>
         </div>
-        <div className="bg-white p-6 rounded-[24px] border border-[#F1F4F9] flex items-center gap-4 shadow-sm">
-          <div className="w-12 h-12 bg-[#F1F4F9] rounded-2xl flex items-center justify-center text-gray-400">
-            <Info className="w-6 h-6" />
+        <div className="bg-white p-4 rounded-2xl border border-[#F1F4F9] flex items-center gap-3.5 shadow-sm">
+          <div className="w-10 h-10 bg-[#F1F4F9] rounded-xl flex items-center justify-center text-gray-400">
+            <Info className="w-5 h-5" />
           </div>
           <p className="text-xs font-bold text-gray-400 leading-relaxed">
             Thay đổi quyền trong nhóm sẽ áp dụng ngay lập tức cho tất cả nhân viên thuộc nhóm đó.
@@ -211,16 +211,16 @@ export function RolesClient() {
       </div>
 
       {/* Roles Table */}
-      <div className="bg-white rounded-[24px] border border-[#F1F4F9] shadow-sm overflow-hidden flex flex-col">
-        <div className="p-6 border-b border-[#F1F4F9]">
-          <div className="relative w-full md:w-80 group">
+      <div className="bg-white rounded-2xl border border-[#F1F4F9] shadow-sm overflow-hidden flex flex-col">
+        <div className="p-4 border-b border-[#F1F4F9]">
+          <div className="relative w-full md:w-72 group">
             <Input
               placeholder="Tìm tên nhóm, mô tả..."
-              className="w-full pl-10"
+              className="w-full pl-9"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 group-focus-within:text-[#4880FF] transition-colors" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 group-focus-within:text-[#4880FF] transition-colors" />
           </div>
         </div>
 

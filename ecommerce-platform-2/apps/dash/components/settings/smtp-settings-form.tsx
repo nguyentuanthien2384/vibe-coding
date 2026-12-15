@@ -73,16 +73,16 @@ export const SMTPSettingsForm = ({ registerSave }: SMTPSettingsFormProps) => {
 
   return (
     <div className="max-w-4xl animate-in fade-in duration-500">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div className="bg-white p-8 rounded-3xl border border-[#E0E0E0] shadow-sm space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="bg-white p-5 rounded-2xl border border-[#E0E0E0] shadow-sm space-y-4">
           <div>
-            <h3 className="text-xl font-bold text-[#202224]">Cấu hình Email Server (SMTP)</h3>
-            <p className="text-[#202224] opacity-60 text-sm mt-1">
+            <h3 className="text-lg font-bold text-[#202224]">Cấu hình Email Server (SMTP)</h3>
+            <p className="text-[#202224] opacity-60 text-xs md:text-sm mt-0.5">
               Thiết lập dùng để gửi thông báo đơn hàng
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <label className="text-sm font-bold text-[#202224]">SMTP Host <span className="text-red-500">*</span></label>
               <Input 
@@ -137,10 +137,10 @@ export const SMTPSettingsForm = ({ registerSave }: SMTPSettingsFormProps) => {
           </div>
         </div>
 
-        <div className="bg-white p-8 rounded-3xl border border-[#E0E0E0] shadow-sm space-y-6">
+        <div className="bg-white p-5 rounded-2xl border border-[#E0E0E0] shadow-sm space-y-4">
           <div>
-            <h3 className="text-xl font-bold text-[#202224]">Thông tin người gửi</h3>
-            <p className="text-[#202224] opacity-60 text-sm mt-1">
+            <h3 className="text-lg font-bold text-[#202224]">Thông tin người gửi</h3>
+            <p className="text-[#202224] opacity-60 text-xs md:text-sm mt-0.5">
               Hiển thị trong hộp thư của khách hàng
             </p>
           </div>

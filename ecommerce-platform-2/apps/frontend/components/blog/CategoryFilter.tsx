@@ -14,10 +14,10 @@ interface CategoryFilterProps {
 
 export function CategoryFilter({ categories, activeCategory, onSelectCategory }: CategoryFilterProps) {
   return (
-    <div className="flex flex-wrap gap-2 mb-8">
+    <div className="flex flex-wrap gap-2">
       <button
         onClick={() => onSelectCategory(null)}
-        className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+        className={`px-3.5 py-1.5 rounded-full text-xs md:text-sm font-medium transition-colors ${
           activeCategory === null
             ? 'bg-slate-900 text-white'
             : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
@@ -30,7 +30,7 @@ export function CategoryFilter({ categories, activeCategory, onSelectCategory }:
         <button
           key={category.id}
           onClick={() => onSelectCategory(category.slug)}
-          className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+          className={`px-3.5 py-1.5 rounded-full text-xs md:text-sm font-medium transition-colors ${
             activeCategory === category.slug
               ? 'bg-slate-900 text-white'
               : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'

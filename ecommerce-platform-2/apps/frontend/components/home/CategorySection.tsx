@@ -46,12 +46,12 @@ const EmptyState = () => (
 export const CategorySection = ({ categories }: CategorySectionProps) => {
   return (
     <section>
-      <div className="flex items-end justify-between mb-8">
-        <h2 className="text-2xl font-bold text-on-surface tracking-tight">Danh Mục Cửa Hàng</h2>
-        <div className="h-1 w-24 bg-primary rounded-full" />
+      <div className="flex items-end justify-between mb-4">
+        <h2 className="text-lg md:text-xl font-bold text-on-surface tracking-tight">Danh Mục Cửa Hàng</h2>
+        <div className="h-1 w-16 bg-primary rounded-full" />
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 md:gap-4">
         {categories.length === 0 ? (
           <EmptyState />
         ) : (
@@ -66,11 +66,11 @@ export const CategorySection = ({ categories }: CategorySectionProps) => {
               <Link
                 key={category.id}
                 href={`/category/${category.slug}`}
-                className="group bg-surface-container-lowest rounded-xl p-8 flex flex-col items-center justify-center hover:-translate-y-2 transition-all duration-300 shadow-sm hover:shadow-xl hover:shadow-primary/10 border border-transparent hover:border-primary/20"
+                className="group bg-surface-container-lowest rounded-xl p-4 md:p-5 flex flex-col items-center justify-center hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-lg hover:shadow-primary/10 border border-transparent hover:border-primary/20"
               >
-                <div className={`w-16 h-16 ${bgColor} rounded-full flex items-center justify-center transition-colors`}>
+                <div className={`w-12 h-12 ${bgColor} rounded-full flex items-center justify-center transition-colors`}>
                   {category.iconUrl ? (
-                    <div className="relative w-8 h-8">
+                    <div className="relative w-6 h-6">
                       <Image
                         src={getImageUrl(category.iconUrl)}
                         alt={category.name}
@@ -80,14 +80,14 @@ export const CategorySection = ({ categories }: CategorySectionProps) => {
                     </div>
                   ) : (
                     <span
-                      className={`material-symbols-outlined text-3xl ${textColor}`}
+                      className={`material-symbols-outlined text-2xl ${textColor}`}
                       style={{ fontVariationSettings: "'FILL' 1" }}
                     >
                       {icon}
                     </span>
                   )}
                 </div>
-                <span className={`mt-4 font-bold text-on-surface transition-colors ${hoverTextColor}`}>
+                <span className={`mt-2.5 text-sm font-bold text-on-surface transition-colors text-center ${hoverTextColor}`}>
                   {category.name}
                 </span>
               </Link>

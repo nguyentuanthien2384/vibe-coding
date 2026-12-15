@@ -2,8 +2,8 @@ import Link from 'next/link';
 
 export default function NotFoundPage() {
   return (
-    <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-24 flex flex-col items-center justify-center text-center gap-6 min-h-[60vh]">
-      <span className="text-6xl font-black text-primary">404</span>
+    <main className="flex-1 w-full max-w-3xl mx-auto px-4 py-12 flex flex-col items-center justify-center text-center gap-4 min-h-[50vh]">
+      <span className="text-5xl font-black text-primary">404</span>
       <h1 className="text-2xl md:text-3xl font-bold text-on-surface">
         Không tìm thấy trang
       </h1>

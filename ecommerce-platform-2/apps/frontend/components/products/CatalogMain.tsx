@@ -6,7 +6,7 @@ export interface CatalogMainProps {
 
 export const CatalogMain = ({ children }: CatalogMainProps) => {
   return (
-    <div className="flex-1 flex flex-col min-w-0 pb-16">
+    <div className="flex-1 flex flex-col min-w-0 pb-8">
       {children}
     </div>
   );

@@ -84,11 +84,11 @@ export const ContactSettingsForm = ({ registerSave }: ContactSettingsFormProps) 
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 pb-20">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <div className="space-y-5 animate-in fade-in duration-500 pb-10">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Contact Info */}
-        <div className="space-y-6 bg-white p-8 rounded-3xl border border-[#E0E0E0] shadow-sm h-full">
-          <h3 className="text-xl font-bold text-[#202224]">Thông tin liên hệ</h3>
+        <div className="space-y-4 bg-white p-5 rounded-2xl border border-[#E0E0E0] shadow-sm h-full">
+          <h3 className="text-lg font-bold text-[#202224]">Thông tin liên hệ</h3>
           
           <div className="space-y-2">
             <label className="text-sm font-bold text-[#202224]">Số điện thoại hotline <span className="text-red-500">*</span></label>
@@ -159,8 +159,8 @@ export const ContactSettingsForm = ({ registerSave }: ContactSettingsFormProps) 
         </div>
 
         {/* SEO Settings */}
-        <div className="space-y-6 bg-white p-8 rounded-3xl border border-[#E0E0E0] shadow-sm h-full">
-          <h3 className="text-xl font-bold text-[#202224]">Cấu hình SEO & Metadata</h3>
+        <div className="space-y-4 bg-white p-5 rounded-2xl border border-[#E0E0E0] shadow-sm h-full">
+          <h3 className="text-lg font-bold text-[#202224]">Cấu hình SEO & Metadata</h3>
           
           <div className="space-y-2">
             <label className="text-sm font-bold text-[#202224]">SEO Title mặc định <span className="text-red-500">*</span></label>

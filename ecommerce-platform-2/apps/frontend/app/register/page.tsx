@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function RegisterPage() {
 
   return (
-    <main className="flex-grow flex items-center justify-center px-4 py-12 relative overflow-hidden">
+    <main className="flex-grow flex items-center justify-center px-4 py-6 md:py-8 relative overflow-hidden">
       {/* Visual Decoration (Asymmetric Editorial Style) */}
       <div className="fixed top-20 right-0 -z-10 opacity-10 pointer-events-none hidden lg:block">
         <div className="text-[20rem] font-extrabold tracking-tighter text-secondary leading-none select-none">

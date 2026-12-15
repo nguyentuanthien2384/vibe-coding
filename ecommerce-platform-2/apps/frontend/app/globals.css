@@ -28,7 +28,7 @@
 /* Editor Styles */
 .editor-content {
   color: #191c1d;
-  line-height: 1.7;
+  line-height: 1.65;
 }
 .editor-content h1,
 .editor-content h2,
@@ -36,17 +36,17 @@
 .editor-content h4 {
   color: #191c1d;
   font-weight: 800;
-  margin-top: 1.5em;
-  margin-bottom: 0.5em;
+  margin-top: 1.25em;
+  margin-bottom: 0.4em;
 }
-.editor-content h1 { font-size: 2.25rem; line-height: 2.5rem; }
-.editor-content h2 { font-size: 1.875rem; line-height: 2.25rem; }
-.editor-content h3 { font-size: 1.5rem; line-height: 2rem; }
-.editor-content h4 { font-size: 1.25rem; line-height: 1.75rem; }
+.editor-content h1 { font-size: 1.75rem; line-height: 2.15rem; }
+.editor-content h2 { font-size: 1.4rem; line-height: 1.85rem; }
+.editor-content h3 { font-size: 1.2rem; line-height: 1.6rem; }
+.editor-content h4 { font-size: 1.05rem; line-height: 1.45rem; }
 
 .editor-content p {
-  margin-top: 1em;
-  margin-bottom: 1em;
+  margin-top: 0.75em;
+  margin-bottom: 0.75em;
 }
 
 .editor-content strong,
@@ -95,7 +95,7 @@
   max-width: 100%;
   height: auto;
   border-radius: 0.75rem;
-  margin: 1.5em 0;
+  margin: 1em 0;
 }
 
 .editor-content a {

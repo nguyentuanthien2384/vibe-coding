@@ -8,12 +8,12 @@ interface SettingsHeaderProps {
 
 export const SettingsHeader = ({ onSave, isSaving }: SettingsHeaderProps) => {
   return (
-    <div className="flex items-center justify-between mb-8">
+    <div className="flex items-center justify-between mb-4">
       <div>
-        <h1 className="text-[32px] font-bold text-[#202224] tracking-tight">
+        <h1 className="text-2xl font-bold text-[#202224] tracking-tight">
           Cấu hình hệ thống
         </h1>
-        <p className="text-[#202224] opacity-60 text-sm mt-1">
+        <p className="text-[#202224] opacity-60 text-xs md:text-sm mt-0.5">
           Quản lý toàn bộ thiết lập hiển thị và vận hành của website
         </p>
       </div>

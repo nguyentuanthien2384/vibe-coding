@@ -34,10 +34,10 @@ const statusMap = {
 
 export function RecentOrders({ orders = [] }: { orders: RecentOrderRow[] }) {
   return (
-    <div className="bg-white rounded-2xl border border-[#E0E0E0] overflow-hidden">
-      <div className="p-8 pb-4 flex items-center justify-between">
-        <h2 className="text-[24px] font-bold text-[#202224]">Recent Orders</h2>
-        <Link href="/orders" className="text-sm font-semibold text-[#4880FF] hover:underline">
+    <div className="bg-white rounded-xl border border-[#E0E0E0] overflow-hidden">
+      <div className="px-5 py-4 flex items-center justify-between">
+        <h2 className="text-lg font-bold text-[#202224]">Recent Orders</h2>
+        <Link href="/orders" className="text-xs font-semibold text-[#4880FF] hover:underline">
           Xem tất cả
         </Link>
       </div>
@@ -63,7 +63,7 @@ export function RecentOrders({ orders = [] }: { orders: RecentOrderRow[] }) {
               const extraItems = (order.itemsCount ?? 1) - 1;
               return (
                 <TableRow key={order.id} className="hover:bg-[#F9FAFB]/70">
-                  <TableCell className="py-5">
+                  <TableCell>
                     <Link
                       href={detailHref}
                       className="font-bold text-[#4880FF] hover:underline"
@@ -71,7 +71,7 @@ export function RecentOrders({ orders = [] }: { orders: RecentOrderRow[] }) {
                       #{order.id}
                     </Link>
                   </TableCell>
-                  <TableCell className="py-5">
+                  <TableCell>
                     <Link href={detailHref} className="hover:text-[#4880FF] transition-colors">
                       <span>{order.product}</span>
                       {extraItems > 0 && (
@@ -81,13 +81,13 @@ export function RecentOrders({ orders = [] }: { orders: RecentOrderRow[] }) {
                       )}
                     </Link>
                   </TableCell>
-                  <TableCell className="py-5">{order.location}</TableCell>
-                  <TableCell className="py-5">{order.date}</TableCell>
-                  <TableCell className="py-5">{order.amount}</TableCell>
-                  <TableCell className="py-5">
+                  <TableCell>{order.location}</TableCell>
+                  <TableCell>{order.date}</TableCell>
+                  <TableCell>{order.amount}</TableCell>
+                  <TableCell>
                     <Badge
                       variant={statusMap[order.status as keyof typeof statusMap] || "neutral"}
-                      className="px-4 py-1.5 rounded-lg"
+                      className="px-2.5 py-0.5 text-xs rounded-lg"
                     >
                       {order.status}
                     </Badge>

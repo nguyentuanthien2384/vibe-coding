@@ -104,10 +104,10 @@ const OrderTrackingTimeline: React.FC<OrderTrackingTimelineProps> = ({
   }
 
   return (
-    <div className="bg-surface-container-lowest rounded-3xl p-8 border border-outline-variant/10">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
-        <h3 className="font-bold text-xl flex items-center gap-2">
-          <span className="material-symbols-outlined text-primary">analytics</span>
+    <div className="bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant/10">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <h3 className="font-bold text-base md:text-lg flex items-center gap-2">
+          <span className="material-symbols-outlined text-primary text-xl">analytics</span>
           Theo dõi hành trình
         </h3>
         {trackingNumber && (
@@ -119,30 +119,30 @@ const OrderTrackingTimeline: React.FC<OrderTrackingTimelineProps> = ({
 
       <div className="relative">
         {/* Progress Line */}
-        <div className="absolute left-[23px] top-0 bottom-0 w-0.5 bg-surface-container-high hidden md:block"></div>
+        <div className="absolute left-[17px] top-0 bottom-0 w-0.5 bg-surface-container-high hidden md:block"></div>
 
-        <div className="flex flex-col gap-10">
+        <div className="flex flex-col gap-5">
           {steps.map((step, index) => (
-            <div key={step.status} className="relative flex gap-6 items-start">
+            <div key={step.status} className="relative flex gap-4 items-start">
               {/* Step Icon */}
               <div 
-                className={`z-10 w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 shadow-sm ${
+                className={`z-10 w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-500 shadow-sm ${
                   step.isCurrent 
-                    ? 'bg-primary text-white scale-110 shadow-lg shadow-primary/30 ring-4 ring-primary/10' 
+                    ? 'bg-primary text-white scale-105 shadow-md shadow-primary/30 ring-4 ring-primary/10' 
                     : step.isCompleted 
                       ? 'bg-primary-container text-primary' 
                       : 'bg-surface-container text-outline/30'
                 }`}
               >
-                <span className="material-symbols-outlined text-2xl">
+                <span className="material-symbols-outlined text-lg">
                   {step.isCurrent ? step.icon : (step.isCompleted ? 'check' : step.icon)}
                 </span>
               </div>
 
               {/* Step Content */}
-              <div className="flex-1 pt-1">
-                <div className="flex justify-between items-start mb-1">
-                  <h4 className={`font-bold text-lg leading-tight ${
+              <div className="flex-1 pt-0.5">
+                <div className="flex justify-between items-start mb-0.5">
+                  <h4 className={`font-bold text-sm leading-tight ${
                     step.isCurrent ? 'text-on-surface' : step.isCompleted ? 'text-on-surface/80' : 'text-outline/50'
                   }`}>
                     {step.label}

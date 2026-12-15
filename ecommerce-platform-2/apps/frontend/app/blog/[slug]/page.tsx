@@ -36,10 +36,10 @@ export default async function BlogDetailPage({ params }: PageProps) {
   }
 
   return (
-    <div className="bg-white min-h-screen pb-20">
-      <article className="container mx-auto px-4 max-w-4xl pt-10">
+    <div className="bg-white flex-1 pb-12">
+      <article className="container mx-auto px-4 max-w-3xl pt-6">
         {/* Breadcrumbs */}
-        <div className="flex items-center space-x-2 text-sm text-slate-500 mb-8">
+        <div className="flex items-center space-x-2 text-xs text-slate-500 mb-4">
           <Link href="/" className="hover:text-orange-600 transition-colors">Home</Link>
           <span>/</span>
           <Link href="/blog" className="hover:text-orange-600 transition-colors">Blog</Link>
@@ -56,10 +56,10 @@ export default async function BlogDetailPage({ params }: PageProps) {
         </div>
 
         {/* Post Header */}
-        <header className="mb-10">
-          <div className="flex items-center space-x-2 text-sm text-slate-500 mb-4">
+        <header className="mb-6">
+          <div className="flex items-center space-x-2 text-xs text-slate-500 mb-3">
             {post.category && (
-              <span className="bg-slate-100 px-3 py-1 text-slate-700 rounded-full font-medium">
+              <span className="bg-slate-100 px-2.5 py-0.5 text-slate-700 rounded-full font-medium">
                 {post.category.name}
               </span>
             )}
@@ -69,11 +69,11 @@ export default async function BlogDetailPage({ params }: PageProps) {
             <span>By <span className="font-medium text-slate-800">{post.author?.fullName || 'Anonymous'}</span></span>
           </div>
           
-          <h1 className="text-4xl md:text-5xl font-bold text-slate-900 tracking-tight leading-tight mb-8">
+          <h1 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight leading-tight mb-5">
             {post.title}
           </h1>
 
-          <div className="relative aspect-[21/9] w-full rounded-2xl overflow-hidden bg-slate-100 shadow-sm">
+          <div className="relative aspect-[21/9] max-h-[360px] w-full rounded-xl overflow-hidden bg-slate-100 shadow-sm">
             {post.thumbnail ? (
               <Image
                 src={getImageUrl(post.thumbnail)}
@@ -92,20 +92,20 @@ export default async function BlogDetailPage({ params }: PageProps) {
         </header>
 
         {/* Post Content */}
-        <div className="prose prose-lg prose-slate prose-a:text-orange-600 hover:prose-a:text-orange-700 max-w-none mx-auto">
+        <div className="prose prose-sm md:prose-base prose-slate prose-a:text-orange-600 hover:prose-a:text-orange-700 max-w-none mx-auto">
           <RichTextDisplay content={post.content} />
         </div>
 
         {/* Post Footer (Tags) */}
         {post.tags && post.tags.length > 0 && (
-          <div className="mt-12 pt-8 border-t border-slate-100">
-            <h3 className="text-sm font-semibold text-slate-900 mb-3 uppercase tracking-wider">Tags</h3>
+          <div className="mt-8 pt-5 border-t border-slate-100">
+            <h3 className="text-xs font-semibold text-slate-900 mb-2.5 uppercase tracking-wider">Tags</h3>
             <div className="flex flex-wrap gap-2">
               {post.tags.map((tag) => (
                 <Link
                   key={tag.slug}
                   href={`/blog?tag=${encodeURIComponent(tag.slug)}`}
-                  className="px-3 py-1 bg-slate-50 text-slate-600 text-sm rounded-md border border-slate-200 hover:border-primary hover:text-primary transition-colors"
+                  className="px-2.5 py-1 bg-slate-50 text-slate-600 text-xs rounded-md border border-slate-200 hover:border-primary hover:text-primary transition-colors"
                 >
                   #{tag.name}
                 </Link>

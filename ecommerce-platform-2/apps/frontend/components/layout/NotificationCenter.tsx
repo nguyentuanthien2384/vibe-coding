@@ -76,20 +76,20 @@ export const NotificationCenter = () => {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="p-2 sm:p-2.5 bg-surface-container-low rounded-full hover:bg-surface-container-high transition-all active:scale-90 duration-200 relative group"
+        className="w-9 h-9 flex items-center justify-center bg-surface-container-low rounded-full hover:bg-surface-container-high transition-all active:scale-90 duration-200 relative group"
       >
-        <span className="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">notifications</span>
+        <span className="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-primary transition-colors">notifications</span>
         {unreadCount > 0 && (
-          <span className="absolute top-0 right-0 w-5 h-5 bg-error text-on-error rounded-full text-[10px] font-bold flex items-center justify-center animate-bounce shadow-lg border-2 border-white dark:border-slate-900">
+          <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-error text-on-error rounded-full text-[9px] font-bold flex items-center justify-center animate-bounce shadow-lg border-2 border-white dark:border-slate-900">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-3 w-80 sm:w-96 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-surface-variant/20 overflow-hidden z-[60] animate-in fade-in slide-in-from-top-2 duration-300">
-          <div className="p-4 border-b border-surface-variant/10 flex justify-between items-center bg-surface-container-low/50">
-            <h3 className="font-bold text-lg">Thông báo</h3>
+        <div className="absolute right-0 mt-2.5 w-80 sm:w-96 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-surface-variant/20 overflow-hidden z-[60] animate-in fade-in slide-in-from-top-2 duration-300">
+          <div className="p-3.5 border-b border-surface-variant/10 flex justify-between items-center bg-surface-container-low/50">
+            <h3 className="font-bold text-base">Thông báo</h3>
             {unreadCount > 0 && (
               <button 
                 onClick={handleMarkAllAsRead}
@@ -107,8 +107,8 @@ export const NotificationCenter = () => {
                 <p className="text-sm">Đang tải thông báo...</p>
               </div>
             ) : notifications.length === 0 ? (
-              <div className="p-12 text-center text-on-surface-variant">
-                <span className="material-symbols-outlined text-5xl mb-3 opacity-20 block">notifications_off</span>
+              <div className="p-8 text-center text-on-surface-variant">
+                <span className="material-symbols-outlined text-4xl mb-2 opacity-20 block">notifications_off</span>
                 <p className="text-sm font-medium">Bạn chưa có thông báo nào</p>
               </div>
             ) : (
@@ -116,7 +116,7 @@ export const NotificationCenter = () => {
                 {notifications.map((n) => (
                   <div 
                     key={n.id}
-                    className={`p-4 border-b border-surface-variant/5 hover:bg-surface-container-low transition-colors relative cursor-pointer group ${!n.isRead ? 'bg-primary/5' : ''}`}
+                    className={`p-3 border-b border-surface-variant/5 hover:bg-surface-container-low transition-colors relative cursor-pointer group ${!n.isRead ? 'bg-primary/5' : ''}`}
                     onClick={async () => {
                       if (!n.isRead) {
                         await handleMarkAsRead(n.id);
@@ -138,13 +138,13 @@ export const NotificationCenter = () => {
                     }}
                   >
                     <div className="flex gap-3">
-                      <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
                         n.type === 'SUCCESS' ? 'bg-green-100 text-green-600' :
                         n.type === 'WARNING' ? 'bg-amber-100 text-amber-600' :
                         n.type === 'ERROR' ? 'bg-red-100 text-red-600' :
                         'bg-blue-100 text-blue-600'
                       }`}>
-                        <span className="material-symbols-outlined text-xl">
+                        <span className="material-symbols-outlined text-base">
                           {n.type === 'SUCCESS' ? 'check_circle' : 
                            n.type === 'WARNING' ? 'warning' : 
                            n.type === 'ERROR' ? 'error' : 
@@ -152,10 +152,10 @@ export const NotificationCenter = () => {
                         </span>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className={`text-sm font-bold truncate ${!n.isRead ? 'text-on-surface' : 'text-on-surface-variant'}`}>
+                        <p className={`text-xs font-bold truncate ${!n.isRead ? 'text-on-surface' : 'text-on-surface-variant'}`}>
                           {n.title}
                         </p>
-                        <p className="text-sm text-on-surface-variant line-clamp-2 mt-0.5 leading-relaxed">
+                        <p className="text-xs text-on-surface-variant line-clamp-2 mt-0.5 leading-relaxed">
                           {n.content}
                         </p>
                         <p className="text-[11px] text-on-surface-variant/60 mt-1 flex items-center gap-1">

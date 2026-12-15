@@ -77,14 +77,14 @@ export const Header = ({ onMenuClick }: HeaderProps) => {
   };
 
   return (
-    <header className="h-20 bg-white border-b border-[#E0E0E0] sticky top-0 z-40 px-4 md:px-8 flex items-center justify-between">
-      <div className="flex items-center gap-4 flex-1">
+    <header className="h-16 bg-white border-b border-[#E0E0E0] sticky top-0 z-40 px-4 md:px-6 flex items-center justify-between">
+      <div className="flex items-center gap-3 flex-1">
         {onMenuClick && (
           <button
             onClick={onMenuClick}
-            className="lg:hidden p-2 text-[#202224] hover:bg-[#F1F4F9] rounded-lg transition-colors"
+            className="lg:hidden p-1.5 text-[#202224] hover:bg-[#F1F4F9] rounded-lg transition-colors"
           >
-            <Menu className="w-6 h-6" />
+            <Menu className="w-5 h-5" />
           </button>
         )}
 
@@ -93,16 +93,16 @@ export const Header = ({ onMenuClick }: HeaderProps) => {
       </div>
 
       {/* Actions */}
-      <div className="flex items-center gap-6">
+      <div className="flex items-center gap-4">
         {/* Notifications */}
         <div className="relative">
           <button 
             onClick={() => setIsNotifOpen(!isNotifOpen)}
-            className="relative p-2 text-[#202224] hover:bg-[#F1F4F9] rounded-full transition-colors"
+            className="relative p-1.5 text-[#202224] hover:bg-[#F1F4F9] rounded-full transition-colors"
           >
-            <Bell className="w-6 h-6" />
+            <Bell className="w-5 h-5" />
             {unreadCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-[#F93C65] border-2 border-white rounded-full text-[8px] font-bold text-white flex items-center justify-center">
+              <span className="absolute top-1 right-1 w-4 h-4 bg-[#F93C65] border-2 border-white rounded-full text-[8px] font-bold text-white flex items-center justify-center">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
@@ -164,12 +164,12 @@ export const Header = ({ onMenuClick }: HeaderProps) => {
         </div>
 
         {/* Profile */}
-        <div className="flex items-center gap-4 pl-6 border-l border-[#E0E0E0] relative">
+        <div className="flex items-center gap-3 pl-4 border-l border-[#E0E0E0] relative">
           <div className="text-right hidden sm:block">
-            <p className="text-[14px] font-bold text-[#202224] truncate max-w-[150px]">
+            <p className="text-[13px] font-bold text-[#202224] truncate max-w-[150px]">
               {user?.fullName || "Guest User"}
             </p>
-            <p className="text-[12px] font-semibold text-[#202224] opacity-60">
+            <p className="text-[11px] font-semibold text-[#202224] opacity-60">
               {user?.roleGroup?.name || user?.role || "User"}
             </p>
           </div>
@@ -179,13 +179,13 @@ export const Header = ({ onMenuClick }: HeaderProps) => {
               onClick={() => setIsProfileOpen(!isProfileOpen)}
               className="flex items-center gap-2 group cursor-pointer"
             >
-              <div className="w-11 h-11 rounded-full bg-[#F1F4F9] overflow-hidden">
-                <div className="w-full h-full bg-gradient-to-br from-[#4880FF] to-[#00B69B] flex items-center justify-center text-white font-bold">
+              <div className="w-9 h-9 rounded-full bg-[#F1F4F9] overflow-hidden">
+                <div className="w-full h-full bg-gradient-to-br from-[#4880FF] to-[#00B69B] flex items-center justify-center text-white text-xs font-bold">
                   {getInitials(user?.fullName || "GU")}
                 </div>
               </div>
-              <div className="w-6 h-6 rounded-full border border-[#D5D5D5] flex items-center justify-center group-hover:bg-[#F1F4F9] transition-colors">
-                <ChevronDown className={cn("w-4 h-4 text-[#202224] opacity-40 transition-transform", isProfileOpen && "rotate-180")} />
+              <div className="w-5 h-5 rounded-full border border-[#D5D5D5] flex items-center justify-center group-hover:bg-[#F1F4F9] transition-colors">
+                <ChevronDown className={cn("w-3.5 h-3.5 text-[#202224] opacity-40 transition-transform", isProfileOpen && "rotate-180")} />
               </div>
             </button>
 

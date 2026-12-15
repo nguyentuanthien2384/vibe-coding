@@ -23,21 +23,21 @@ const InputGroup: React.FC<InputGroupProps> = ({
   const inputType = isPassword ? (showPassword ? 'text' : 'password') : type;
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
       <div className="flex justify-between items-center px-1">
-        <label className="text-sm font-bold tracking-wide text-on-surface-variant" htmlFor={props.id}>
+        <label className="text-xs font-bold tracking-wide text-on-surface-variant" htmlFor={props.id}>
           {label}
         </label>
         {rightAction}
       </div>
       <div className="relative group">
         {leftIcon && (
-          <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-secondary transition-colors">
+          <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-outline group-focus-within:text-secondary transition-colors">
             {leftIcon}
           </span>
         )}
         <input
-          className={`w-full ${leftIcon ? 'pl-12' : 'px-5'} ${isPassword ? 'pr-12' : 'pr-5'} py-4 bg-surface-container-high rounded-xl border-none ring-0 focus:ring-2 focus:ring-secondary/20 focus:bg-surface-container-lowest transition-all duration-300 outline-none placeholder:text-outline ${
+          className={`w-full ${leftIcon ? 'pl-10' : 'px-3.5'} ${isPassword ? 'pr-10' : 'pr-3.5'} py-2.5 text-sm bg-surface-container-high rounded-xl border-none ring-0 focus:ring-2 focus:ring-secondary/20 focus:bg-surface-container-lowest transition-all duration-300 outline-none placeholder:text-outline ${
             error ? 'ring-2 ring-error' : ''
           } ${className || ''}`}
           type={inputType}
@@ -47,9 +47,9 @@ const InputGroup: React.FC<InputGroupProps> = ({
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface-variant transition-colors"
+            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface-variant transition-colors"
           >
-            <span className="material-symbols-outlined">
+            <span className="material-symbols-outlined text-[18px]">
               {showPassword ? 'visibility_off' : 'visibility'}
             </span>
           </button>

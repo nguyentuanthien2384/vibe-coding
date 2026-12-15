@@ -46,17 +46,17 @@ export const Sidebar = ({ onClose }: SidebarProps) => {
   return (
     <aside className="w-[240px] bg-white border-r border-[#E0E0E0] h-screen fixed left-0 top-0 z-50 flex flex-col">
       {/* Logo */}
-      <div className="h-20 flex items-center justify-between px-6 gap-2">
+      <div className="h-16 flex items-center justify-between px-5 gap-2">
         <div className="flex items-center gap-2">
           <Link href={"/"}>
-            <span className="text-[20px] font-bold text-[#202224] tracking-tight">
-              TechBite<span className="text-[#4880FF] ms-2">Admin</span>
+            <span className="text-[18px] font-bold text-[#202224] tracking-tight">
+              TechBite<span className="text-[#4880FF] ms-1.5">Admin</span>
             </span></Link>
         </div>
         {onClose && (
           <button
             onClick={onClose}
-            className="lg:hidden p-2 text-[#202224] hover:bg-[#F1F4F9] rounded-lg"
+            className="lg:hidden p-1.5 text-[#202224] hover:bg-[#F1F4F9] rounded-lg"
           >
             <X className="w-5 h-5" />
           </button>
@@ -64,9 +64,9 @@ export const Sidebar = ({ onClose }: SidebarProps) => {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-4 py-4 space-y-8 overflow-y-auto">
+      <nav className="flex-1 px-3 py-3 space-y-5 overflow-y-auto">
         <div>
-          <p className="px-4 text-[12px] font-bold text-[#202224] opacity-40 uppercase tracking-wider mb-4">
+          <p className="px-3 text-[11px] font-bold text-[#202224] opacity-40 uppercase tracking-wider mb-2">
             Main Menu
           </p>
           <div className="space-y-1">
@@ -104,7 +104,7 @@ export const Sidebar = ({ onClose }: SidebarProps) => {
         </div>
 
         <div>
-          <p className="px-4 text-[12px] font-bold text-[#202224] opacity-40 uppercase tracking-wider mb-4">
+          <p className="px-3 text-[11px] font-bold text-[#202224] opacity-40 uppercase tracking-wider mb-2">
             General
           </p>
           <div className="space-y-1">
@@ -123,7 +123,7 @@ export const Sidebar = ({ onClose }: SidebarProps) => {
       </nav>
 
       {/* Logout */}
-      <div className="p-4 border-t border-[#E0E0E0]">
+      <div className="p-3 border-t border-[#E0E0E0]">
         <button
           onClick={async () => {
             try {
@@ -138,10 +138,10 @@ export const Sidebar = ({ onClose }: SidebarProps) => {
               window.location.href = `${frontendUrl}/login`;
             }
           }}
-          className="flex items-center gap-3 px-4 py-3 w-full text-[#202224] hover:bg-[#F1F4F9] rounded-lg transition-colors group"
+          className="flex items-center gap-2.5 px-3 py-2 w-full text-[#202224] hover:bg-[#F1F4F9] rounded-lg transition-colors group"
         >
-          <LogOut className="w-5 h-5 group-hover:text-[#F93C65]" />
-          <span className="font-medium text-[14px]">Logout</span>
+          <LogOut className="w-4 h-4 group-hover:text-[#F93C65]" />
+          <span className="font-medium text-[13px]">Logout</span>
         </button>
       </div>
     </aside>

@@ -22,7 +22,7 @@ export default async function HomePage() {
   const activeBanner = banners[0] ?? null;
 
   return (
-    <main className="flex-1 w-full max-w-7xl mx-auto px-4 lg:px-8 py-8 flex flex-col gap-12">
+    <main className="flex-1 w-full max-w-7xl mx-auto px-4 lg:px-6 py-5 flex flex-col gap-8">
       <HeroBanner
         title={activeBanner?.title ?? 'Nạp Năng Lượng - Code Phê Hơn'}
         subtitle={

@@ -60,10 +60,10 @@ export const PointsSettingsForm = ({ registerSave }: PointsSettingsFormProps) =>
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div className="space-y-6 bg-white p-8 rounded-3xl border border-[#E0E0E0] shadow-sm">
-          <h3 className="text-xl font-bold text-[#202224]">Tỷ lệ quy đổi</h3>
+    <div className="space-y-5 animate-in fade-in duration-500">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="space-y-4 bg-white p-5 rounded-2xl border border-[#E0E0E0] shadow-sm">
+          <h3 className="text-lg font-bold text-[#202224]">Tỷ lệ quy đổi</h3>
 
           <div className="space-y-2">
             <label className="text-sm font-bold text-[#202224] block">
@@ -121,8 +121,8 @@ export const PointsSettingsForm = ({ registerSave }: PointsSettingsFormProps) =>
           </div>
         </div>
 
-        <div className="space-y-6 bg-white p-8 rounded-3xl border border-[#E0E0E0] shadow-sm">
-          <h3 className="text-xl font-bold text-[#202224]">Giới hạn sử dụng</h3>
+        <div className="space-y-4 bg-white p-5 rounded-2xl border border-[#E0E0E0] shadow-sm">
+          <h3 className="text-lg font-bold text-[#202224]">Giới hạn sử dụng</h3>
 
           <div className="space-y-2">
             <label className="text-sm font-bold text-[#202224] block">

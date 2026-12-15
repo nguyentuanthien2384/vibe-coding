@@ -21,10 +21,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     };
 
     const sizes = {
-      default: "h-11 px-6",
-      sm: "h-9 px-4",
-      lg: "h-14 px-8 text-base",
-      icon: "h-10 w-10",
+      default: "h-10 px-4",
+      sm: "h-8 px-3 text-xs",
+      lg: "h-11 px-6 text-sm",
+      icon: "h-9 w-9",
     };
 
     return (

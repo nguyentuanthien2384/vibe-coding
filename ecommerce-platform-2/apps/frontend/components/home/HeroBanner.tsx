@@ -21,25 +21,25 @@ export const HeroBanner = ({
   const titleParts = title.split(' - ');
 
   return (
-    <section className="bg-surface-container-lowest rounded-2xl overflow-hidden px-8 py-12 flex flex-col-reverse md:flex-row items-center justify-between gap-12">
+    <section className="bg-surface-container-lowest rounded-2xl overflow-hidden px-6 md:px-10 py-6 md:py-8 flex flex-col-reverse md:flex-row items-center justify-between gap-6 md:gap-10">
       <div className="flex-1 text-center md:text-left">
-        <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-on-surface leading-tight py-4 md:py-6">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-on-surface leading-tight">
           {titleParts.length > 1 ? (
             <>
-              {titleParts[0]} - <span className="text-primary inline-block mt-3">{titleParts[1]}</span>
+              {titleParts[0]} - <span className="text-primary inline-block mt-1">{titleParts[1]}</span>
             </>
           ) : (
             title || 'Nạp Năng Lượng'
           )}
         </h1>
         {subtitle && (
-          <p className="text-on-surface-variant text-lg mt-6 max-w-lg">
+          <p className="text-on-surface-variant text-sm md:text-base mt-3 max-w-md mx-auto md:mx-0">
             {subtitle}
           </p>
         )}
         <Link
           href={ctaHref}
-          className="inline-block bg-primary text-on-primary rounded-full px-10 py-4 font-bold mt-10 hover:bg-primary-container hover:scale-105 active:scale-95 transition-all shadow-xl shadow-primary/20"
+          className="inline-block bg-primary text-on-primary rounded-full px-6 py-2.5 text-sm font-bold mt-5 hover:bg-primary-container hover:scale-105 active:scale-95 transition-all shadow-lg shadow-primary/20"
         >
           {ctaText}
         </Link>
@@ -50,7 +50,7 @@ export const HeroBanner = ({
           alt={title}
           width={600}
           height={400}
-          className="w-full h-auto object-contain rounded-xl shadow-2xl transform md:rotate-2 hover:rotate-0 transition-transform duration-500"
+          className="w-full max-w-[420px] max-h-[260px] md:max-h-[290px] h-auto object-contain rounded-xl shadow-lg transform md:rotate-2 hover:rotate-0 transition-transform duration-500"
         />
       </div>
     </section>

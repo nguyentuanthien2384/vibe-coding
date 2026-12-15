@@ -84,14 +84,14 @@ export default async function RootLayout({
         <QueryProvider>
           <AuthProvider>
             <CartProvider>
-              <Suspense fallback={<div className="h-[72px] bg-white border-b" />}>
+              <Suspense fallback={<div className="h-[58px] bg-white border-b" />}>
                 <Header
                   siteName={general.site_name}
                   logo={general.site_logo}
                   menu={navigation.header_menu || []}
                 />
               </Suspense>
-              <main className="min-h-screen">{children}</main>
+              <main className="flex-1 flex flex-col">{children}</main>
               <Footer
                 siteName={general.site_name}
                 copyright={general.copyright_text}

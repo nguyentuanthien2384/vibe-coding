@@ -183,7 +183,7 @@ export function OrderDetailClient() {
   const currentStepIndex = steps.findIndex(s => s.status === order.status);
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-10">
+    <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
         <div className="flex items-center gap-4">
@@ -222,7 +222,7 @@ export function OrderDetailClient() {
       </div>
 
       {/* Invoice Layout for Printing */}
-      <div className="invoice-container bg-white p-0 md:p-8 rounded-[24px] border border-[#F1F4F9] shadow-sm overflow-hidden">
+      <div className="invoice-container bg-white p-0 md:p-5 rounded-2xl border border-[#F1F4F9] shadow-sm overflow-hidden">
         {/* Print Only Header */}
         <div className="hidden print:block mb-10 border-b-2 border-gray-100 pb-8">
           <div className="flex justify-between items-start">
@@ -284,13 +284,13 @@ export function OrderDetailClient() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           {/* Main Content */}
-          <div className="lg:col-span-2 space-y-8">
+          <div className="lg:col-span-2 space-y-5">
             {/* Products List */}
-            <div className="bg-white rounded-[24px] md:border border-[#F1F4F9] shadow-none md:shadow-sm overflow-hidden">
-              <div className="p-6 border-b border-[#F1F4F9]">
-                <h3 className="text-lg font-extrabold text-[#202224]">Danh sách sản phẩm</h3>
+            <div className="bg-white rounded-2xl md:border border-[#F1F4F9] shadow-none md:shadow-sm overflow-hidden">
+              <div className="p-4 border-b border-[#F1F4F9]">
+                <h3 className="text-base font-extrabold text-[#202224]">Danh sách sản phẩm</h3>
               </div>
             <Table>
               <TableHeader>
@@ -386,7 +386,7 @@ export function OrderDetailClient() {
           </div>
 
           {/* Side Info */}
-          <div className="space-y-8">
+          <div className="space-y-5">
             {/* Note Card */}
             {order.note && (
               <div className="bg-[#FFF9EE] p-6 rounded-[24px] border border-[#FEC53D33] space-y-3 print:bg-white print:border-gray-200">

@@ -81,7 +81,7 @@ const OrdersListContainer: React.FC = () => {
   }
 
   return (
-    <div className="flex-1 max-w-7xl mx-auto px-8 py-12 flex flex-col md:flex-row gap-8">
+    <div className="flex-1 max-w-7xl mx-auto px-4 lg:px-6 py-6 flex flex-col md:flex-row gap-6">
       <ProfileSidebar
         userName={userName}
         onLogout={handleLogout}
@@ -89,19 +89,19 @@ const OrdersListContainer: React.FC = () => {
         activeTab="orders"
       />
 
-      <div className="w-full md:w-3/4 flex flex-col gap-8">
-        <section className="flex flex-col gap-6">
-          <div className="flex items-center gap-4 px-2">
-            <Link href="/profile" className="p-2 rounded-full hover:bg-surface-container transition-colors">
-              <span className="material-symbols-outlined text-outline">arrow_back</span>
+      <div className="flex-1 min-w-0 flex flex-col gap-5">
+        <section className="flex flex-col gap-4">
+          <div className="flex items-center gap-3 px-1">
+            <Link href="/profile" className="p-1.5 rounded-full hover:bg-surface-container transition-colors">
+              <span className="material-symbols-outlined text-outline text-xl">arrow_back</span>
             </Link>
-            <h2 className="text-3xl font-extrabold text-on-surface tracking-tight">Tất cả đơn hàng</h2>
-            <span className="px-3 py-1 bg-surface-container rounded-full text-xs font-bold text-outline">
+            <h2 className="text-xl md:text-2xl font-extrabold text-on-surface tracking-tight">Tất cả đơn hàng</h2>
+            <span className="px-2.5 py-0.5 bg-surface-container rounded-full text-xs font-bold text-outline">
               {totalOrders} đơn hàng
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-4">
+          <div className="grid grid-cols-1 gap-3">
             {orders.length > 0 ? (
               <>
                 {orders.map(order => (

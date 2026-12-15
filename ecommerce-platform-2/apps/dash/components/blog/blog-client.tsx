@@ -59,17 +59,17 @@ function BlogContent() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-[#202224]">Quản lý Bài viết</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="text-2xl font-bold text-[#202224]">Quản lý Bài viết</h1>
+          <p className="text-xs md:text-sm text-gray-500 mt-0.5">
             Xem, tạo mới và chỉnh sửa các bài viết trên blog.
           </p>
         </div>
         {canManage && (
           <Button onClick={() => router.push("/blog/new")} className="gap-2">
-            <Plus className="w-5 h-5" />
+            <Plus className="w-4 h-4" />
             Viết bài mới
           </Button>
         )}
@@ -103,15 +103,15 @@ function BlogContent() {
       <PostTable posts={posts} onDelete={handleDelete} />
 
       {meta.total > 0 && (
-        <div className="bg-white px-6 py-4 rounded-2xl border border-[#D5D5D5] flex items-center justify-between">
-          <p className="text-sm text-gray-500 font-semibold">
+        <div className="bg-white px-4 py-3 rounded-2xl border border-[#D5D5D5] flex items-center justify-between">
+          <p className="text-xs md:text-sm text-gray-500 font-semibold">
             Hiển thị {(page - 1) * 10 + 1}-{Math.min(page * 10, meta.total)} trên {meta.total} bài viết
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <Button
               variant="outline"
               size="icon"
-              className="rounded-xl w-9 h-9"
+              className="rounded-xl w-8 h-8"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
             >
@@ -122,7 +122,7 @@ function BlogContent() {
                 key={p}
                 variant={p === page ? "primary" : "ghost"}
                 size="icon"
-                className="rounded-xl w-9 h-9"
+                className="rounded-xl w-8 h-8"
                 onClick={() => setPage(p)}
               >
                 {p}
@@ -131,7 +131,7 @@ function BlogContent() {
             <Button
               variant="outline"
               size="icon"
-              className="rounded-xl w-9 h-9"
+              className="rounded-xl w-8 h-8"
               disabled={page >= meta.totalPages}
               onClick={() => setPage((p) => Math.min(meta.totalPages, p + 1))}
             >

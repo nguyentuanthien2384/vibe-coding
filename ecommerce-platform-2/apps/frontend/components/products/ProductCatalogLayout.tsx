@@ -7,7 +7,7 @@ export interface ProductCatalogLayoutProps {
 
 export const ProductCatalogLayout = ({ sidebarContent, mainContent }: ProductCatalogLayoutProps) => {
   return (
-    <div className="flex flex-col md:flex-row gap-8 items-start relative max-w-[1440px] mx-auto px-4 md:px-8">
+    <div className="flex flex-col md:flex-row gap-5 items-start relative max-w-7xl mx-auto px-4 lg:px-6">
       {sidebarContent}
       {mainContent}
     </div>

@@ -20,17 +20,17 @@ const EmptyState = () => (
 export const FeaturedMenu = ({ title, products }: FeaturedMenuProps) => {
   return (
     <section>
-      <div className="flex items-center justify-between mb-8">
-        <h2 className="text-2xl md:text-3xl font-black text-on-surface tracking-tight">{title}</h2>
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-xl md:text-2xl font-black text-on-surface tracking-tight">{title}</h2>
         <Link
-          className="text-primary font-bold text-sm uppercase hover:underline decoration-2 underline-offset-4 transition-all"
+          className="text-primary font-bold text-xs uppercase hover:underline decoration-2 underline-offset-4 transition-all"
           href="/products"
         >
           Xem tất cả
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
         {products.length === 0 ? (
           <EmptyState />
         ) : (

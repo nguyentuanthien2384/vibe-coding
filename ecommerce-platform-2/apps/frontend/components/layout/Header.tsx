@@ -52,20 +52,20 @@ export const Header = ({ siteName, logo, menu = [] }: HeaderProps) => {
   return (
     <>
       <nav className="sticky top-0 w-full z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-sm dark:shadow-none">
-        <div className="flex justify-between items-center px-6 py-4 max-w-7xl mx-auto gap-4">
+        <div className="flex justify-between items-center px-4 lg:px-6 py-2.5 max-w-7xl mx-auto gap-3">
           {/* Brand Logo & Mobile Toggle */}
           <div className="flex items-center gap-2">
             <button
-              className="md:hidden p-2 -ml-2 text-on-surface-variant hover:bg-surface-container-high rounded-full transition-colors pt-4"
+              className="md:hidden p-1.5 -ml-1.5 text-on-surface-variant hover:bg-surface-container-high rounded-full transition-colors"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             >
               <span className="material-symbols-outlined">{isMobileMenuOpen ? 'close' : 'menu'}</span>
             </button>
             <Link href="/" className="flex items-center gap-2">
               {logo ? (
-                <img src={getImageUrl(logo)} alt={displaySiteName} className="h-10 w-auto object-contain" />
+                <img src={getImageUrl(logo)} alt={displaySiteName} className="h-8 w-auto object-contain" />
               ) : (
-                <span className="text-2xl font-black tracking-tight text-blue-600 dark:text-blue-400">
+                <span className="text-xl font-black tracking-tight text-blue-600 dark:text-blue-400">
                   {displaySiteName}
                 </span>
               )}
@@ -73,18 +73,18 @@ export const Header = ({ siteName, logo, menu = [] }: HeaderProps) => {
           </div>
 
           {/* Search Bar (Desktop) */}
-          <div className="flex-1 max-w-xl hidden md:flex">
+          <div className="flex-1 max-w-md lg:max-w-lg hidden md:flex">
             <SearchSuggest />
           </div>
 
           {/* Trailing Actions */}
-          <div className="flex items-center gap-3 md:gap-4">
+          <div className="flex items-center gap-2 md:gap-3">
             {/* Desktop Menu */}
-            <div className="hidden lg:flex items-center gap-6 mr-4">
+            <div className="hidden lg:flex items-center gap-5 mr-2">
               {displayMenu.map((item, index) => (
                 <Link 
                   key={index}
-                  className="text-slate-600 dark:text-slate-400 font-medium hover:text-blue-600 dark:hover:text-blue-400 transition-all whitespace-nowrap" 
+                  className="text-sm text-slate-600 dark:text-slate-400 font-medium hover:text-blue-600 dark:hover:text-blue-400 transition-all whitespace-nowrap" 
                   href={item.url}
                 >
                   {item.label}
@@ -93,44 +93,44 @@ export const Header = ({ siteName, logo, menu = [] }: HeaderProps) => {
             </div>
 
             {isAuthLoading ? (
-              <div className="w-24 h-9 bg-surface-container-high animate-pulse rounded-full"></div>
+              <div className="w-20 h-8 bg-surface-container-high animate-pulse rounded-full"></div>
             ) : user ? (
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
                 {(user.role === 'ADMIN' || user.role === 'STAFF') && (
                   <a
                     href={dashUrl}
-                    className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-secondary/10 text-secondary font-bold text-xs hover:bg-secondary hover:text-white transition-all whitespace-nowrap"
+                    className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary/10 text-secondary font-bold text-xs hover:bg-secondary hover:text-white transition-all whitespace-nowrap"
                   >
-                    <span className="material-symbols-outlined text-base">admin_panel_settings</span>
+                    <span className="material-symbols-outlined text-sm">admin_panel_settings</span>
                     Quản trị
                   </a>
                 )}
                 <Link 
                   href="/profile" 
-                  className="hidden sm:flex items-center gap-2 px-4 py-2 hover:bg-surface-container-low rounded-full transition-all group"
+                  className="hidden sm:flex items-center gap-2 px-2.5 py-1.5 hover:bg-surface-container-low rounded-full transition-all group"
                 >
-                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary transition-all">
-                    <span className="material-symbols-outlined text-primary text-lg group-hover:text-white transition-all">person</span>
+                  <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary transition-all">
+                    <span className="material-symbols-outlined text-primary text-base group-hover:text-white transition-all">person</span>
                   </div>
-                  <span className="text-sm font-bold text-on-surface">
+                  <span className="text-xs font-bold text-on-surface">
                     {user.fullName}
                   </span>
                 </Link>
                 <button
                   onClick={logout}
-                  className="px-6 py-2 bg-outline-variant text-on-surface rounded-full font-bold text-sm hover:bg-surface-container-high transition-all active:scale-95 duration-200"
+                  className="px-4 py-1.5 bg-outline-variant text-on-surface rounded-full font-bold text-xs hover:bg-surface-container-high transition-all active:scale-95 duration-200"
                 >
                   Logout
                 </button>
               </div>
             ) : (
-              <Link href="/login" className="px-6 py-2 bg-secondary text-on-secondary rounded-full font-bold text-sm hover:bg-secondary-container transition-all active:scale-95 duration-200 text-center">
+              <Link href="/login" className="px-4 py-1.5 bg-secondary text-on-secondary rounded-full font-bold text-xs hover:bg-secondary-container transition-all active:scale-95 duration-200 text-center">
                 Login
               </Link>
             )}
 
             {user && (
-              <Suspense fallback={<div className="w-10 h-10 bg-surface-container-low rounded-full animate-pulse" />}>
+              <Suspense fallback={<div className="w-9 h-9 bg-surface-container-low rounded-full animate-pulse" />}>
                 <NotificationCenter />
               </Suspense>
             )}
@@ -138,12 +138,12 @@ export const Header = ({ siteName, logo, menu = [] }: HeaderProps) => {
             <div className="relative group">
               <button
                 onClick={openCart}
-                className="p-2 sm:p-2.5 bg-surface-container-low rounded-full hover:bg-surface-container-high transition-all active:scale-90 duration-200"
+                className="w-9 h-9 flex items-center justify-center bg-surface-container-low rounded-full hover:bg-surface-container-high transition-all active:scale-90 duration-200"
               >
-                <span className="material-symbols-outlined text-on-surface-variant">shopping_cart</span>
+                <span className="material-symbols-outlined text-[20px] text-on-surface-variant">shopping_cart</span>
               </button>
               {totalItems > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-tertiary text-on-tertiary rounded-full text-[10px] font-bold flex items-center justify-center animate-in zoom-in duration-300">
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-tertiary text-on-tertiary rounded-full text-[10px] font-bold flex items-center justify-center animate-in zoom-in duration-300">
                   {totalItems}
                 </span>
               )}

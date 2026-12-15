@@ -94,15 +94,15 @@ export function BlogGrid() {
 
   return (
     <div className="w-full">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5">
         <CategoryFilter
           categories={categories}
           activeCategory={activeCategory}
           onSelectCategory={handleSelectCategory}
         />
 
-        <div className="relative w-full md:w-72">
-          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">
+        <div className="relative w-full md:w-64">
+          <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">
             search
           </span>
           <input
@@ -110,13 +110,13 @@ export function BlogGrid() {
             value={searchInput}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Tìm kiếm bài viết..."
-            className="w-full pl-10 pr-4 py-2 rounded-full border border-slate-200 text-sm focus:outline-none focus:border-primary"
+            className="w-full pl-9 pr-3.5 py-1.5 rounded-full border border-slate-200 text-sm focus:outline-none focus:border-primary"
           />
         </div>
       </div>
 
       {activeTag && (
-        <div className="flex items-center gap-2 mb-6">
+        <div className="flex items-center gap-2 mb-4">
           <span className="text-sm text-slate-500">Đang lọc theo tag:</span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-semibold">
             #{activeTag}
@@ -133,30 +133,30 @@ export function BlogGrid() {
       )}
 
       {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {[...Array(6)].map((_, i) => (
-            <div key={i} className="animate-pulse bg-slate-100 rounded-xl h-80 w-full" />
+            <div key={i} className="animate-pulse bg-slate-100 rounded-xl h-64 w-full" />
           ))}
         </div>
       ) : error ? (
-        <div className="py-20 text-center bg-red-50 rounded-2xl border border-red-100">
-          <h3 className="text-xl font-medium text-red-700 mb-2">
+        <div className="py-12 text-center bg-red-50 rounded-2xl border border-red-100">
+          <h3 className="text-lg font-medium text-red-700 mb-2">
             Lỗi tải bài viết
           </h3>
-          <p className="text-red-500">
+          <p className="text-sm text-red-500">
             {error instanceof Error ? error.message : 'Không thể tải danh sách bài viết.'}
           </p>
           <button
             type="button"
             onClick={() => refetch()}
-            className="mt-6 px-6 py-2 bg-red-600 text-white rounded-full font-medium hover:bg-red-700 transition-colors"
+            className="mt-4 px-5 py-2 bg-red-600 text-white rounded-full text-sm font-medium hover:bg-red-700 transition-colors"
           >
             Thử lại
           </button>
         </div>
       ) : posts.length > 0 ? (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {posts.map((post) => (
               <BlogCard
                 key={post.id}
@@ -177,7 +177,7 @@ export function BlogGrid() {
           </div>
 
           {totalPages > 1 && (
-            <div className="mt-10">
+            <div className="mt-8">
               <Pagination
                 currentPage={page}
                 totalPages={totalPages}
@@ -190,11 +190,11 @@ export function BlogGrid() {
           )}
         </>
       ) : (
-        <div className="py-20 text-center bg-slate-50 rounded-2xl border border-slate-100">
-          <h3 className="text-xl font-medium text-slate-700 mb-2">
+        <div className="py-12 text-center bg-slate-50 rounded-2xl border border-slate-100">
+          <h3 className="text-lg font-medium text-slate-700 mb-2">
             Không tìm thấy bài viết
           </h3>
-          <p className="text-slate-500">
+          <p className="text-sm text-slate-500">
             Hiện chưa có bài viết phù hợp với bộ lọc hiện tại.
           </p>
           <button
@@ -203,7 +203,7 @@ export function BlogGrid() {
               setSearchInput('');
               router.push('/blog');
             }}
-            className="mt-6 px-6 py-2 bg-primary text-white rounded-full font-medium hover:bg-primary-container transition-colors"
+            className="mt-4 px-5 py-2 bg-primary text-white rounded-full text-sm font-medium hover:bg-primary-container transition-colors"
           >
             Xem tất cả bài viết
           </button>

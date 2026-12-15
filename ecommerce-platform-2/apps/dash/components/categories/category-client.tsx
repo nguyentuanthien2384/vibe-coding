@@ -210,29 +210,29 @@ export function CategoryClient({ initialCategories, initialTree, searchParams }:
   const getImageUrl = (url?: string) => getFullImageUrl(url);
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#202224]">Chuyên mục sản phẩm</h1>
-          <p className="text-sm text-gray-500 font-semibold mt-1">Quản lý các nhóm sản phẩm và phân loại thực đơn</p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#202224]">Chuyên mục sản phẩm</h1>
+          <p className="text-xs md:text-sm text-gray-500 font-semibold mt-0.5">Quản lý các nhóm sản phẩm và phân loại thực đơn</p>
         </div>
         {canManage && (
           <Button className="w-full md:w-auto gap-2" onClick={handleAdd}>
-            <Plus className="w-5 h-5" />
+            <Plus className="w-4 h-4" />
             Thêm chuyên mục
           </Button>
         )}
       </div>
 
       {/* Content Container */}
-      <div className="bg-white rounded-[24px] border border-[#F1F4F9] shadow-sm overflow-hidden min-h-[400px] flex flex-col">
+      <div className="bg-white rounded-2xl border border-[#F1F4F9] shadow-sm overflow-hidden min-h-[360px] flex flex-col">
         {/* Filter Bar */}
-        <div className="p-6 border-b border-[#F1F4F9] flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex flex-col md:flex-row items-center gap-4 w-full md:w-auto">
+        <div className="p-4 border-b border-[#F1F4F9] flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex flex-col md:flex-row items-center gap-3 w-full md:w-auto">
             <Input 
               placeholder="Tìm kiếm chuyên mục..." 
-              className="w-full md:w-80"
+              className="w-full md:w-72"
               icon={<Search className="w-4 h-4" />}
               value={searchQuery}
               onChange={(e) => {
@@ -240,10 +240,10 @@ export function CategoryClient({ initialCategories, initialTree, searchParams }:
                 setPage(1);
               }}
             />
-            <div className="relative w-full md:w-48 group">
-              <Filter className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 group-focus-within:text-[#4880FF] transition-colors" />
+            <div className="relative w-full md:w-44 group">
+              <Filter className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 group-focus-within:text-[#4880FF] transition-colors" />
               <select 
-                className="flex h-11 w-full rounded-xl border border-[#D5D5D5] bg-white pl-11 pr-4 py-2 text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#4880FF] focus:border-transparent appearance-none"
+                className="flex h-10 w-full rounded-xl border border-[#D5D5D5] bg-white pl-10 pr-4 py-2 text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#4880FF] focus:border-transparent appearance-none"
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
@@ -309,17 +309,17 @@ export function CategoryClient({ initialCategories, initialTree, searchParams }:
                 {finalCategories.data.map((cat: Category) => (
                   <TableRow key={cat.id} className="group">
                     <TableCell>
-                      <div className="w-12 h-12 rounded-2xl bg-[#F5F6FA] p-2 border border-[#E0E0E0] group-hover:scale-110 transition-transform duration-300 overflow-hidden flex items-center justify-center">
+                      <div className="w-9 h-9 rounded-xl bg-[#F5F6FA] p-1.5 border border-[#E0E0E0] group-hover:scale-105 transition-transform duration-300 overflow-hidden flex items-center justify-center">
                         {cat.iconUrl ? (
                           <img src={getImageUrl(cat.iconUrl)} alt={cat.name} className="w-full h-full object-contain" />
                         ) : (
-                          <div className="text-gray-300 font-bold text-xs">NO ICON</div>
+                          <div className="text-gray-300 font-bold text-[10px]">NO ICON</div>
                         )}
                       </div>
                     </TableCell>
                     <TableCell>
                       <div>
-                        <p className="text-base font-bold text-[#202224]">{cat.name}</p>
+                        <p className="text-sm font-bold text-[#202224]">{cat.name}</p>
                         <p className="text-xs text-gray-400 font-semibold tracking-wide">/{cat.slug}</p>
                       </div>
                     </TableCell>
@@ -370,19 +370,19 @@ export function CategoryClient({ initialCategories, initialTree, searchParams }:
 
         {/* Footer / Pagination */}
         {finalCategories?.meta && (
-          <div className="p-6 bg-[#F9F9FB]/50 flex items-center justify-between border-t border-[#F1F4F9]">
-            <p className="text-sm text-gray-400 font-bold tracking-wide">
+          <div className="px-4 py-3 bg-[#F9F9FB]/50 flex items-center justify-between border-t border-[#F1F4F9]">
+            <p className="text-xs md:text-sm text-gray-400 font-bold tracking-wide">
               Hiển thị {finalCategories.data.length} trên {finalCategories.meta.total} chuyên mục
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <Button 
                 variant="outline" 
                 size="icon" 
-                className="rounded-xl w-10 h-10 disabled:opacity-30"
+                className="rounded-xl w-8 h-8 disabled:opacity-30"
                 disabled={page <= 1}
                 onClick={() => setPage(p => p - 1)}
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft className="w-4 h-4" />
               </Button>
               <div className="flex items-center gap-1">
                 {Array.from({ length: finalCategories.meta.totalPages }, (_, i) => i + 1).map((p) => (
@@ -390,7 +390,7 @@ export function CategoryClient({ initialCategories, initialTree, searchParams }:
                     key={p}
                     variant={page === p ? "primary" : "ghost"} 
                     size="icon" 
-                    className="rounded-xl w-10 h-10"
+                    className="rounded-xl w-8 h-8"
                     onClick={() => setPage(p)}
                   >
                     {p}
@@ -400,11 +400,11 @@ export function CategoryClient({ initialCategories, initialTree, searchParams }:
               <Button 
                 variant="outline" 
                 size="icon" 
-                className="rounded-xl w-10 h-10 disabled:opacity-30"
+                className="rounded-xl w-8 h-8 disabled:opacity-30"
                 disabled={page >= finalCategories.meta.totalPages}
                 onClick={() => setPage(p => p + 1)}
               >
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight className="w-4 h-4" />
               </Button>
             </div>
           </div>

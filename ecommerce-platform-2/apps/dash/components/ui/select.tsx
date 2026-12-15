@@ -10,16 +10,16 @@ export interface SelectProps
 const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
   ({ className, children, label, ...props }, ref) => {
     return (
-      <div className="space-y-2 w-full">
+      <div className="space-y-1.5 w-full">
         {label && (
-          <label className="text-sm font-bold text-[#202224]">
+          <label className="text-xs font-bold text-[#202224]">
             {label}
           </label>
         )}
         <div className="relative">
           <select
             className={cn(
-              "flex h-11 w-full appearance-none rounded-xl border border-[#D5D5D5] bg-white px-4 py-2 text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#4880FF] focus:border-transparent disabled:cursor-not-allowed disabled:opacity-50",
+              "flex h-10 w-full appearance-none rounded-xl border border-[#D5D5D5] bg-white px-3.5 py-2 text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[#4880FF] focus:border-transparent disabled:cursor-not-allowed disabled:opacity-50",
               className
             )}
             ref={ref}

@@ -10,14 +10,14 @@ interface AddressItemProps {
 
 const AddressItem: React.FC<AddressItemProps> = ({ address, onEdit, onDelete, onSetDefault }) => {
   return (
-    <div className={`p-6 rounded-2xl border transition-all duration-300 ${
+    <div className={`p-4 rounded-xl border transition-all duration-300 ${
       address.isDefault 
-        ? 'bg-primary/5 border-primary/20 shadow-lg shadow-primary/5' 
+        ? 'bg-primary/5 border-primary/20 shadow-md shadow-primary/5' 
         : 'bg-surface-container-lowest border-outline-variant/10 hover:border-primary/20'
     }`}>
-      <div className="flex justify-between items-start mb-4">
-        <div className="flex items-center gap-3">
-          <h4 className="font-black text-lg text-on-surface">{address.fullName}</h4>
+      <div className="flex justify-between items-start mb-3">
+        <div className="flex items-center gap-2.5">
+          <h4 className="font-black text-base text-on-surface">{address.fullName}</h4>
           {address.isDefault && (
             <span className="px-2.5 py-0.5 bg-primary text-white text-[10px] font-black uppercase tracking-widest rounded-md">
               Mặc định
@@ -61,7 +61,7 @@ const AddressItem: React.FC<AddressItemProps> = ({ address, onEdit, onDelete, on
       {!address.isDefault && (
         <button 
           onClick={() => onSetDefault(address.id)}
-          className="mt-6 w-full py-2.5 rounded-xl border border-outline-variant text-outline text-xs font-bold hover:bg-surface-container hover:text-on-surface transition-all uppercase tracking-widest"
+          className="mt-4 w-full py-2 rounded-xl border border-outline-variant text-outline text-xs font-bold hover:bg-surface-container hover:text-on-surface transition-all uppercase tracking-widest"
         >
           Thiết lập mặc định
         </button>

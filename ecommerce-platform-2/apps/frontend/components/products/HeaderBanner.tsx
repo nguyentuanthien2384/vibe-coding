@@ -17,7 +17,7 @@ export const HeaderBanner = ({ banner }: HeaderBannerProps) => {
     : 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1200&auto=format&fit=crop';
 
   const content = (
-    <div className="relative w-full h-[300px] md:h-[400px] overflow-hidden rounded-3xl mb-12 group">
+    <div className="relative w-full h-[150px] md:h-[180px] overflow-hidden rounded-2xl mb-5 group">
       <Image
         src={imageUrl}
         alt={title}
@@ -25,11 +25,11 @@ export const HeaderBanner = ({ banner }: HeaderBannerProps) => {
         className="object-cover transition-transform duration-700 group-hover:scale-105"
         priority
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent flex flex-col justify-center p-12 md:p-24">
-        <h1 className="text-4xl md:text-6xl font-black text-white mb-4 leading-tight">
+      <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-transparent flex flex-col justify-center p-6 md:px-10 md:py-8">
+        <h1 className="text-2xl md:text-3xl font-black text-white mb-1.5 leading-tight">
           {title}
         </h1>
-        <p className="text-lg md:text-xl text-white/90 max-w-xl">
+        <p className="text-xs md:text-sm text-white/90 max-w-lg line-clamp-2">
           {subtitle}
         </p>
       </div>

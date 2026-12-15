@@ -64,15 +64,15 @@ export const PaymentSettingsForm = ({ registerSave }: PaymentSettingsFormProps) 
 
   return (
     <div className="max-w-4xl animate-in fade-in duration-500">
-      <div className="bg-white p-8 rounded-3xl border border-[#E0E0E0] shadow-sm space-y-6">
+      <div className="bg-white p-5 rounded-2xl border border-[#E0E0E0] shadow-sm space-y-4">
         <div>
-          <h3 className="text-xl font-bold text-[#202224]">Cấu hình Tài khoản Ngân hàng</h3>
-          <p className="text-[#202224] opacity-60 text-sm mt-1">
+          <h3 className="text-lg font-bold text-[#202224]">Cấu hình Tài khoản Ngân hàng</h3>
+          <p className="text-[#202224] opacity-60 text-xs md:text-sm mt-0.5">
             Thiết lập thông tin tài khoản nhận tiền để tạo mã QR Code thanh toán tự động.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
             <label className="text-sm font-bold text-[#202224]">
               Mã Ngân hàng (VietQR ID) <span className="text-red-500">*</span>
@@ -103,7 +103,7 @@ export const PaymentSettingsForm = ({ registerSave }: PaymentSettingsFormProps) 
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
             <label className="text-sm font-bold text-[#202224]">
               Tên chủ tài khoản <span className="text-red-500">*</span>
@@ -123,7 +123,7 @@ export const PaymentSettingsForm = ({ registerSave }: PaymentSettingsFormProps) 
             </label>
             <select
               {...register("bank_template")}
-              className="w-full h-11 px-4 rounded-xl border border-[#E0E0E0] bg-white text-sm text-[#202224] focus:outline-none focus:border-[#ff8c42] transition-colors"
+              className="w-full h-10 px-3.5 rounded-xl border border-[#E0E0E0] bg-white text-sm text-[#202224] focus:outline-none focus:border-[#ff8c42] transition-colors"
             >
               <option value="compact">Compact (Nhỏ gọn)</option>
               <option value="compact2">Compact 2 (Đầy đủ thông tin)</option>

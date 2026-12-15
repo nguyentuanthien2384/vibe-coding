@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <main className="flex-grow flex items-center justify-center px-4 py-16 relative overflow-hidden">
+    <main className="flex-grow flex items-center justify-center px-4 py-6 md:py-8 relative overflow-hidden">
       {/* Visual Decoration (Editorial Style) */}
       <div className="fixed top-20 left-0 -z-10 opacity-10 pointer-events-none hidden lg:block">
         <div className="text-[20rem] font-extrabold tracking-tighter text-blue-600 leading-none select-none">

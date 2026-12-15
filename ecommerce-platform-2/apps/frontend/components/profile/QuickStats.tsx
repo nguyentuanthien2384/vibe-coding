@@ -20,15 +20,15 @@ const QuickStats: React.FC<QuickStatsProps> = ({ orderCount, points, vouchers })
   };
 
   return (
-    <section className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+    <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
       {stats.map((stat) => (
         <div 
           key={stat.label}
-          className={`${colorMap[stat.color as keyof typeof colorMap]} rounded-3xl p-6 border flex flex-col items-center text-center`}
+          className={`${colorMap[stat.color as keyof typeof colorMap]} rounded-2xl p-4 border flex flex-col items-center text-center`}
         >
 
-          <span className="text-3xl font-extrabold mb-1">{stat.value}</span>
-          <span className="text-sm font-bold text-outline uppercase tracking-wider">{stat.label}</span>
+          <span className="text-2xl font-extrabold mb-0.5">{stat.value}</span>
+          <span className="text-xs font-bold text-outline uppercase tracking-wider">{stat.label}</span>
         </div>
       ))}
     </section>

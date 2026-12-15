@@ -87,8 +87,8 @@ const CartItem: React.FC<CartItemProps> = ({
   onRemove,
 }) => {
   return (
-    <div className={`flex items-start gap-4 ${isUpdating ? "opacity-50" : ""}`}>
-      <div className="w-24 h-24 bg-surface-container-low rounded-xl overflow-hidden flex-shrink-0 relative">
+    <div className={`flex items-start gap-3 ${isUpdating ? "opacity-50" : ""}`}>
+      <div className="w-16 h-16 bg-surface-container-low rounded-xl overflow-hidden flex-shrink-0 relative">
         <Image
           src={item.thumbnail.url}
           alt={item.thumbnail.altText}
@@ -96,19 +96,19 @@ const CartItem: React.FC<CartItemProps> = ({
           className="object-cover"
         />
       </div>
-      <div className="flex-1 flex flex-col justify-between h-24">
+      <div className="flex-1 flex flex-col justify-between h-16">
         <div>
           <h3 className="text-sm font-bold text-on-surface line-clamp-1">
             {item.name}
           </h3>
-          <p className="text-tertiary font-bold mt-1">
+          <p className="text-tertiary text-sm font-bold mt-0.5">
             {new Intl.NumberFormat("vi-VN", {
               style: "currency",
               currency: "VND",
             }).format(item.price)}
           </p>
         </div>
-        <div className="flex items-center justify-between mt-2">
+        <div className="flex items-center justify-between mt-1">
           <QuantitySelector
             value={item.quantity}
             max={item.maxStock ?? 99}
@@ -138,9 +138,9 @@ const CartSummaryFooter: React.FC<CartSummaryFooterProps> = ({
   isCheckingOut = false,
 }) => {
   return (
-    <footer className="p-6 border-t border-surface-variant bg-white/90 backdrop-blur-md space-y-4 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
-      <div className="space-y-2">
-        <div className="flex justify-between items-center text-sm">
+    <footer className="p-4 border-t border-surface-variant bg-white/90 backdrop-blur-md space-y-3 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+      <div className="space-y-1.5">
+        <div className="flex justify-between items-center text-xs sm:text-sm">
           <span className="text-outline">Tạm tính</span>
           <span className="font-medium text-on-surface">
             {new Intl.NumberFormat("vi-VN", {
@@ -149,7 +149,7 @@ const CartSummaryFooter: React.FC<CartSummaryFooterProps> = ({
             }).format(subtotal)}
           </span>
         </div>
-        <div className="flex justify-between items-center text-sm">
+        <div className="flex justify-between items-center text-xs sm:text-sm">
           <span className="text-outline">Phí giao hàng</span>
           {shippingFee === 0 ? (
             <span className="font-medium text-on-surface-variant">Tính khi thanh toán</span>
@@ -163,9 +163,9 @@ const CartSummaryFooter: React.FC<CartSummaryFooterProps> = ({
           )}
         </div>
       </div>
-      <div className="pt-2 flex justify-between items-center">
-        <span className="text-lg font-medium text-on-surface">Tổng cộng</span>
-        <span className="text-2xl font-extrabold text-primary tracking-tight">
+      <div className="pt-1 flex justify-between items-center">
+        <span className="text-sm sm:text-base font-medium text-on-surface">Tổng cộng</span>
+        <span className="text-lg font-extrabold text-primary tracking-tight">
           {new Intl.NumberFormat("vi-VN", {
             style: "currency",
             currency: "VND",
@@ -175,7 +175,7 @@ const CartSummaryFooter: React.FC<CartSummaryFooterProps> = ({
       <button
         onClick={onCheckout}
         disabled={isCheckingOut}
-        className="w-full bg-primary hover:bg-primary-container text-white py-4 rounded-full font-bold uppercase tracking-widest text-sm transition-all active:scale-[0.98] shadow-lg shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full bg-primary hover:bg-primary-container text-white py-3 rounded-full font-bold uppercase tracking-widest text-xs transition-all active:scale-[0.98] shadow-lg shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {isCheckingOut ? "Đang xử lý..." : "Thanh Toán"}
       </button>
@@ -211,17 +211,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         onClick={onClose}
       />
       <aside
-        className={`fixed right-0 top-0 bottom-0 z-50 w-full max-w-md h-screen bg-white shadow-2xl flex flex-col transform transition-transform duration-300 ease-in-out ${
+        className={`fixed right-0 top-0 bottom-0 z-50 w-full max-w-sm h-screen bg-white shadow-2xl flex flex-col transform transition-transform duration-300 ease-in-out ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        <header className="p-6 border-b border-surface-variant flex items-center justify-between">
-          <h2 className="text-xl font-bold text-on-surface tracking-tight">
+        <header className="px-5 py-4 border-b border-surface-variant flex items-center justify-between">
+          <h2 className="text-lg font-bold text-on-surface tracking-tight">
             Giỏ hàng của bạn
           </h2>
           <button
             onClick={onClose}
-            className="p-2 text-outline hover:text-on-surface hover:bg-surface-container-low rounded-full transition-colors group"
+            className="p-1.5 text-outline hover:text-on-surface hover:bg-surface-container-low rounded-full transition-colors group"
           >
             <span className="material-symbols-outlined block group-active:scale-90 duration-200">
               close
@@ -229,7 +229,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           </button>
         </header>
 
-        <div className="flex-1 p-6 overflow-y-auto space-y-8 flex flex-col">
+        <div className="flex-1 p-5 overflow-y-auto space-y-4 flex flex-col">
           {items.length > 0 ? (
             items.map((item) => (
               <CartItem

@@ -110,7 +110,7 @@ const AddressContainer: React.FC = () => {
   }
 
   return (
-    <div className="flex-1 max-w-7xl mx-auto px-8 py-12 flex flex-col md:flex-row gap-8">
+    <div className="flex-1 max-w-7xl mx-auto px-4 lg:px-6 py-6 flex flex-col md:flex-row gap-6">
       <ProfileSidebar 
         userName={authUser?.fullName || ''} 
         onLogout={handleLogout} 
@@ -118,24 +118,24 @@ const AddressContainer: React.FC = () => {
         activeTab="address" 
       />
 
-      <div className="w-full md:w-3/4 flex flex-col gap-8">
-        <section className="flex flex-col gap-6">
-          <div className="flex justify-between items-center px-2">
+      <div className="flex-1 min-w-0 flex flex-col gap-5">
+        <section className="flex flex-col gap-4">
+          <div className="flex flex-wrap justify-between items-center gap-3 px-1">
             <div>
-              <h2 className="text-3xl font-black text-on-surface tracking-tight">Địa chỉ nhận hàng</h2>
-              <p className="text-outline font-medium mt-1">Quản lý các địa chỉ giao hàng của bạn</p>
+              <h2 className="text-xl md:text-2xl font-black text-on-surface tracking-tight">Địa chỉ nhận hàng</h2>
+              <p className="text-xs md:text-sm text-outline font-medium mt-0.5">Quản lý các địa chỉ giao hàng của bạn</p>
             </div>
             <button 
               onClick={openAddModal}
-              className="flex items-center gap-2 px-6 py-3.5 bg-primary text-white rounded-2xl font-black hover:shadow-xl hover:shadow-primary/20 transition-all uppercase tracking-widest text-sm"
+              className="flex items-center gap-1.5 px-4 py-2 bg-primary text-white rounded-xl font-bold hover:shadow-lg hover:shadow-primary/20 transition-all uppercase tracking-wider text-xs"
             >
-              <span className="material-symbols-outlined text-xl">add</span>
+              <span className="material-symbols-outlined text-lg">add</span>
               Thêm địa chỉ mới
             </button>
           </div>
 
           {addresses.length > 0 ? (
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
               {addresses.map(address => (
                 <AddressItem 
                   key={address.id} 

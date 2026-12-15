@@ -127,18 +127,18 @@ export function StaffDetailClient({ staffId }: StaffDetailClientProps) {
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <Link href="/staff">
             <Button variant="outline" size="icon" className="rounded-xl border-[#F1F4F9] hover:bg-[#F1F4F9]">
-              <ArrowLeft className="w-5 h-5 text-gray-500" />
+              <ArrowLeft className="w-4 h-4 text-gray-500" />
             </Button>
           </Link>
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-extrabold tracking-tight text-[#202224]">{staff.fullName}</h1>
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#202224]">{staff.fullName}</h1>
               <Badge variant={staff.isActive ? "success" : "danger"}>
                 {staff.isActive ? "Đang hoạt động" : "Bị khóa"}
               </Badge>
@@ -171,18 +171,18 @@ export function StaffDetailClient({ staffId }: StaffDetailClientProps) {
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Main Column */}
-        <div className="lg:col-span-2 space-y-8">
+        <div className="lg:col-span-2 space-y-5">
           {/* Activity History Card */}
-          <div className="bg-white rounded-[24px] border border-[#F1F4F9] shadow-sm overflow-hidden">
-            <div className="p-6 border-b border-[#F1F4F9] flex items-center justify-between">
+          <div className="bg-white rounded-2xl border border-[#F1F4F9] shadow-sm overflow-hidden">
+            <div className="p-4 border-b border-[#F1F4F9] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Activity className="w-5 h-5 text-[#4880FF]" />
-                <h3 className="text-lg font-bold text-[#202224]">Hoạt động gần đây</h3>
+                <Activity className="w-4 h-4 text-[#4880FF]" />
+                <h3 className="text-base font-bold text-[#202224]">Hoạt động gần đây</h3>
               </div>
             </div>
-            <div className="p-6">
+            <div className="p-5">
               {activities.length > 0 ? (
                 <div className="space-y-6">
                   {activities.map((activity: any, index: number) => (
@@ -209,14 +209,14 @@ export function StaffDetailClient({ staffId }: StaffDetailClientProps) {
           </div>
 
           {/* Current Permissions Card */}
-          <div className="bg-white rounded-[24px] border border-[#F1F4F9] shadow-sm overflow-hidden">
-            <div className="p-6 border-b border-[#F1F4F9] flex items-center justify-between">
+          <div className="bg-white rounded-2xl border border-[#F1F4F9] shadow-sm overflow-hidden">
+            <div className="p-4 border-b border-[#F1F4F9] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Shield className="w-5 h-5 text-[#4880FF]" />
-                <h3 className="text-lg font-bold text-[#202224]">Quyền hạn sở hữu</h3>
+                <Shield className="w-4 h-4 text-[#4880FF]" />
+                <h3 className="text-base font-bold text-[#202224]">Quyền hạn sở hữu</h3>
               </div>
             </div>
-            <div className="p-6">
+            <div className="p-5">
               <div className="flex flex-wrap gap-2">
                 {calculatedPermissions.map((perm) => (
                   <Badge key={perm} variant="neutral" className="py-2 px-4 rounded-xl border border-[#F1F4F9] font-bold text-[#4880FF] bg-[#4880FF08]">
@@ -229,15 +229,15 @@ export function StaffDetailClient({ staffId }: StaffDetailClientProps) {
         </div>
 
         {/* Side Column */}
-        <div className="space-y-8">
+        <div className="space-y-5">
           {/* Profile Card */}
-          <div className="bg-white rounded-[24px] border border-[#F1F4F9] shadow-sm overflow-hidden">
-            <div className="p-8 flex flex-col items-center text-center border-b border-[#F1F4F9]">
-              <div className="relative mb-4">
+          <div className="bg-white rounded-2xl border border-[#F1F4F9] shadow-sm overflow-hidden">
+            <div className="p-5 flex flex-col items-center text-center border-b border-[#F1F4F9]">
+              <div className="relative mb-3">
                 <img
                   src={`https://ui-avatars.com/api/?name=${encodeURIComponent(staff.fullName)}&background=random&color=fff`}
                   alt={staff.fullName}
-                  className="w-24 h-24 rounded-full border-4 border-white shadow-lg"
+                  className="w-16 h-16 rounded-full border-4 border-white shadow-md"
                 />
                 <div
                   className={cn(

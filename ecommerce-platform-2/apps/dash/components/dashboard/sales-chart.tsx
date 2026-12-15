@@ -19,16 +19,16 @@ export function SalesChart({ data = [] }: { data: { name: string; sales: number 
   }, []);
 
   return (
-    <div className="bg-white p-8 rounded-2xl border border-[#E0E0E0] w-full">
-      <div className="flex items-center justify-between mb-8">
-        <h2 className="text-[24px] font-bold text-[#202224]">Sales Details</h2>
-        <span className="bg-[#FCFDFD] border border-[#D5D5D5] rounded-lg px-4 py-2 text-[14px] font-semibold text-[#202224]">
+    <div className="bg-white p-5 rounded-xl border border-[#E0E0E0] w-full">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-lg font-bold text-[#202224]">Sales Details</h2>
+        <span className="bg-[#FCFDFD] border border-[#D5D5D5] rounded-lg px-3 py-1.5 text-xs font-semibold text-[#202224]">
           12 ngày gần nhất
         </span>
       </div>
-      <div className="h-[350px] w-full min-w-0">
+      <div className="h-[280px] w-full min-w-0">
         {isMounted ? (
-          <ResponsiveContainer width="100%" height={350} minWidth={0}>
+          <ResponsiveContainer width="100%" height={280} minWidth={0}>
             <AreaChart
               data={data}
               margin={{

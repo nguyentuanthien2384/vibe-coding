@@ -13,20 +13,20 @@ const CustomerInfoForm: React.FC = () => {
   const isNewAddress = selectedAddressId === 'new';
 
   return (
-    <section className="bg-surface-container-lowest p-8 md:p-10 rounded-3xl shadow-sm border border-outline-variant/10">
-      <div className="flex items-center gap-4 mb-8">
-        <div className="w-12 h-12 rounded-2xl bg-secondary/10 flex items-center justify-center">
-          <span className="material-symbols-outlined text-secondary text-2xl">local_shipping</span>
+    <section className="bg-surface-container-lowest p-5 md:p-6 rounded-2xl shadow-sm border border-outline-variant/10">
+      <div className="flex items-center gap-3 mb-4">
+        <div className="w-9 h-9 rounded-xl bg-secondary/10 flex items-center justify-center">
+          <span className="material-symbols-outlined text-secondary text-xl">local_shipping</span>
         </div>
         <div>
-          <h2 className="text-2xl font-black text-on-surface tracking-tight">Thông tin giao hàng</h2>
-          <p className="text-sm text-outline font-medium">Nhập thông tin nhận hàng của bạn</p>
+          <h2 className="text-base md:text-lg font-black text-on-surface tracking-tight">Thông tin giao hàng</h2>
+          <p className="text-xs text-outline font-medium">Nhập thông tin nhận hàng của bạn</p>
         </div>
       </div>
 
       <AddressSelector />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <InputGroup
           label="Họ và tên"
           placeholder="Nguyễn Văn A"
@@ -67,9 +67,9 @@ const CustomerInfoForm: React.FC = () => {
       </div>
 
       {!isNewAddress && (
-        <div className="mt-6 p-4 bg-primary/5 rounded-2xl border border-primary/10 flex items-center gap-3">
-          <span className="material-symbols-outlined text-primary text-xl">info</span>
-          <p className="text-xs font-bold text-primary/80">Bạn đang sử dụng địa chỉ đã lưu. Để thay đổi, vui lòng chọn "Sử dụng địa chỉ khác" hoặc chỉnh sửa trong trang cá nhân.</p>
+        <div className="mt-4 p-3 bg-primary/5 rounded-xl border border-primary/10 flex items-center gap-2.5">
+          <span className="material-symbols-outlined text-primary text-lg">info</span>
+          <p className="text-xs font-bold text-primary/80">Bạn đang sử dụng địa chỉ đã lưu. Để thay đổi, vui lòng chọn &ldquo;Sử dụng địa chỉ khác&rdquo; hoặc chỉnh sửa trong trang cá nhân.</p>
         </div>
       )}
     </section>

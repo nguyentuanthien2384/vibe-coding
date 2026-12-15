@@ -119,7 +119,7 @@ export const SettingsClient = () => {
   }
 
   return (
-    <div className="flex-1 space-y-4 p-8 pt-6">
+    <div className="flex-1 space-y-5">
       <SettingsHeader onSave={handleSave} isSaving={isSaving} />
       
       <SettingsTabs 
@@ -127,7 +127,7 @@ export const SettingsClient = () => {
         onChange={handleTabChange} 
       />
 
-      <div className="mt-8">
+      <div className="mt-4">
         {renderContent()}
       </div>
     </div>

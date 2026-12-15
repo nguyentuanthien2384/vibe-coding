@@ -26,9 +26,9 @@ export const ProductGallery = ({
   }, [allImages]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3">
       {/* Main Image Container */}
-      <div className="relative group overflow-hidden rounded-[2rem] bg-surface-container-low aspect-square shadow-sm">
+      <div className="relative group overflow-hidden rounded-2xl bg-surface-container-low aspect-square max-h-[420px] w-full shadow-sm">
         <Image
           src={activeImage}
           alt="Product Image"
@@ -40,13 +40,13 @@ export const ProductGallery = ({
 
       {/* Thumbnails */}
       {allImages.length > 1 && (
-        <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
+        <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-hide">
           {allImages.map((img, idx) => (
             <button
               type="button"
               key={img}
               onClick={() => setActiveImage(img)}
-              className={`relative w-24 h-24 flex-shrink-0 rounded-2xl overflow-hidden bg-surface-container-low transition-all duration-300 ${
+              className={`relative w-16 h-16 flex-shrink-0 rounded-xl overflow-hidden bg-surface-container-low transition-all duration-300 ${
                 activeImage === img
                   ? 'border-2 border-secondary scale-95 shadow-md'
                   : 'grayscale hover:grayscale-0 hover:scale-105 opacity-70 hover:opacity-100'

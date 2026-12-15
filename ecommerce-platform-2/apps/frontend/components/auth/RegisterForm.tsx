@@ -28,7 +28,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSubmit, isLoading }) => {
   };
 
   return (
-    <form className="space-y-5" onSubmit={handleSubmit}>
+    <form className="space-y-3.5" onSubmit={handleSubmit}>
       <InputGroup
         label="Họ và tên"
         name="fullName"
@@ -74,14 +74,14 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSubmit, isLoading }) => {
         required
       />
 
-      <div className="flex items-start gap-3 py-2">
+      <div className="flex items-start gap-2.5 py-1">
         <input
-          className="mt-1 rounded border-outline-variant text-primary focus:ring-primary"
+          className="mt-0.5 rounded border-outline-variant text-primary focus:ring-primary"
           id="terms"
           type="checkbox"
           required
         />
-        <label className="text-sm text-on-surface-variant leading-relaxed" htmlFor="terms">
+        <label className="text-xs text-on-surface-variant leading-relaxed" htmlFor="terms">
           Tôi đồng ý với các{' '}
           <span className="text-secondary font-medium cursor-pointer">Điều khoản dịch vụ</span> và{' '}
           <span className="text-secondary font-medium cursor-pointer">Chính sách bảo mật</span> của TechBite.
@@ -89,7 +89,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSubmit, isLoading }) => {
       </div>
 
       <button
-        className="w-full py-4 px-6 rounded-full bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold text-lg shadow-[0_12px_24px_-6px_rgba(151,52,0,0.3)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 mt-4 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full py-2.5 px-5 rounded-full bg-gradient-to-r from-primary to-primary-container text-on-primary font-bold text-sm shadow-[0_12px_24px_-6px_rgba(151,52,0,0.3)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
         type="submit"
         disabled={isLoading}
       >

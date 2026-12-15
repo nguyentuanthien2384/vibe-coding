@@ -11,8 +11,8 @@ const CouponSection: React.FC = () => {
   } = useCheckout();
 
   return (
-    <div className="mb-6 pt-6 border-t border-outline-variant/10">
-      <label className="block text-sm font-bold text-on-surface-variant uppercase tracking-wider mb-2">
+    <div className="mb-4 pt-4 border-t border-outline-variant/10">
+      <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-2">
         Mã giảm giá
       </label>
       <div className="flex gap-2 mb-3">

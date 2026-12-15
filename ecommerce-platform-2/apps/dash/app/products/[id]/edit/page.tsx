@@ -12,10 +12,10 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
 
   return (
     <PermissionGuard permission="MANAGE_PRODUCTS">
-      <div className="space-y-8">
+      <div className="space-y-5">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#202224]">Chỉnh sửa sản phẩm</h1>
-          <p className="text-sm text-gray-500 font-semibold mt-1">Cập nhật các thông tin chi tiết của sản phẩm</p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#202224]">Chỉnh sửa sản phẩm</h1>
+          <p className="text-xs md:text-sm text-gray-500 font-semibold mt-0.5">Cập nhật các thông tin chi tiết của sản phẩm</p>
         </div>
         
         <ProductForm mode="edit" productId={id} />

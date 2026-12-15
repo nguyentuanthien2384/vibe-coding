@@ -52,11 +52,11 @@ const PointsRedemptionSection: React.FC = () => {
   if (userPoints <= 0) return null;
 
   return (
-    <div className="bg-surface-container-lowest p-6 rounded-2xl shadow-sm border border-outline-variant/10">
-      <div className="flex items-center justify-between mb-4">
+    <div className="bg-surface-container-lowest p-5 rounded-2xl shadow-sm border border-outline-variant/10">
+      <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-[#ff8c42]">stars</span>
-          <h3 className="text-base font-bold text-on-surface">Điểm tích lũy</h3>
+          <span className="material-symbols-outlined text-[#ff8c42] text-xl">stars</span>
+          <h3 className="text-sm font-bold text-on-surface">Điểm tích lũy</h3>
         </div>
         <label className="relative inline-flex items-center cursor-pointer">
           <input 
@@ -69,15 +69,15 @@ const PointsRedemptionSection: React.FC = () => {
         </label>
       </div>
 
-      <p className="text-sm text-on-surface-variant font-medium mb-4">
+      <p className="text-xs sm:text-sm text-on-surface-variant font-medium mb-3">
         Bạn đang có <span className="text-[#ff8c42] font-bold">{userPoints.toLocaleString('vi-VN')}</span> điểm 
         (tương đương <span className="font-bold">{(userPoints * pointToCurrencyRate).toLocaleString('vi-VN')}đ</span>)
       </p>
 
       {isUsingPoints && (
-        <div className="space-y-3 pt-3 border-t border-dashed border-outline-variant/30">
+        <div className="space-y-2.5 pt-3 border-t border-dashed border-outline-variant/30">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-on-surface-variant font-medium">Số điểm sử dụng</span>
+            <span className="text-xs text-on-surface-variant font-medium">Số điểm sử dụng</span>
             <span className="text-xs text-[#A63D40] font-bold">Tối đa ({maxPointsUsagePercentage}%): {maxPointsAllowed.toLocaleString('vi-VN')}</span>
           </div>
           <div className="relative">
@@ -85,16 +85,16 @@ const PointsRedemptionSection: React.FC = () => {
               type="number" 
               value={pointsToUse || ''} 
               onChange={handlePointsChange}
-              className="w-full px-4 py-3 bg-surface-container-high rounded-xl border-none ring-0 focus:ring-2 focus:ring-[#ff8c42]/20 focus:bg-surface-container-lowest transition-all duration-300 outline-none placeholder:text-outline font-bold text-on-surface"
+              className="w-full px-3.5 py-2 text-sm bg-surface-container-high rounded-xl border-none ring-0 focus:ring-2 focus:ring-[#ff8c42]/20 focus:bg-surface-container-lowest transition-all duration-300 outline-none placeholder:text-outline font-bold text-on-surface"
               placeholder="Nhập số điểm"
               max={maxPointsAllowed}
               min={0}
             />
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-on-surface-variant">
+            <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-on-surface-variant">
               điểm
             </span>
           </div>
-          <div className="flex justify-between items-center text-sm">
+          <div className="flex justify-between items-center text-xs sm:text-sm">
             <span className="text-on-surface-variant font-medium">Giá trị giảm trừ:</span>
             <span className="font-bold text-[#A63D40]">-{(pointsToUse * pointToCurrencyRate).toLocaleString('vi-VN')}đ</span>
           </div>

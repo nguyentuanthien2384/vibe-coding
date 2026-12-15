@@ -17,9 +17,9 @@ const CheckoutContent = () => {
   const { placeOrder, isSubmitting, pricing } = useCheckout();
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* Left Column: Information Cards */}
-      <div className="lg:col-span-8 space-y-8">
+      <div className="lg:col-span-8 space-y-5">
         <CustomerInfoForm />
         <ShippingMethodSelector />
         <OrderNotesInput />
@@ -27,13 +27,13 @@ const CheckoutContent = () => {
       </div>
 
       {/* Right Column: Summary & Payment */}
-      <aside className="lg:col-span-4 sticky top-28 space-y-8">
+      <aside className="lg:col-span-4 sticky top-20 space-y-5">
         {/* Points Redemption */}
         <PointsRedemptionSection />
 
         {/* Order Summary Card */}
-        <section className="bg-surface-container-lowest p-8 rounded-3xl shadow-sm">
-          <h2 className="text-xl font-bold mb-8">Order Summary</h2>
+        <section className="bg-surface-container-lowest p-5 rounded-2xl shadow-sm">
+          <h2 className="text-base font-bold mb-4">Order Summary</h2>
           <OrderSummaryMiniCart />
           <CouponSection />
           <PricingBreakdown />
@@ -41,10 +41,10 @@ const CheckoutContent = () => {
 
         <PaymentMethodSelector />
 
-        <div className="space-y-6">
+        <div className="space-y-3">
           <Button 
             variant="primary" 
-            className="w-full bg-[#ff8c42] hover:bg-[#c04400] text-white py-5 rounded-full text-lg font-bold shadow-lg shadow-orange-200/50 disabled:opacity-50"
+            className="w-full bg-[#ff8c42] hover:bg-[#c04400] text-white py-3 rounded-full text-sm font-bold shadow-lg shadow-orange-200/50 disabled:opacity-50"
             onClick={placeOrder}
             disabled={isSubmitting}
           >

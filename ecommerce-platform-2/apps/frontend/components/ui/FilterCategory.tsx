@@ -43,9 +43,7 @@ export const FilterCategory = ({
               className="w-4 h-4 rounded-full border-outline-variant text-primary focus:ring-primary/20 cursor-pointer"
             />
             <span
-              className={`transition-colors flex items-center gap-1.5 ${
-                depth > 0 ? 'text-sm' : ''
-              } ${
+              className={`transition-colors flex items-center gap-1.5 text-sm ${
                 isSelected
                   ? 'text-primary font-bold'
                   : 'text-on-surface group-hover:text-primary font-medium'
@@ -70,9 +68,9 @@ export const FilterCategory = ({
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <h3 className="font-bold text-on-surface text-lg">Danh mục</h3>
-      <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2">
+      <h3 className="font-bold text-on-surface text-sm">Danh mục</h3>
+      <div className="flex flex-col gap-1.5">
         <label className="flex items-center justify-between cursor-pointer group">
           <div className="flex items-center gap-3">
             <input
@@ -82,7 +80,7 @@ export const FilterCategory = ({
               className="w-4 h-4 rounded-full border-outline-variant text-primary focus:ring-primary/20 cursor-pointer"
             />
             <span
-              className={`transition-colors flex items-center gap-1.5 ${
+              className={`transition-colors flex items-center gap-1.5 text-sm ${
                 selectedCategoryId === null
                   ? 'text-primary font-bold'
                   : 'text-on-surface group-hover:text-primary font-medium'
