@@ -44,7 +44,7 @@ export default async function CategoryPage(props: { searchParams: Promise<any> }
   ]);
 
   return (
-    <PermissionGuard permissions={['MANAGE_CATEGORIES']}>
+    <PermissionGuard permissions={['VIEW_CATEGORIES', 'MANAGE_CATEGORIES']}>
       <CategoryClient 
         initialCategories={initialCategories} 
         initialTree={initialTree}

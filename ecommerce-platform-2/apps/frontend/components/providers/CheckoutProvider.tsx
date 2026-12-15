@@ -102,6 +102,7 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({
   const [selectedAddressId, setSelectedAddressId] = useState<
     number | 'new' | null
   >(null);
+  const prevSelectedAddressIdRef = useRef<number | 'new' | null>(null);
 
   const [isUsingPoints, setIsUsingPoints] = useState(false);
   const [pointsToUse, setPointsToUse] = useState(0);
@@ -201,6 +202,9 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [addresses, user, isAuthLoading]);
 
   useEffect(() => {
+    const prevSelected = prevSelectedAddressIdRef.current;
+    prevSelectedAddressIdRef.current = selectedAddressId;
+
     if (selectedAddressId && selectedAddressId !== 'new') {
       const addr = addresses.find((a) => a.id === selectedAddressId);
       if (addr) {
@@ -223,21 +227,25 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({
         });
       }
     } else if (selectedAddressId === 'new') {
+      const switchedFromSaved = prevSelected !== null && prevSelected !== 'new';
       setCustomerInfo((prev) => {
+        const nextFullName = prev.fullName || user?.fullName || '';
+        const nextEmail = prev.email || user?.email || '';
+        const nextPhone = prev.phone || user?.phone || '';
+        const nextAddress = switchedFromSaved ? '' : prev.address;
         if (
-          prev.address === '' &&
-          prev.fullName === (user?.fullName || prev.fullName) &&
-          prev.email === (user?.email || prev.email) &&
-          prev.phone === (user?.phone || prev.phone)
+          prev.fullName === nextFullName &&
+          prev.email === nextEmail &&
+          prev.phone === nextPhone &&
+          prev.address === nextAddress
         ) {
           return prev;
         }
         return {
-          ...prev,
-          fullName: user?.fullName || prev.fullName,
-          email: user?.email || prev.email,
-          phone: user?.phone || prev.phone,
-          address: '',
+          fullName: nextFullName,
+          email: nextEmail,
+          phone: nextPhone,
+          address: nextAddress,
         };
       });
     }

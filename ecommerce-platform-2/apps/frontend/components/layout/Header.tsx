@@ -18,8 +18,16 @@ interface HeaderProps {
   menu?: Array<{ label: string; url: string }>;
 }
 
+const DEFAULT_MENU: Array<{ label: string; url: string }> = [
+  { label: 'Trang chủ', url: '/' },
+  { label: 'Sản phẩm', url: '/products' },
+  { label: 'Bài viết', url: '/blog' },
+];
+
 export const Header = ({ siteName, logo, menu = [] }: HeaderProps) => {
   const displaySiteName = siteName || "TechBite";
+  const displayMenu = menu.length > 0 ? menu : DEFAULT_MENU;
+  const dashUrl = process.env.NEXT_PUBLIC_DASH_URL || 'http://localhost:3002';
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const router = useRouter();
   const { user, logout, isLoading: isAuthLoading } = useAuth();
@@ -73,10 +81,10 @@ export const Header = ({ siteName, logo, menu = [] }: HeaderProps) => {
           <div className="flex items-center gap-3 md:gap-4">
             {/* Desktop Menu */}
             <div className="hidden lg:flex items-center gap-6 mr-4">
-              {menu.map((item, index) => (
+              {displayMenu.map((item, index) => (
                 <Link 
                   key={index}
-                  className="text-slate-600 dark:text-slate-400 font-medium hover:text-blue-600 dark:hover:text-blue-400 transition-all" 
+                  className="text-slate-600 dark:text-slate-400 font-medium hover:text-blue-600 dark:hover:text-blue-400 transition-all whitespace-nowrap" 
                   href={item.url}
                 >
                   {item.label}
@@ -87,7 +95,16 @@ export const Header = ({ siteName, logo, menu = [] }: HeaderProps) => {
             {isAuthLoading ? (
               <div className="w-24 h-9 bg-surface-container-high animate-pulse rounded-full"></div>
             ) : user ? (
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3">
+                {(user.role === 'ADMIN' || user.role === 'STAFF') && (
+                  <a
+                    href={dashUrl}
+                    className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-secondary/10 text-secondary font-bold text-xs hover:bg-secondary hover:text-white transition-all whitespace-nowrap"
+                  >
+                    <span className="material-symbols-outlined text-base">admin_panel_settings</span>
+                    Quản trị
+                  </a>
+                )}
                 <Link 
                   href="/profile" 
                   className="hidden sm:flex items-center gap-2 px-4 py-2 hover:bg-surface-container-low rounded-full transition-all group"
@@ -141,7 +158,7 @@ export const Header = ({ siteName, logo, menu = [] }: HeaderProps) => {
               <SearchSuggest />
             </div>
             <div className="flex flex-col gap-2 mt-2">
-              {menu.map((item, index) => (
+              {displayMenu.map((item, index) => (
                 <Link 
                   key={index}
                   className="px-4 py-3 font-medium hover:bg-surface-container-low rounded-lg transition-colors border-b border-surface-variant/10" 
@@ -153,6 +170,15 @@ export const Header = ({ siteName, logo, menu = [] }: HeaderProps) => {
               
               {user ? (
                 <div className="flex flex-col gap-2">
+                  {(user.role === 'ADMIN' || user.role === 'STAFF') && (
+                    <a
+                      href={dashUrl}
+                      className="px-4 py-3 font-bold text-secondary hover:bg-secondary/5 rounded-lg transition-colors border-b border-surface-variant/10 flex items-center gap-3"
+                    >
+                      <span className="material-symbols-outlined">admin_panel_settings</span>
+                      Trang quản trị (Dashboard)
+                    </a>
+                  )}
                   <Link 
                     href="/profile" 
                     className="px-4 py-3 font-bold text-primary hover:bg-primary/5 rounded-lg transition-colors border-b border-surface-variant/10 flex items-center gap-3"

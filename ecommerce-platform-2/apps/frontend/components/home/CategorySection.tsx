@@ -22,6 +22,13 @@ const TEXT_COLOR_CYCLE = [
   'text-error',
 ];
 
+const HOVER_TEXT_COLOR_CYCLE = [
+  'group-hover:text-primary',
+  'group-hover:text-secondary',
+  'group-hover:text-tertiary',
+  'group-hover:text-error',
+];
+
 function resolveIcon(iconUrl: string | null): string {
   if (!iconUrl) return 'category';
   const decoded = iconUrl.replace(/^.*\//, '');
@@ -51,6 +58,8 @@ export const CategorySection = ({ categories }: CategorySectionProps) => {
           categories.map((category, idx) => {
             const bgColor = COLOR_CYCLE[idx % COLOR_CYCLE.length];
             const textColor = TEXT_COLOR_CYCLE[idx % TEXT_COLOR_CYCLE.length];
+            const hoverTextColor =
+              HOVER_TEXT_COLOR_CYCLE[idx % HOVER_TEXT_COLOR_CYCLE.length];
             const icon = resolveIcon(category.iconUrl);
 
             return (
@@ -78,7 +87,7 @@ export const CategorySection = ({ categories }: CategorySectionProps) => {
                     </span>
                   )}
                 </div>
-                <span className={`mt-4 font-bold text-on-surface transition-colors group-hover:${textColor}`}>
+                <span className={`mt-4 font-bold text-on-surface transition-colors ${hoverTextColor}`}>
                   {category.name}
                 </span>
               </Link>

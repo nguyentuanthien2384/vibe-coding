@@ -32,10 +32,9 @@ export const GeneralSettingsForm = ({ registerSave }: GeneralSettingsFormProps) 
     },
   });
 
-  // Đăng ký các trường ảnh để validation hoạt động
   useEffect(() => {
-    register("site_logo", { required: "Vui lòng upload Logo website" });
-    register("site_favicon", { required: "Vui lòng upload Favicon" });
+    register("site_logo");
+    register("site_favicon");
   }, [register]);
 
   useEffect(() => {
@@ -51,7 +50,7 @@ export const GeneralSettingsForm = ({ registerSave }: GeneralSettingsFormProps) 
   }, [settings, reset]);
 
   useEffect(() => {
-    if (registerSave) {
+    if (registerSave && !isLoading) {
       registerSave(async () => {
         const isValid = await trigger();
         if (!isValid) {
@@ -66,7 +65,7 @@ export const GeneralSettingsForm = ({ registerSave }: GeneralSettingsFormProps) 
         await updateSettings({ group: "general", settings: settingsPayload });
       });
     }
-  }, [registerSave, trigger, getValues, updateSettings]);
+  }, [registerSave, isLoading, trigger, getValues, updateSettings]);
 
   if (isLoading) {
     return <div className="p-8 text-center">Đang tải cấu hình...</div>;
@@ -79,23 +78,21 @@ export const GeneralSettingsForm = ({ registerSave }: GeneralSettingsFormProps) 
           <h3 className="text-xl font-bold text-[#202224]">Nhận diện thương hiệu</h3>
           
           <div className="space-y-4">
-            <label className="text-sm font-bold text-[#202224] block">Logo Website <span className="text-red-500">*</span></label>
+            <label className="text-sm font-bold text-[#202224] block">Logo Website</label>
             <ImageUpload 
               value={watch("site_logo")} 
               onChange={(url) => setValue("site_logo", url, { shouldValidate: true })} 
               endpoint="/dashboard/settings/upload"
             />
-            {errors.site_logo && <p className="text-xs text-red-500 font-bold">{errors.site_logo.message as string}</p>}
           </div>
 
           <div className="space-y-4">
-            <label className="text-sm font-bold text-[#202224] block">Favicon <span className="text-red-500">*</span></label>
+            <label className="text-sm font-bold text-[#202224] block">Favicon</label>
             <ImageUpload 
               value={watch("site_favicon")} 
               onChange={(url) => setValue("site_favicon", url, { shouldValidate: true })} 
               endpoint="/dashboard/settings/upload"
             />
-            {errors.site_favicon && <p className="text-xs text-red-500 font-bold">{errors.site_favicon.message as string}</p>}
           </div>
         </div>
 

@@ -48,7 +48,7 @@ export const SMTPSettingsForm = ({ registerSave }: SMTPSettingsFormProps) => {
   const hasMailPass = Boolean(settings?.has_mail_pass);
 
   useEffect(() => {
-    if (registerSave) {
+    if (registerSave && !isLoading) {
       registerSave(async () => {
         const isValid = await trigger();
         if (!isValid) {
@@ -65,7 +65,7 @@ export const SMTPSettingsForm = ({ registerSave }: SMTPSettingsFormProps) => {
         await updateSettings({ group: "email", settings: settingsPayload });
       });
     }
-  }, [registerSave, trigger, getValues, updateSettings, hasMailPass]);
+  }, [registerSave, isLoading, trigger, getValues, updateSettings, hasMailPass]);
 
   if (isLoading) {
     return <div className="p-8 text-center">Đang tải cấu hình...</div>;

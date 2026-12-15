@@ -8,13 +8,13 @@ interface HeaderBannerProps {
 }
 
 export const HeaderBanner = ({ banner }: HeaderBannerProps) => {
-  const title = banner?.title ?? 'Mỹ Vị Nhân Gian';
+  const title = banner?.title ?? 'Công Nghệ Đỉnh Cao';
   const subtitle =
     banner?.subtitle ??
-    'Trải nghiệm tinh hoa ẩm thực được tuyển chọn bởi các chuyên gia TechBite.';
+    'Khám phá thiết bị công nghệ, bàn phím cơ và phụ kiện chính hãng được tuyển chọn tại TechBite.';
   const imageUrl = banner
     ? getImageUrl(banner.imageUrl)
-    : 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=2070&auto=format&fit=crop';
+    : 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1200&auto=format&fit=crop';
 
   const content = (
     <div className="relative w-full h-[300px] md:h-[400px] overflow-hidden rounded-3xl mb-12 group">

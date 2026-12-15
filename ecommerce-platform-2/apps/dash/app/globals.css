@@ -4,6 +4,7 @@
 
 @theme {
   --font-nunito: var(--font-nunito-sans), ui-sans-serif, system-ui, sans-serif;
+  --color-primary: #4880FF;
 }
 
 @layer base {

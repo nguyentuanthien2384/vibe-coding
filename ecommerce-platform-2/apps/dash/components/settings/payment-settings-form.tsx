@@ -41,7 +41,7 @@ export const PaymentSettingsForm = ({ registerSave }: PaymentSettingsFormProps) 
   }, [settings, reset]);
 
   useEffect(() => {
-    if (registerSave) {
+    if (registerSave && !isLoading) {
       registerSave(async () => {
         const isValid = await trigger();
         if (!isValid) {
@@ -56,7 +56,7 @@ export const PaymentSettingsForm = ({ registerSave }: PaymentSettingsFormProps) 
         await updateSettings({ group: "payment", settings: settingsPayload });
       });
     }
-  }, [registerSave, trigger, getValues, updateSettings]);
+  }, [registerSave, isLoading, trigger, getValues, updateSettings]);
 
   if (isLoading) {
     return <div className="p-8 text-center">Đang tải cấu hình...</div>;

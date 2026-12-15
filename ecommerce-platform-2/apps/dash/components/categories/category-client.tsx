@@ -38,6 +38,7 @@ import { cn, getFullImageUrl, getErrorMessage } from "@/lib/utils";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useAuth } from "@/hooks/use-auth";
 
 interface CategoryTreeNode {
   id: number;
@@ -73,26 +74,28 @@ interface CategoryClientProps {
 export function CategoryClient({ initialCategories, initialTree, searchParams }: CategoryClientProps) {
   const router = useRouter();
   const rawSearchParams = useSearchParams();
-  
+  const { checkPermission } = useAuth();
+  const canManage = checkPermission("MANAGE_CATEGORIES");
+
   const [page, setPage] = useState(Number(searchParams.page) || 1);
   const [searchQuery, setSearchQuery] = useState(searchParams.search || "");
   const debouncedSearch = useDebounce(searchQuery, 500);
   const [statusFilter, setStatusFilter] = useState(searchParams.isActive === "true" ? "ACTIVE" : searchParams.isActive === "false" ? "INACTIVE" : "all");
-  
-  // Update URL when filters change
+
+  // Update URL only when filters differ meaningfully from initial URL
   useEffect(() => {
     const params = new URLSearchParams();
     if (debouncedSearch) params.set("search", debouncedSearch);
     if (statusFilter !== "all") params.set("isActive", statusFilter === "ACTIVE" ? "true" : "false");
-    params.set("page", page.toString());
-    
+    if (page > 1) params.set("page", page.toString());
+
     const newQuery = params.toString();
     const currentQuery = rawSearchParams.toString();
-    
+
     if (newQuery !== currentQuery) {
-      router.push(`?${newQuery}`, { scroll: false });
+      router.push(newQuery ? `?${newQuery}` : "/categories", { scroll: false });
     }
-  }, [debouncedSearch, statusFilter, page, router]);
+  }, [debouncedSearch, statusFilter, page, router, rawSearchParams]);
 
   // Queries (Hydrated with initial data)
   const { data: categoryData, isLoading, isError, error } = useCategories({
@@ -214,10 +217,12 @@ export function CategoryClient({ initialCategories, initialTree, searchParams }:
           <h1 className="text-3xl font-extrabold tracking-tight text-[#202224]">Chuyên mục sản phẩm</h1>
           <p className="text-sm text-gray-500 font-semibold mt-1">Quản lý các nhóm sản phẩm và phân loại thực đơn</p>
         </div>
-        <Button className="w-full md:w-auto gap-2" onClick={handleAdd}>
-          <Plus className="w-5 h-5" />
-          Thêm chuyên mục
-        </Button>
+        {canManage && (
+          <Button className="w-full md:w-auto gap-2" onClick={handleAdd}>
+            <Plus className="w-5 h-5" />
+            Thêm chuyên mục
+          </Button>
+        )}
       </div>
 
       {/* Content Container */}
@@ -333,24 +338,28 @@ export function CategoryClient({ initialCategories, initialTree, searchParams }:
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="hover:text-[#4880FF] hover:bg-[#4880FF0D]"
-                          onClick={() => handleEdit(cat)}
-                        >
-                          <Edit3 className="w-4 h-4" />
-                        </Button>
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="hover:text-[#F93C65] hover:bg-[#F93C650D]"
-                          onClick={() => handleDelete(cat)}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
+                      {canManage ? (
+                        <div className="flex items-center justify-end gap-2">
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="hover:text-[#4880FF] hover:bg-[#4880FF0D]"
+                            onClick={() => handleEdit(cat)}
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="hover:text-[#F93C65] hover:bg-[#F93C650D]"
+                            onClick={() => handleDelete(cat)}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <Badge variant="neutral" className="opacity-50">Chỉ xem</Badge>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}

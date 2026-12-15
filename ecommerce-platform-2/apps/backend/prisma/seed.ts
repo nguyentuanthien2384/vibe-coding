@@ -85,7 +85,7 @@ async function main() {
       imageUrl: 'https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?q=80&w=800&auto=format&fit=crop',
       galleryUrls: [
         'https://images.unsplash.com/photo-1595225476474-87563907a212?q=80&w=800&auto=format&fit=crop',
-        'https://images.unsplash.com/photo-1618384881928-bbcd3865985f?q=80&w=800&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1587829741301-dc798b83add3?q=80&w=800&auto=format&fit=crop',
         'https://images.unsplash.com/photo-1541140134513-85a161dc4a00?q=80&w=800&auto=format&fit=crop'
       ],
       shortDescription: 'Trải nghiệm gõ phím cực đỉnh với Switch cơ học Blue/Red tùy chọn. Led RGB 16.8 triệu màu.',
@@ -149,10 +149,10 @@ async function main() {
       price: new Prisma.Decimal(8490000),
       salePrice: new Prisma.Decimal(7290000),
       stock: 15,
-      imageUrl: 'https://images.unsplash.com/photo-1648447226227-2dc04a9ce37f?q=80&w=800&auto=format&fit=crop',
+      imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=800&auto=format&fit=crop',
       galleryUrls: [
-        'https://images.unsplash.com/photo-1648447443187-5732152a488c?q=80&w=800&auto=format&fit=crop',
-        'https://images.unsplash.com/photo-1648447458237-75796c802e86?q=80&w=800&auto=format&fit=crop'
+        'https://images.unsplash.com/photo-1546435770-a3e426bf472b?q=80&w=800&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1484704849700-f032a568e944?q=80&w=800&auto=format&fit=crop'
       ],
       shortDescription: 'Đỉnh cao chống ồn thế giới. Chất âm Hi-Res Audio cực kỳ trung thực.',
       longDescription: `Trải nghiệm âm nhạc không giới hạn với Sony WH-1000XM5.
@@ -344,6 +344,11 @@ async function main() {
         roleId: superAdminRole.id,
       },
     });
+  } else if (!adminUser.roleId) {
+    adminUser = await prisma.user.update({
+      where: { id: adminUser.id },
+      data: { roleId: superAdminRole.id },
+    });
   }
 
 
@@ -412,7 +417,7 @@ async function main() {
     {
       title: 'How to Build a Minimalist Wardrobe',
       slug: 'build-minimalist-wardrobe',
-      thumbnail: 'https://images.unsplash.com/photo-1434389678278-be4d41a6b8e3?auto=format&fit=crop&w=1200&q=80',
+      thumbnail: 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=1200&q=80',
       content: {
         type: 'doc',
         content: [

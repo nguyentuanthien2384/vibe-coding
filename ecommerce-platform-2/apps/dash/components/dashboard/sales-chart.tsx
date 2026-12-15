@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import {
   AreaChart,
   Area,
@@ -10,7 +11,13 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-export function SalesChart({ data = [] }: { data: any[] }) {
+export function SalesChart({ data = [] }: { data: { name: string; sales: number }[] }) {
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   return (
     <div className="bg-white p-8 rounded-2xl border border-[#E0E0E0] w-full">
       <div className="flex items-center justify-between mb-8">
@@ -19,17 +26,18 @@ export function SalesChart({ data = [] }: { data: any[] }) {
           12 ngày gần nhất
         </span>
       </div>
-      <div className="h-[350px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart
-            data={data}
-            margin={{
-              top: 10,
-              right: 10,
-              left: -20,
-              bottom: 0,
-            }}
-          >
+      <div className="h-[350px] w-full min-w-0">
+        {isMounted ? (
+          <ResponsiveContainer width="100%" height={350} minWidth={0}>
+            <AreaChart
+              data={data}
+              margin={{
+                top: 10,
+                right: 10,
+                left: -20,
+                bottom: 0,
+              }}
+            >
             <defs>
               <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#4880FF" stopOpacity={0.1} />
@@ -79,7 +87,10 @@ export function SalesChart({ data = [] }: { data: any[] }) {
               activeDot={{ r: 6, strokeWidth: 0, fill: '#4880FF' }}
             />
           </AreaChart>
-        </ResponsiveContainer>
+          </ResponsiveContainer>
+        ) : (
+          <div className="h-full w-full rounded-xl bg-[#F5F6FA] animate-pulse" />
+        )}
       </div>
     </div>
   );

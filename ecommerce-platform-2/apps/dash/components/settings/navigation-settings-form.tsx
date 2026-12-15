@@ -30,7 +30,7 @@ export const NavigationSettingsForm = ({ registerSave }: NavigationSettingsFormP
   }, [settings]);
 
   useEffect(() => {
-    if (registerSave) {
+    if (registerSave && !isLoading) {
       registerSave(async () => {
         // Validation
         const isHeaderValid = headerMenu.every(item => item.label.trim() && item.url.trim());
@@ -47,7 +47,7 @@ export const NavigationSettingsForm = ({ registerSave }: NavigationSettingsFormP
         await updateSettings({ group: "navigation", settings: settingsPayload });
       });
     }
-  }, [registerSave, headerMenu, footerMenu, updateSettings]);
+  }, [registerSave, isLoading, headerMenu, footerMenu, updateSettings]);
 
   if (isLoading) {
     return <div className="p-8 text-center">Đang tải cấu hình...</div>;

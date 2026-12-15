@@ -41,7 +41,7 @@ export const ContactSettingsForm = ({ registerSave }: ContactSettingsFormProps) 
   });
 
   useEffect(() => {
-    register("og_image", { required: "Vui lòng upload ảnh chia sẻ (OG Image)" });
+    register("og_image");
   }, [register]);
 
   useEffect(() => {
@@ -62,7 +62,7 @@ export const ContactSettingsForm = ({ registerSave }: ContactSettingsFormProps) 
   }, [settings, reset]);
 
   useEffect(() => {
-    if (registerSave) {
+    if (registerSave && !isLoading) {
       registerSave(async () => {
         const isValid = await trigger();
         if (!isValid) {
@@ -77,7 +77,7 @@ export const ContactSettingsForm = ({ registerSave }: ContactSettingsFormProps) 
         await updateSettings({ group: "info_seo", settings: settingsPayload });
       });
     }
-  }, [registerSave, trigger, getValues, updateSettings]);
+  }, [registerSave, isLoading, trigger, getValues, updateSettings]);
 
   if (isLoading) {
     return <div className="p-8 text-center">Đang tải cấu hình...</div>;
@@ -194,12 +194,11 @@ export const ContactSettingsForm = ({ registerSave }: ContactSettingsFormProps) 
           </div>
 
           <div className="space-y-4 pt-2">
-            <label className="text-sm font-bold text-[#202224] block">Ảnh chia sẻ (OG Image) <span className="text-red-500">*</span></label>
+            <label className="text-sm font-bold text-[#202224] block">Ảnh chia sẻ (OG Image)</label>
             <ImageUpload 
               value={watch("og_image")} 
               onChange={(url) => setValue("og_image", url, { shouldValidate: true })} 
             />
-            {errors.og_image && <p className="text-xs text-red-500 font-bold">{errors.og_image.message as string}</p>}
             <p className="text-xs text-gray-400">Kích thước khuyến nghị: 1200x630px</p>
           </div>
         </div>
